@@ -1,0 +1,395 @@
+{
+  "$defs": {
+    "Asset": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "image",
+            "video",
+            "audio"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "source_id": {
+          "title": "Source Id",
+          "type": "string"
+        },
+        "source_clip_id": {
+          "title": "Source Clip Id",
+          "type": "string"
+        },
+        "source_start_s": {
+          "minimum": 0,
+          "title": "Source Start S",
+          "type": "number"
+        },
+        "source_end_s": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source End S"
+        },
+        "duration_s": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duration S"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "path",
+        "source_id",
+        "source_clip_id",
+        "source_start_s"
+      ],
+      "title": "Asset",
+      "type": "object"
+    },
+    "Clip": {
+      "additionalProperties": false,
+      "properties": {
+        "start_s": {
+          "minimum": 0,
+          "title": "Start S",
+          "type": "number"
+        },
+        "end_s": {
+          "exclusiveMinimum": 0,
+          "title": "End S",
+          "type": "number"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "source_id": {
+          "title": "Source Id",
+          "type": "string"
+        },
+        "sentence_ids": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Sentence Ids",
+          "type": "array"
+        },
+        "transcript": {
+          "minLength": 1,
+          "title": "Transcript",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "importance": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Importance",
+          "type": "number"
+        },
+        "video_path": {
+          "title": "Video Path",
+          "type": "string"
+        }
+      },
+      "required": [
+        "start_s",
+        "end_s",
+        "id",
+        "source_id",
+        "sentence_ids",
+        "transcript",
+        "reason",
+        "importance",
+        "video_path"
+      ],
+      "title": "Clip",
+      "type": "object"
+    },
+    "Scene": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "narration": {
+          "minLength": 1,
+          "title": "Narration",
+          "type": "string"
+        },
+        "visual_description": {
+          "minLength": 1,
+          "title": "Visual Description",
+          "type": "string"
+        },
+        "animation_description": {
+          "minLength": 1,
+          "title": "Animation Description",
+          "type": "string"
+        },
+        "asset_ids": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Asset Ids",
+          "type": "array"
+        },
+        "primary_asset_id": {
+          "title": "Primary Asset Id",
+          "type": "string"
+        },
+        "source_clip_ids": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Source Clip Ids",
+          "type": "array"
+        },
+        "duration_s": {
+          "exclusiveMinimum": 0,
+          "title": "Duration S",
+          "type": "number"
+        },
+        "layout": {
+          "default": "split",
+          "enum": [
+            "title",
+            "image",
+            "video",
+            "split",
+            "quote"
+          ],
+          "title": "Layout",
+          "type": "string"
+        },
+        "animation": {
+          "default": "fade",
+          "enum": [
+            "fade",
+            "slide",
+            "zoom",
+            "none"
+          ],
+          "title": "Animation",
+          "type": "string"
+        },
+        "narration_audio_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Narration Audio Id"
+        },
+        "start_frame": {
+          "minimum": 0,
+          "title": "Start Frame",
+          "type": "integer"
+        },
+        "duration_frames": {
+          "minimum": 1,
+          "title": "Duration Frames",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "narration",
+        "visual_description",
+        "animation_description",
+        "asset_ids",
+        "primary_asset_id",
+        "source_clip_ids",
+        "duration_s",
+        "start_frame",
+        "duration_frames"
+      ],
+      "title": "Scene",
+      "type": "object"
+    },
+    "SourceVideo": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "sha256": {
+          "title": "Sha256",
+          "type": "string"
+        },
+        "duration_s": {
+          "exclusiveMinimum": 0,
+          "title": "Duration S",
+          "type": "number"
+        },
+        "width": {
+          "exclusiveMinimum": 0,
+          "title": "Width",
+          "type": "integer"
+        },
+        "height": {
+          "exclusiveMinimum": 0,
+          "title": "Height",
+          "type": "integer"
+        },
+        "fps": {
+          "exclusiveMinimum": 0,
+          "title": "Fps",
+          "type": "number"
+        },
+        "has_audio": {
+          "default": true,
+          "title": "Has Audio",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "path",
+        "sha256",
+        "duration_s",
+        "width",
+        "height",
+        "fps"
+      ],
+      "title": "SourceVideo",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "title": {
+      "title": "Title",
+      "type": "string"
+    },
+    "target_duration_s": {
+      "exclusiveMinimum": 0,
+      "title": "Target Duration S",
+      "type": "number"
+    },
+    "actual_duration_s": {
+      "exclusiveMinimum": 0,
+      "title": "Actual Duration S",
+      "type": "number"
+    },
+    "fps": {
+      "maximum": 120,
+      "minimum": 1,
+      "title": "Fps",
+      "type": "integer"
+    },
+    "width": {
+      "exclusiveMinimum": 0,
+      "title": "Width",
+      "type": "integer"
+    },
+    "height": {
+      "exclusiveMinimum": 0,
+      "title": "Height",
+      "type": "integer"
+    },
+    "provenance": {
+      "default": "model",
+      "enum": [
+        "model",
+        "fixture"
+      ],
+      "title": "Provenance",
+      "type": "string"
+    },
+    "sources": {
+      "items": {
+        "$ref": "#/$defs/SourceVideo"
+      },
+      "minItems": 1,
+      "title": "Sources",
+      "type": "array"
+    },
+    "clips": {
+      "items": {
+        "$ref": "#/$defs/Clip"
+      },
+      "minItems": 1,
+      "title": "Clips",
+      "type": "array"
+    },
+    "assets": {
+      "items": {
+        "$ref": "#/$defs/Asset"
+      },
+      "minItems": 1,
+      "title": "Assets",
+      "type": "array"
+    },
+    "scenes": {
+      "items": {
+        "$ref": "#/$defs/Scene"
+      },
+      "minItems": 1,
+      "title": "Scenes",
+      "type": "array"
+    }
+  },
+  "required": [
+    "title",
+    "target_duration_s",
+    "actual_duration_s",
+    "fps",
+    "width",
+    "height",
+    "sources",
+    "clips",
+    "assets",
+    "scenes"
+  ],
+  "title": "Storyboard",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

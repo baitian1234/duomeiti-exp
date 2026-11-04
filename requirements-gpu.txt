@@ -1,0 +1,16 @@
+# Compatible intersection of official FunClip and Qwen3-VL requirements.
+-e .[test]
+transformers>=4.57,<5
+huggingface_hub>=0.34,<1
+numpy==1.26.4
+modelscope>=1.25,<2
+funasr>=1.4.9,<2
+moviepy==1.0.3
+librosa>=0.10,<0.12
+soundfile>=0.12
+qwen-vl-utils>=0.0.14
+accelerate>=1,<2
+addict
+simplejson
+sortedcontainers
+# Reuse the server's existing torch/torchaudio CUDA build; bootstrap checks it.

@@ -1,0 +1,302 @@
+{
+  "generated_storyboard": "../../runs/nycu-newton-90s/storyboard.json",
+  "voice": "zh-CN-YunxiNeural",
+  "rate": "+0%",
+  "credit": "NYCU OCW / 電子物理系普物教學小組",
+  "license": "CC BY-NC-SA 3.0",
+  "source_url": "https://ocw.nycu.edu.tw/?post_type=course_page&p=45402",
+  "changes": [
+    "系统生成的90秒12幕分镜原样保存；相邻步骤两两合并为6个制作章节，扩展过短旁白以解释实际操作。",
+    "制作稿使用原始分镜对应的真实视频片段替换静态主画面；保留原始图片公式，并添加步骤提示与明确标注的速度图示意。",
+    "纠正图文摘要的误读：clip_0010把393.8g读成39.38g；制作讲稿不引用这个非必要的测量示例数值。clip_0015的图是速度-时间图，按原片轴标签处理。",
+    "clip_0020摘要混合了控制变量；按照原片101–134s、218–256s核对两组实验，并用原稿末尾致谢时长补足第二组对照和各五次测量。",
+    "公式中的m1、m2在旁白中改为滑车侧、挂钩侧质量，画面保留数学符号。配音是合成的，不是原片语音。",
+    "原片许可、校方标识与来源时间保留；新增关系图标明非实验测量值。",
+    "预览后跳过原片过场标题，第一章直接展示器材和调平操作；总时长与旁白不变。"
+  ],
+  "scenes": [
+    {
+      "id": "chapter_01",
+      "generated_scene_id": "scene_0001",
+      "generated_scene_ids": [
+        "scene_0001",
+        "scene_0002"
+      ],
+      "narration": "这段实验用滑车、轨道和智能滑轮，测量力、质量与加速度的关系。先用水平仪调节轨道，再放上滑车，确认它不会自行滑动。",
+      "duration_frames": 420,
+      "title": "先调平轨道，再开始测量",
+      "eyebrow": "01 / 实验准备",
+      "notes": [
+        "铝制轨道 + 滑车 + 滑轮",
+        "水平仪检查轨道",
+        "调平后滑车不自行滑动"
+      ],
+      "diagram": "none",
+      "shots": [
+        {
+          "asset_id": "clip_0001_video",
+          "source_offset_frames": 135,
+          "start_frame": 0,
+          "duration_frames": 90,
+          "label": "实验器材"
+        },
+        {
+          "asset_id": "clip_0004_video",
+          "source_offset_frames": 420,
+          "start_frame": 90,
+          "duration_frames": 210,
+          "label": "水平仪与轨道调平"
+        },
+        {
+          "asset_id": "clip_0004_video",
+          "source_offset_frames": 660,
+          "start_frame": 300,
+          "duration_frames": 120,
+          "label": "检查滑车稳定性"
+        }
+      ],
+      "visual_description": "左侧按时间展示真实实验操作画面；右侧显示铝制轨道 + 滑车 + 滑轮、水平仪检查轨道、调平后滑车不自行滑动",
+      "animation_description": "镜头短淡入、步骤依次出现、底部同步字幕；保留原片来源标识。"
+    },
+    {
+      "id": "chapter_02",
+      "generated_scene_id": "scene_0003",
+      "generated_scene_ids": [
+        "scene_0003",
+        "scene_0004"
+      ],
+      "narration": "接着把细线两端系上橡皮圈，一端固定在滑车，另一端连接挂钩。把线绕过智能滑轮，调整滑轮高度，让细线与轨道平行。",
+      "duration_frames": 420,
+      "title": "连接细线，保持水平牵引",
+      "eyebrow": "02 / 装置连接",
+      "notes": [
+        "橡皮圈固定细线两端",
+        "连接滑车与挂钩",
+        "细线与轨道保持平行"
+      ],
+      "diagram": "none",
+      "shots": [
+        {
+          "asset_id": "clip_0005_video",
+          "source_offset_frames": 120,
+          "start_frame": 0,
+          "duration_frames": 90,
+          "label": "细线与橡皮圈"
+        },
+        {
+          "asset_id": "clip_0006_video",
+          "source_offset_frames": 0,
+          "start_frame": 90,
+          "duration_frames": 120,
+          "label": "连接滑车"
+        },
+        {
+          "asset_id": "clip_0007_video",
+          "source_offset_frames": 0,
+          "start_frame": 210,
+          "duration_frames": 120,
+          "label": "绕过智能滑轮"
+        },
+        {
+          "asset_id": "clip_0008_video",
+          "source_offset_frames": 0,
+          "start_frame": 330,
+          "duration_frames": 90,
+          "label": "细线与轨道平行"
+        }
+      ],
+      "visual_description": "左侧按时间展示真实实验操作画面；右侧显示橡皮圈固定细线两端、连接滑车与挂钩、细线与轨道保持平行",
+      "animation_description": "镜头短淡入、步骤依次出现、底部同步字幕；保留原片来源标识。"
+    },
+    {
+      "id": "chapter_03",
+      "generated_scene_id": "scene_0005",
+      "generated_scene_ids": [
+        "scene_0005",
+        "scene_0006"
+      ],
+      "narration": "分别称量滑车一侧与挂钩一侧的质量，两边各自包含其上的砝码。系统总质量是这两部分之和，再加上本实验给出的四点五克有效质量。",
+      "duration_frames": 480,
+      "title": "称量两侧，计算系统质量",
+      "eyebrow": "03 / 质量测量",
+      "notes": [
+        "滑车与砝码：m₁",
+        "挂钩与砝码：m₂"
+      ],
+      "diagram": "mass",
+      "shots": [
+        {
+          "asset_id": "clip_0009_video",
+          "source_offset_frames": 150,
+          "start_frame": 0,
+          "duration_frames": 150,
+          "label": "称量挂钩侧质量"
+        },
+        {
+          "asset_id": "clip_0010_video",
+          "source_offset_frames": 30,
+          "start_frame": 150,
+          "duration_frames": 150,
+          "label": "称量滑车侧质量"
+        },
+        {
+          "asset_id": "clip_0011_frame_003",
+          "source_offset_frames": 0,
+          "start_frame": 300,
+          "duration_frames": 180,
+          "label": "原片质量公式"
+        }
+      ],
+      "visual_description": "左侧按时间展示真实实验操作画面；右侧显示滑车与砝码：m₁、挂钩与砝码：m₂",
+      "animation_description": "镜头短淡入、步骤依次出现、底部同步字幕；保留原片来源标识。"
+    },
+    {
+      "id": "chapter_04",
+      "generated_scene_id": "scene_0007",
+      "generated_scene_ids": [
+        "scene_0007",
+        "scene_0008"
+      ],
+      "narration": "连接光电门、接口盒与电脑，打开数据采集软件。选择智能滑轮，勾选速度通道，打开速度对时间的图表，然后准备开始测量。",
+      "duration_frames": 420,
+      "title": "连接设备，设置速度通道",
+      "eyebrow": "04 / 软件配置",
+      "notes": [
+        "光电门 → SW750 → 电脑",
+        "打开 Data Studio",
+        "智能滑轮 / 速度通道"
+      ],
+      "diagram": "none",
+      "shots": [
+        {
+          "asset_id": "clip_0012_video",
+          "source_offset_frames": 30,
+          "start_frame": 0,
+          "duration_frames": 120,
+          "label": "连接接口盒"
+        },
+        {
+          "asset_id": "clip_0012_video",
+          "source_offset_frames": 360,
+          "start_frame": 120,
+          "duration_frames": 90,
+          "label": "打开采集软件"
+        },
+        {
+          "asset_id": "clip_0013_video",
+          "source_offset_frames": 0,
+          "start_frame": 210,
+          "duration_frames": 90,
+          "label": "选择智能滑轮"
+        },
+        {
+          "asset_id": "clip_0013_video",
+          "source_offset_frames": 180,
+          "start_frame": 300,
+          "duration_frames": 120,
+          "label": "配置速度通道"
+        }
+      ],
+      "visual_description": "左侧按时间展示真实实验操作画面；右侧显示光电门 → SW750 → 电脑、打开 Data Studio、智能滑轮 / 速度通道",
+      "animation_description": "镜头短淡入、步骤依次出现、底部同步字幕；保留原片来源标识。"
+    },
+    {
+      "id": "chapter_05",
+      "generated_scene_id": "scene_0009",
+      "generated_scene_ids": [
+        "scene_0009",
+        "scene_0010"
+      ],
+      "narration": "开始采集后，松手释放滑车。等它到达缓冲架，再停止记录。选择有效的速度数据区间，放大后做线性拟合。速度对时间图的斜率，就是这次测量的加速度。",
+      "duration_frames": 540,
+      "title": "采集速度，读出加速度",
+      "eyebrow": "05 / 数据分析",
+      "notes": [
+        "释放滑车，记录速度",
+        "选取有效数据区间"
+      ],
+      "diagram": "slope",
+      "shots": [
+        {
+          "asset_id": "clip_0014_video",
+          "source_offset_frames": 120,
+          "start_frame": 0,
+          "duration_frames": 120,
+          "label": "开始采集与释放滑车"
+        },
+        {
+          "asset_id": "clip_0015_video",
+          "source_offset_frames": 0,
+          "start_frame": 120,
+          "duration_frames": 120,
+          "label": "滑车抵达缓冲架"
+        },
+        {
+          "asset_id": "clip_0015_video",
+          "source_offset_frames": 270,
+          "start_frame": 240,
+          "duration_frames": 90,
+          "label": "选取分析区间"
+        },
+        {
+          "asset_id": "clip_0018_video",
+          "source_offset_frames": 0,
+          "start_frame": 330,
+          "duration_frames": 90,
+          "label": "选择线性拟合"
+        },
+        {
+          "asset_id": "clip_0020_video",
+          "source_offset_frames": 0,
+          "start_frame": 420,
+          "duration_frames": 120,
+          "label": "读取拟合斜率"
+        }
+      ],
+      "visual_description": "左侧按时间展示真实实验操作画面；右侧显示释放滑车，记录速度、选取有效数据区间",
+      "animation_description": "镜头短淡入、步骤依次出现、底部同步字幕；右侧用逐段绘制的示意线说明速度图斜率。"
+    },
+    {
+      "id": "chapter_06",
+      "generated_scene_id": "scene_0011",
+      "generated_scene_ids": [
+        "scene_0011",
+        "scene_0012"
+      ],
+      "narration": "最后做两组对照：固定作用力，改变总质量；再固定总质量，改变挂钩一侧的质量。每组各测五次，分别绘制这两种关系图，检验牛顿第二定律。",
+      "duration_frames": 420,
+      "title": "两组对照，检验同一定律",
+      "eyebrow": "06 / 对照实验",
+      "notes": [
+        "第一组：固定作用力 F",
+        "第二组：固定总质量 M"
+      ],
+      "diagram": "comparison",
+      "shots": [
+        {
+          "asset_id": "clip_0020_video",
+          "source_offset_frames": 390,
+          "start_frame": 0,
+          "duration_frames": 120,
+          "label": "固定作用力：1/a–M 图"
+        },
+        {
+          "asset_id": "clip_0020_video",
+          "source_offset_frames": 660,
+          "start_frame": 120,
+          "duration_frames": 120,
+          "label": "固定总质量：改变挂钩侧质量"
+        },
+        {
+          "asset_id": "clip_0021_video",
+          "source_offset_frames": 0,
+          "start_frame": 240,
+          "duration_frames": 180,
+          "label": "固定总质量：a–m₂ 图"
+        }
+      ],
+      "visual_description": "左侧按时间展示真实实验操作画面；右侧显示第一组：固定作用力 F、第二组：固定总质量 M",
+      "animation_description": "镜头短淡入、步骤依次出现、底部同步字幕；保留原片来源标识。"
+    }
+  ]
+}

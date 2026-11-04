@@ -1,0 +1,89 @@
+{
+  "schema_version": "1.0",
+  "title": "从长视频到清晰分镜",
+  "target_duration_s": 12.0,
+  "actual_duration_s": 12.0,
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "provenance": "fixture",
+  "sources": [
+    {
+      "id": "source_cf974a0c821c",
+      "path": "runs/demo-input/source.mp4",
+      "sha256": "cf974a0c821c05052a2a98bc07a443f66b34ce52e6f3ea70887187025788ab70",
+      "duration_s": 24.0,
+      "width": 1280,
+      "height": 720,
+      "fps": 30.0,
+      "has_audio": true
+    }
+  ],
+  "clips": [
+    {
+      "start_s": 0.0,
+      "end_s": 24.0,
+      "id": "clip_0001",
+      "source_id": "source_cf974a0c821c",
+      "sentence_ids": ["s000001", "s000002", "s000003"],
+      "transcript": "第一步识别语音，筛选关键内容。第二步理解画面，提取关键图片。第三步生成讲稿和分镜。",
+      "reason": "演示输入三个步骤",
+      "importance": 0.95,
+      "video_path": "clips/clip_0001.mp4"
+    }
+  ],
+  "assets": [
+    {
+      "id": "sample_1",
+      "type": "image",
+      "path": "example-overview.svg",
+      "source_id": "source_cf974a0c821c",
+      "source_clip_id": "clip_0001",
+      "source_start_s": 4.0,
+      "source_end_s": null,
+      "duration_s": null
+    },
+    {
+      "id": "sample_2",
+      "type": "image",
+      "path": "example-flow.svg",
+      "source_id": "source_cf974a0c821c",
+      "source_clip_id": "clip_0001",
+      "source_start_s": 16.0,
+      "source_end_s": null,
+      "duration_s": null
+    }
+  ],
+  "scenes": [
+    {
+      "id": "scene_001",
+      "narration": "先识别语音，筛选关键内容。",
+      "visual_description": "主画面展示筛选流程，右侧呈现讲稿。",
+      "animation_description": "图片缓慢放大，文字淡入。",
+      "asset_ids": ["sample_1"],
+      "primary_asset_id": "sample_1",
+      "source_clip_ids": ["clip_0001"],
+      "duration_s": 6.0,
+      "layout": "split",
+      "animation": "zoom",
+      "narration_audio_id": null,
+      "start_frame": 0,
+      "duration_frames": 180
+    },
+    {
+      "id": "scene_002",
+      "narration": "再理解画面，生成讲稿与分镜。",
+      "visual_description": "播放来源片段，底部展示精简讲稿。",
+      "animation_description": "画面由右向左进入。",
+      "asset_ids": ["sample_2"],
+      "primary_asset_id": "sample_2",
+      "source_clip_ids": ["clip_0001"],
+      "duration_s": 6.0,
+      "layout": "split",
+      "animation": "slide",
+      "narration_audio_id": null,
+      "start_frame": 180,
+      "duration_frames": 180
+    }
+  ]
+}

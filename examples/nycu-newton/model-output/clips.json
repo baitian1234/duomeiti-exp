@@ -1,0 +1,302 @@
+[
+  {
+    "start_s": 3.49,
+    "end_s": 13.145,
+    "id": "clip_0001",
+    "source_id": "source_bcaf3b3e4476",
+    "sentence_ids": [
+      "s000004",
+      "s000005"
+    ],
+    "transcript": "运动实验实验仪器一点六公尺铝制轨道滑车",
+    "reason": "列出实验核心仪器，为理解实验装置提供必要背景。",
+    "importance": 0.9,
+    "video_path": "clips/clip_0001.mp4"
+  },
+  {
+    "start_s": 14.9,
+    "end_s": 23.52,
+    "id": "clip_0002",
+    "source_id": "source_bcaf3b3e4476",
+    "sentence_ids": [
+      "s000006"
+    ],
+    "transcript": "智能滑轮光电闸SW七五零界面盒砝码",
+    "reason": "列出实验核心仪器，为理解实验装置提供必要背景。",
+    "importance": 0.9,
+    "video_path": "clips/clip_0002.mp4"
+  },
+  {
+    "start_s": 24.54,
+    "end_s": 25.5,
+    "id": "clip_0003",
+    "source_id": "source_bcaf3b3e4476",
+    "sentence_ids": [
+      "s000007"
+    ],
+    "transcript": "挂钩",
+    "reason": "列出实验核心仪器，为理解实验装置提供必要背景。",
+    "importance": 0.9,
+    "video_path": "clips/clip_0003.mp4"
+  },
+  {
+    "start_s": 26.42,
+    "end_s": 58.31,
+    "id": "clip_0004",
+    "source_id": "source_bcaf3b3e4476",
+    "sentence_ids": [
+      "s000008",
+      "s000009",
+      "s000010",
+      "s000011",
+      "s000012",
+      "s000013",
+      "s000014"
+    ],
+    "transcript": "细线橡皮圈水平仪电子秤实验前校正将水平移置于轨道上方调整轨道下方螺丝，使轨道水平将滑车置于轨道上方，观察滑车是否顺着轨道某一侧滑动，若有请再次调整轨道水平，直到滑车不动为止。",
+    "reason": "列出实验核心仪器，为理解实验装置提供必要背景。；描述轨道水平校正步骤，是实验准确性的关键前提。",
+    "importance": 0.9,
+    "video_path": "clips/clip_0004.mp4"
+  },
+  {
+    "start_s": 58.59,
+    "end_s": 68.615,
+    "id": "clip_0005",
+    "source_id": "source_bcaf3b3e4476",
+    "sentence_ids": [
+      "s000015",
+      "s000016"
+    ],
+    "transcript": "若无进行下一步矫正取适当长度之细线，分别将细线两端系上橡皮圈，",
+    "reason": "说明系统力施加方法及细线与滑轮的安装，是实验力学设置的核心。",
+    "importance": 0.8,
+    "video_path": "clips/clip_0005.mp4"
+  },
+  {
+    "start_s": 69.05,
+    "end_s": 79.285,
+    "id": "clip_0006",
+    "source_id": "source_bcaf3b3e4476",
+    "sentence_ids": [
+      "s000017",
+      "s000018"
+    ],
+    "transcript": "再将细线一端套于滑车上方，固定住另一端套鱼挂钩，",
+    "reason": "说明系统力施加方法及细线与滑轮的安装，是实验力学设置的核心。",
+    "importance": 0.8,
+    "video_path": "clips/clip_0006.mp4"
+  },
+  {
+    "start_s": 89.3,
+    "end_s": 95.295,
+    "id": "clip_0007",
+    "source_id": "source_bcaf3b3e4476",
+    "sentence_ids": [
+      "s000019",
+      "s000020"
+    ],
+    "transcript": "将细线跨于智能滑轮上，并调整滑轮高低位置，",
+    "reason": "说明系统力施加方法及细线与滑轮的安装，是实验力学设置的核心。",
+    "importance": 0.8,
+    "video_path": "clips/clip_0007.mp4"
+  },
+  {
+    "start_s": 97.11,
+    "end_s": 100.735,
+    "id": "clip_0008",
+    "source_id": "source_bcaf3b3e4476",
+    "sentence_ids": [
+      "s000021"
+    ],
+    "transcript": "使细线与轨道面相互平行，",
+    "reason": "说明系统力施加方法及细线与滑轮的安装，是实验力学设置的核心。",
+    "importance": 0.8,
+    "video_path": "clips/clip_0008.mp4"
+  },
+  {
+    "start_s": 101.33,
+    "end_s": 113.475,
+    "id": "clip_0009",
+    "source_id": "source_bcaf3b3e4476",
+    "sentence_ids": [
+      "s000022",
+      "s000023",
+      "s000024"
+    ],
+    "transcript": "固定系统作用力。f 改变系统总质量。m 以电子秤测量挂钩与挂钩上砝码总质量记录为 m two，",
+    "reason": "说明系统力施加方法及细线与滑轮的安装，是实验力学设置的核心。；定义系统总质量及有效质量，为后续数据处理提供理论基础。",
+    "importance": 0.8,
+    "video_path": "clips/clip_0009.mp4"
+  },
+  {
+    "start_s": 115.14,
+    "end_s": 121.715,
+    "id": "clip_0010",
+    "source_id": "source_bcaf3b3e4476",
+    "sentence_ids": [
+      "s000025"
+    ],
+    "transcript": "以电子秤测量滑车与滑车上砝码总质量记录为 m one。",
+    "reason": "定义系统总质量及有效质量，为后续数据处理提供理论基础。",
+    "importance": 0.75,
+    "video_path": "clips/clip_0010.mp4"
+  },
+  {
+    "start_s": 122.88,
+    "end_s": 134.765,
+    "id": "clip_0011",
+    "source_id": "source_bcaf3b3e4476",
+    "sentence_ids": [
+      "s000026",
+      "s000027",
+      "s000028"
+    ],
+    "transcript": "此时，系统总质量m表示为m等于m one加m two加m effective ameffective为四点五克",
+    "reason": "定义系统总质量及有效质量，为后续数据处理提供理论基础。",
+    "importance": 0.75,
+    "video_path": "clips/clip_0011.mp4"
+  },
+  {
+    "start_s": 140.89,
+    "end_s": 160.445,
+    "id": "clip_0012",
+    "source_id": "source_bcaf3b3e4476",
+    "sentence_ids": [
+      "s000031",
+      "s000032",
+      "s000033"
+    ],
+    "transcript": "将光电闸与SW七五零界面盒与电脑连接开启SW七五零界面和电源点选桌面data studio图示点选SW七五零界面和图示编号一的数位接点位置",
+    "reason": "详细说明数据采集系统设置与启动流程，是实验数据获取的关键步骤。",
+    "importance": 0.8,
+    "video_path": "clips/clip_0012.mp4"
+  },
+  {
+    "start_s": 162.65,
+    "end_s": 176.865,
+    "id": "clip_0013",
+    "source_id": "source_bcaf3b3e4476",
+    "sentence_ids": [
+      "s000034",
+      "s000035",
+      "s000036"
+    ],
+    "transcript": "选择智能滑轮后，按确定于测量分页中勾选速度通道一点选左下视窗图表图示",
+    "reason": "详细说明数据采集系统设置与启动流程，是实验数据获取的关键步骤。",
+    "importance": 0.8,
+    "video_path": "clips/clip_0013.mp4"
+  },
+  {
+    "start_s": 178.28,
+    "end_s": 187.915,
+    "id": "clip_0014",
+    "source_id": "source_bcaf3b3e4476",
+    "sentence_ids": [
+      "s000037",
+      "s000038",
+      "s000039"
+    ],
+    "transcript": "此时，荧幕会出现速度，对时间关系图按下视窗上方启动键数秒后自由释放滑车、",
+    "reason": "详细说明数据采集系统设置与启动流程，是实验数据获取的关键步骤。",
+    "importance": 0.8,
+    "video_path": "clips/clip_0014.mp4"
+  },
+  {
+    "start_s": 189.27,
+    "end_s": 201.475,
+    "id": "clip_0015",
+    "source_id": "source_bcaf3b3e4476",
+    "sentence_ids": [
+      "s000040",
+      "s000041",
+      "s000042"
+    ],
+    "transcript": "待滑车撞击前方缓冲架后，再次按下停止键，停止截取数据于关系图内选取预分析数据后，",
+    "reason": "描述数据采集、截取与线性拟合过程，是实验数据处理的核心方法。",
+    "importance": 0.85,
+    "video_path": "clips/clip_0015.mp4"
+  },
+  {
+    "start_s": 202.09,
+    "end_s": 205.495,
+    "id": "clip_0016",
+    "source_id": "source_bcaf3b3e4476",
+    "sentence_ids": [
+      "s000043"
+    ],
+    "transcript": "点选上方工具列中全屏图示，",
+    "reason": "描述数据采集、截取与线性拟合过程，是实验数据处理的核心方法。",
+    "importance": 0.85,
+    "video_path": "clips/clip_0016.mp4"
+  },
+  {
+    "start_s": 205.83,
+    "end_s": 208.335,
+    "id": "clip_0017",
+    "source_id": "source_bcaf3b3e4476",
+    "sentence_ids": [
+      "s000044"
+    ],
+    "transcript": "使选取数据局部放大，",
+    "reason": "描述数据采集、截取与线性拟合过程，是实验数据处理的核心方法。",
+    "importance": 0.85,
+    "video_path": "clips/clip_0017.mp4"
+  },
+  {
+    "start_s": 210.51,
+    "end_s": 213.995,
+    "id": "clip_0018",
+    "source_id": "source_bcaf3b3e4476",
+    "sentence_ids": [
+      "s000045"
+    ],
+    "transcript": "在于上方工具列中点选适配，",
+    "reason": "描述数据采集、截取与线性拟合过程，是实验数据处理的核心方法。",
+    "importance": 0.85,
+    "video_path": "clips/clip_0018.mp4"
+  },
+  {
+    "start_s": 214.83,
+    "end_s": 217.155,
+    "id": "clip_0019",
+    "source_id": "source_bcaf3b3e4476",
+    "sentence_ids": [
+      "s000046"
+    ],
+    "transcript": "选择线性适配。",
+    "reason": "描述数据采集、截取与线性拟合过程，是实验数据处理的核心方法。",
+    "importance": 0.85,
+    "video_path": "clips/clip_0019.mp4"
+  },
+  {
+    "start_s": 218.65,
+    "end_s": 250.54,
+    "id": "clip_0020",
+    "source_id": "source_bcaf3b3e4476",
+    "sentence_ids": [
+      "s000047",
+      "s000048",
+      "s000049",
+      "s000050",
+      "s000051",
+      "s000052"
+    ],
+    "transcript": "此关系图中的斜率m极为加速度改变滑车与上方砝码总质量m one重复上述步骤共五次做a分之一对m的关系图固定系统总质量m改变系统作用力f固定系统总质量改变挂钩与钩上砝码总质量m two重复步骤",
+    "reason": "描述数据采集、截取与线性拟合过程，是实验数据处理的核心方法。；说明实验设计的变量控制与重复测量策略，体现科学方法的严谨性。",
+    "importance": 0.85,
+    "video_path": "clips/clip_0020.mp4"
+  },
+  {
+    "start_s": 250.4,
+    "end_s": 268.32,
+    "id": "clip_0021",
+    "source_id": "source_bcaf3b3e4476",
+    "sentence_ids": [
+      "s000053"
+    ],
+    "transcript": "共五次作a对m two关系图嗯",
+    "reason": "说明实验设计的变量控制与重复测量策略，体现科学方法的严谨性。",
+    "importance": 0.7,
+    "video_path": "clips/clip_0021.mp4"
+  }
+]

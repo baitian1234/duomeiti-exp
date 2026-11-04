@@ -1,0 +1,8 @@
+{
+  "FunClip": {
+    "repository": "https://github.com/modelscope/FunClip.git",
+    "commit": "cdcb53fe3d4b37365178ae4f779296e72b7beb6a",
+    "license": "MIT",
+    "path": "third_party/FunClip"
+  }
+}

@@ -1,0 +1,27 @@
+asr:
+  funclip_path: third_party/FunClip
+  language: zh
+  device: cpu
+  chunk_seconds: 300
+  cache_dir: models/modelscope
+language:
+  backend: transformers
+  model: Qwen/Qwen3-VL-8B-Instruct
+  cache_dir: models
+  device: cuda:0
+  cuda_memory_limit_gib: 28
+  max_new_tokens: 4096
+vision:
+  backend: transformers
+  model: Qwen/Qwen3-VL-8B-Instruct
+  cache_dir: models
+  device: cuda:0
+  cuda_memory_limit_gib: 28
+  max_new_tokens: 2048
+  max_pixels: 262144
+fps: 30
+width: 1920
+height: 1080
+frames_per_clip: 5
+max_clip_seconds: 45
+selection_multiplier: 3

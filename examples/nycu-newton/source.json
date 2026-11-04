@@ -1,0 +1,40 @@
+{
+  "title": "普通物理實驗－一維運動學實驗 I－牛頓第二運動實驗",
+  "provider": "國立陽明交通大學開放式課程 NYCU OCW",
+  "instructor_credit": "電子物理系 普物教學小組",
+  "official_page": "https://ocw.nycu.edu.tw/?post_type=course_page&p=45402",
+  "official_youtube": "https://www.youtube.com/watch?v=gBmomABLBMc",
+  "download_url": "https://video.ocw.nycu.edu.tw/pub/physical-experiment/physical-experiment_mp4/physical-experiment_01_20140213.mp4",
+  "license_as_stated_in_official_youtube_description": "Creative Commons BY-NC-SA 3.0",
+  "duration_s": 279.01034,
+  "width": 1280,
+  "height": 720,
+  "fps": 30,
+  "bytes": 21146631,
+  "sha256": "bcaf3b3e4476e9f507f3ec8d5400a139c3e7bdb549c57c15717affafd6c2e2e3",
+  "retrieved_at": "2026-11-03T16:30:01.410409+00:00",
+  "purpose": "真实中文实验案例的来源记录；原视频单独下载，不随代码仓库分发。",
+  "visual_spot_checks_s": [
+    20,
+    90,
+    180,
+    250
+  ],
+  "verification": {
+    "full_ffmpeg_decode": "passed",
+    "visual_samples_checked_s": [
+      20,
+      90,
+      180,
+      250
+    ],
+    "audio_track": "AAC; Mandarin speech verified using a 40-second CPU ASR spot check",
+    "audio_spot_check": {
+      "record": "audio-check.json",
+      "source_start_s": 35,
+      "duration_s": 40.0000625,
+      "sentence_count": 11,
+      "backend": "FunClip/FunASR CPU"
+    }
+  }
+}

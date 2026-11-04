@@ -1,0 +1,16 @@
+include README.md CONTRIBUTING.md AGENTS.md CHANGELOG.md THIRD_PARTY_NOTICES.md
+include pyproject.toml requirements-gpu.txt third_party.lock.json
+recursive-include scripts *.py
+recursive-include configs *.yaml
+recursive-include examples *.json *.md *.srt
+recursive-include docs *.md *.json *.jpg
+recursive-include tests *.py
+include remotion/package.json remotion/package-lock.json remotion/tsconfig.json remotion/.prettierrc.json
+recursive-include remotion/src *.ts *.tsx *.json
+recursive-include remotion/scripts *.mjs
+recursive-include remotion/schema *.json
+recursive-include remotion/tests *.ts
+recursive-include remotion/public *.svg
+prune configs/local
+prune remotion/public/runs
+global-exclude __pycache__ *.pyc .DS_Store

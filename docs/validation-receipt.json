@@ -1,0 +1,83 @@
+{
+  "validation_date": "2026-11-04",
+  "checks": {
+    "python_tests": 49,
+    "typescript_tests": 15,
+    "ruff": "passed",
+    "prettier": "passed",
+    "typescript": "passed",
+    "package_build": "sdist and wheel built",
+    "animation_svg_equivalence": {
+      "representative_states": 10,
+      "unchanged": true
+    },
+    "cached_example_rebuild": "21 clips and selected images rebuilt from SHA256-checked source; no model inference",
+    "clean_export": {
+      "isolated_python_install": "passed",
+      "npm_ci": "passed",
+      "python_tests": 49,
+      "typescript_tests": 15,
+      "typecheck": "passed",
+      "fixture_demo": "passed"
+    }
+  },
+  "real_model_case": {
+    "model": "Qwen/Qwen3-VL-8B-Instruct",
+    "asr": "FunClip/FunASR-Paraformer",
+    "source_sha256": "bcaf3b3e4476e9f507f3ec8d5400a139c3e7bdb549c57c15717affafd6c2e2e3",
+    "source_duration_s": 279.01034,
+    "sentences": 53,
+    "clips": 21,
+    "model_scenes": 12,
+    "target_duration_s": 90,
+    "first_attempt": {
+      "elapsed_seconds": 979.372,
+      "peak_process_mib": 24370,
+      "status": "storyboard validation failed after ASR and analyses completed"
+    },
+    "planner_resume": {
+      "elapsed_seconds": 225.104,
+      "peak_process_mib": 22998,
+      "status": "complete"
+    }
+  },
+  "renders": {
+    "footage": {
+      "sha256": "8a49dcb68c48e4c823caf1d723f805116b5e67afd1ba83f3b5ead8df615c37c0",
+      "bytes": 20704870,
+      "video_duration_s": 90.0,
+      "container_duration_s": 90.005,
+      "resolution": [
+        1920,
+        1080
+      ],
+      "fps": 30,
+      "frames": 2700,
+      "video_codec": "h264",
+      "audio_codec": "aac",
+      "full_ffmpeg_decode": "passed, exit 0"
+    },
+    "cartoon": {
+      "sha256": "2b73e8a86b4b942f5a0aaba0b6540fd0479b817f43fd27803d190b4385fe31da",
+      "bytes": 24242017,
+      "video_duration_s": 90.0,
+      "container_duration_s": 90.005,
+      "resolution": [
+        1920,
+        1080
+      ],
+      "fps": 30,
+      "frames": 2700,
+      "video_codec": "h264",
+      "audio_codec": "aac",
+      "full_ffmpeg_decode": "passed, exit 0"
+    }
+  },
+  "funclip_commit": "cdcb53fe3d4b37365178ae4f779296e72b7beb6a",
+  "limits": [
+    "One 279-second educational example; not a broad long-video quality or performance benchmark.",
+    "The final two productions include explicit editorial corrections and custom animation code.",
+    "Cached example reconstruction is not fresh model inference.",
+    "Large run artifacts are excluded from the source repository."
+  ]
+}
