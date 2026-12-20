@@ -67,6 +67,20 @@ python -m videoremake.gpu_scheduler --status runs/gpu-queue.json -- \
 
 `configs/lab-gpu.yaml` 是本地 CUDA 推理示例，不包含连接信息。HTTP 服务配置见 `configs/http.example.yaml`。输入、配置或目标时长改变时使用新输出目录。
 
+若需要**一键完成视觉理解 + 原讲者音色克隆配音**（Fun-CosyVoice3-0.5B-2512），可使用统一的 `remake` 入口（支持共享多卡环境下的 `VIDEO_REMAKE_MAX_MEMORY` 纯显存限额分片，详见 `configs/rtx4090-split.example.yaml` 与 `scripts/run_pilot_split.example.sh`）：
+
+```bash
+video-remake remake /path/to/input.mp4 \
+  --config configs/rtx4090-split.example.yaml \
+  --output runs/my-remake --target-seconds 90 \
+  --reference-start 43.7 --reference-end 48.78 \
+  --reference-text "使轨道水平，将滑车置于轨道上方。" \
+  --cosyvoice-python .venvs/cosyvoice3/bin/python \
+  --cosyvoice-root third_party/CosyVoice \
+  --model-dir models/Fun-CosyVoice3-0.5B-2512 \
+  --resume
+```
+
 ### 3. 复现牛顿案例与二维动画
 
 仓库保存了经脱敏的原始模型结果和后期制作计划；原视频、模型权重、音频和 MP4 不随代码分发。
@@ -92,17 +106,18 @@ npm --prefix remotion run render -- --props "$cartoon_props" --output out/newton
 ## 代码结构
 
 ```text
-src/videoremake/             Python 流水线、模型接入、媒体和数据契约
-scripts/                    安装、部署、案例重建、配音与动画准备入口
-configs/                    CUDA / HTTP 配置示例
-examples/nycu-newton/        来源信息、模型结果快照与后期制作计划
+src/videoremake/             Python 流水线、模型接入、CosyVoice3 配音、媒体和数据契约
+scripts/                    安装、部署、案例重建、配音、双卡分片与动画准备入口
+configs/                    CUDA / RTX 4090 分片 / HTTP 配置示例
+examples/nycu-newton/        来源信息、早期模型快照、后期制作计划与 2026-11-30 端到端实测成片
+presentations/              课程各阶段汇报 PPT（含内嵌新视频更新版与中期汇报版）及示意图
 remotion/src/               三种视频组合与共享校验
   cartoon/art/              实验室、角色、装置和绘图组件
   cartoon/scenes/           六章动画和共用舞台组件
   cartoon/motion.ts         运动和时间轴规则
 tests/                      Python 单元与真实 FFmpeg 集成测试
 remotion/tests/             分镜、动画运动和渲染输出保护测试
-docs/                       接口、架构、环境、案例与验证说明
+docs/                       接口、架构、环境、案例、验证与课程题目说明
 ```
 
 运行数据放在 `runs/`；渲染产物放在 `remotion/out/`。依赖、模型、缓存、凭据和本地运行记录均被 Git 排除。
@@ -119,6 +134,8 @@ docs/                       接口、架构、环境、案例与验证说明
 | [实拍制作](docs/newton-production.md) | 审稿、配音、字幕与剪辑 |
 | [二维动画](docs/newton-cartoon.md) | 角色、动作、场景与重渲染 |
 | [验证记录](docs/validation.md) | 已运行的案例、检查和实际限制 |
+| [2026-11-30 实测报告](examples/nycu-newton/pilot-2026-11-30/README.md) | `remake` 全链路实测数据、成片 `final.mp4` 与验收发现 |
+| [课程汇报材料](presentations/README.md) | 更新版 PPT（内嵌新视频）、中期汇报 PPT 与示意图索引 |
 | [开发指南](CONTRIBUTING.md) | 格式化、测试和新增场景 |
 
 ## 开发检查

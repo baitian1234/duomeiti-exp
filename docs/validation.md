@@ -36,6 +36,14 @@
 
 这些是工程、来源和媒体正确性检查，不是外部人工质量评分；单个约四分半钟案例不能代表全部长视频。初期 31 秒合成测试输入只用于检查基础接入，不作为本案例的真实素材或摘要质量证据。
 
+## 2026-11-30 端到端音色克隆复现与验收
+
+在 8× RTX 4090（24 GB）共享服务器上使用统一入口 `video-remake remake` 完成完整实测（FunClip/FunASR + Qwen3-VL-8B-Instruct + Fun-CosyVoice3-0.5B-2512），并于本地 Windows 环境完成 `validate`、`prepare-render` 与 Remotion 渲染。
+
+- **端到端产出**：`279.01s` 原片经 FunASR 转写 `53` 句（`19.9s`）→ 筛选 `23` 片段（`227.36s`）→ Qwen3-VL-8B 抽取 `68` 张关键帧 → 分镜规划 `10` 幕 × `9.00s` = `90.000s` → CosyVoice3 零样本原讲者音色克隆（参考窗口 `43.70s–48.78s`，`24 kHz` 单声道 WAV 峰值 `0.379–0.666`、RMS `-26.8 ~ -23.7 dB`，无静音无削波）→ Remotion 渲染 `final.mp4`（`1920×1080`，`30 fps`，`7.23 MB`，`90.005s`）。
+- **显存与工程验证**：通过 `VIDEO_REMAKE_MAX_MEMORY="0:10.5GiB,1:9.5GiB"` 与 `VIDEO_REMAKE_NO_MEM_FRACTION=1` 在无空闲整卡的共享环境下纯显存完成 `StoryboardDraft` 推理；本地 Python 测试扩展至 **57 项全部通过**（含跨平台文件锁、`narrate`/`remake` 与多卡显存解析单测）。
+- **详细验收发现**：4 类视觉误差（电子秤 `393.8g → 39.38克`、`clip_0017` 纵轴误判为 `力（N）`、`clip_0022/23` 控制变量混淆、`79.3–89.3s` 无旁白演示漏检）与 2 类分镜/配音优化点均完整记录在 [pilot-2026-11-30/README.md](../examples/nycu-newton/pilot-2026-11-30/README.md)。
+
 ## 重复执行
 
 ```bash
