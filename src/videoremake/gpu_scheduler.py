@@ -2,7 +2,6 @@
 
 import argparse
 import csv
-import fcntl
 import os
 import subprocess
 import time
@@ -59,6 +58,10 @@ def main(argv=None):
     command = args.command[1:] if args.command and args.command[0] == "--" else args.command
     if not command or args.poll_seconds < 120 or args.grace_seconds < 120:
         parser.error("需要执行命令，且 lab-gpu 的轮询和空闲宽限期均不得少于 120 秒")
+    if os.name == "nt":
+        parser.error("请在 Linux GPU 环境运行 GPU 调度器")
+    import fcntl
+
     tracker = IdleTracker(args.grace_seconds)
     started = time.monotonic()
     args.lock_dir.mkdir(parents=True, exist_ok=True)

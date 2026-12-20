@@ -130,6 +130,25 @@ def resolve_model(config: ModelConfig) -> Path:
     return Path(snapshot_download(config.model, local_dir=str(target)))
 
 
+def parse_max_memory(spec: str) -> dict[int | str, str]:
+    max_memory: dict[int | str, str] = {}
+    for item in spec.split(","):
+        item = item.strip()
+        if not item:
+            continue
+        if ":" not in item:
+            raise ValueError(f"VIDEO_REMAKE_MAX_MEMORY 格式无效（应为 dev:limit）：{item}")
+        key, value = item.split(":", 1)
+        key = key.strip()
+        value = value.strip()
+        if not key or not value:
+            raise ValueError(f"VIDEO_REMAKE_MAX_MEMORY 项不能为空：{item}")
+        max_memory[int(key) if key.isdigit() else key] = value
+    if not max_memory:
+        raise ValueError("VIDEO_REMAKE_MAX_MEMORY 不能为空")
+    return max_memory
+
+
 class TransformersModelClient(JSONModelClient):
     def __init__(self, config: ModelConfig):
         super().__init__(config)
@@ -157,20 +176,29 @@ class TransformersModelClient(JSONModelClient):
             raise RuntimeError(
                 "配置要求 CUDA，但当前环境没有可用 GPU；请在 lab-gpu 运行或更改 device"
             )
-        if self.config.device.startswith("cuda") and self.config.cuda_memory_limit_gib is not None:
+        if (
+            self.config.device.startswith("cuda")
+            and self.config.cuda_memory_limit_gib is not None
+            and not os.environ.get("VIDEO_REMAKE_NO_MEM_FRACTION")
+        ):
             device = torch.device(self.config.device)
             total = torch.cuda.get_device_properties(device).total_memory
             torch.cuda.set_per_process_memory_fraction(
                 memory_limit_fraction(self.config.cuda_memory_limit_gib, total), device
             )
         dtype = torch.bfloat16 if self.config.device.startswith("cuda") else torch.float32
-        self.model = model_class.from_pretrained(
-            path,
-            torch_dtype=dtype,
-            device_map={"": self.config.device},
-            attn_implementation="sdpa",
-            local_files_only=True,
-        ).eval()
+        load_kwargs = {
+            "torch_dtype": dtype,
+            "attn_implementation": "sdpa",
+            "local_files_only": True,
+        }
+        max_mem_spec = os.environ.get("VIDEO_REMAKE_MAX_MEMORY", "").strip()
+        if max_mem_spec:
+            load_kwargs["device_map"] = "auto"
+            load_kwargs["max_memory"] = parse_max_memory(max_mem_spec)
+        else:
+            load_kwargs["device_map"] = {"": self.config.device}
+        self.model = model_class.from_pretrained(path, **load_kwargs).eval()
         self.processor = (AutoProcessor if self.is_vision else AutoTokenizer).from_pretrained(
             path, local_files_only=True
         )

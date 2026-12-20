@@ -140,8 +140,17 @@ def allocate_frames(weights: list[float], target_duration_s: float, fps: int) ->
     return frames
 
 
-def validate_speech_budget(text: str, duration_s: float, max_units_per_second: float = 4.8):
+MAX_SPEECH_UNITS_PER_SECOND = 4.8
+
+
+def speech_units(text: str) -> float:
     cjk = len(re.findall(r"[\u3400-\u9fff]", text))
     words = len(re.findall(r"[A-Za-z0-9]+(?:'[A-Za-z]+)?", text))
-    if cjk + 1.6 * words > duration_s * max_units_per_second:
+    return cjk + 1.6 * words
+
+
+def validate_speech_budget(
+    text: str, duration_s: float, max_units_per_second: float = MAX_SPEECH_UNITS_PER_SECOND
+):
+    if speech_units(text) > duration_s * max_units_per_second:
         raise ValueError(f"旁白 narration 过长：{duration_s:.2f} 秒无法容纳当前文本，请精简讲稿")

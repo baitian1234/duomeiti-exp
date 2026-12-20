@@ -1,0 +1,41 @@
+# 24 GB 显卡（如 RTX 4090）端到端推理配置示例（不含服务器地址或凭据）
+# 若在共享多卡机器上无空闲整卡，可配合环境变量实现纯显存双卡限额分片：
+#   export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+#   export VIDEO_REMAKE_NO_MEM_FRACTION=1
+#   export VIDEO_REMAKE_MAX_MEMORY="0:10.5GiB,1:9.5GiB"
+#   export CUDA_VISIBLE_DEVICES=0,1
+
+language:
+  backend: transformers
+  model: Qwen/Qwen3-VL-8B-Instruct
+  model_path: models/Qwen--Qwen3-VL-8B-Instruct
+  device: cuda
+  cuda_memory_limit_gib: 22
+  max_new_tokens: 2048
+  cache_dir: models/modelscope
+
+vision:
+  backend: transformers
+  model: Qwen/Qwen3-VL-8B-Instruct
+  model_path: models/Qwen--Qwen3-VL-8B-Instruct
+  device: cuda
+  cuda_memory_limit_gib: 22
+  max_new_tokens: 1024
+  max_pixels: 401408
+  cache_dir: models/modelscope
+
+asr:
+  funclip_dir: third_party/FunClip
+  cache_dir: models/modelscope
+  language: zh
+  device: cpu
+  chunk_seconds: 300
+
+fps: 30
+width: 1920
+height: 1080
+frames_per_clip: 5
+selection_multiplier: 3.0
+max_clip_seconds: 45
+clip_padding_seconds: 0.4
+selection_batch_chars: 1800

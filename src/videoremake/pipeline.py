@@ -1,7 +1,13 @@
 from __future__ import annotations
 
-import fcntl
+import errno
+import os
 from pathlib import Path
+
+if os.name == "nt":
+    import msvcrt
+else:
+    import fcntl
 
 from .asr import FunClipASR, transcript_srt
 from .config import PipelineConfig
@@ -27,12 +33,18 @@ class RunStore:
     def __init__(self, root: Path, signature: str, resume: bool):
         self.root = root
         self.root.mkdir(parents=True, exist_ok=True)
-        self.lock = contained_path(root, ".run.lock", must_exist=False).open("a+")
+        self.lock = contained_path(root, ".run.lock", must_exist=False).open("a+b")
         try:
-            fcntl.flock(self.lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError as exc:
+            if os.name == "nt":
+                self.lock.seek(0)
+                msvcrt.locking(self.lock.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                fcntl.flock(self.lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as exc:
             self.lock.close()
-            raise ValueError("该运行目录已有任务正在执行") from exc
+            if exc.errno in {errno.EACCES, errno.EAGAIN, errno.EDEADLK}:
+                raise ValueError("该运行目录已有任务正在执行") from exc
+            raise
         self.path = contained_path(root, "state.json", must_exist=False)
         try:
             if self.path.exists():
@@ -76,7 +88,14 @@ class RunStore:
 
     def close(self):
         if not self.lock.closed:
-            fcntl.flock(self.lock, fcntl.LOCK_UN)
+            try:
+                if os.name == "nt":
+                    self.lock.seek(0)
+                    msvcrt.locking(self.lock.fileno(), msvcrt.LK_UNLCK, 1)
+                else:
+                    fcntl.flock(self.lock, fcntl.LOCK_UN)
+            except OSError:
+                pass
             self.lock.close()
 
 

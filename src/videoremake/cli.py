@@ -1,27 +1,52 @@
 import argparse
 import importlib.metadata
 import json
+import math
 import shutil
 import sys
 from pathlib import Path
 
 from .config import load_config
 from .io import atomic_json, read_json
+from .media import media_info
 from .models import Storyboard
 from .pipeline import run_pipeline
 from .render_package import prepare_render, validate_storyboard_assets
+
+
+def add_run_options(command):
+    command.add_argument("video", type=Path)
+    command.add_argument("--output", type=Path, required=True)
+    command.add_argument("--target-seconds", type=float, required=True)
+    command.add_argument("--config", type=Path)
+    command.add_argument("--transcript", type=Path, help="导入含正确 source_id 的转写 JSON")
+    command.add_argument("--resume", action="store_true")
+
+
+def add_narration_options(command):
+    command.add_argument("--reference-start", type=float, required=True)
+    command.add_argument("--reference-end", type=float, required=True)
+    command.add_argument("--reference-text", required=True)
+    command.add_argument("--cosyvoice-python", type=Path, required=True)
+    command.add_argument("--cosyvoice-root", type=Path, default=Path("third_party/CosyVoice"))
+    command.add_argument("--model-dir", type=Path, default=Path("models/Fun-CosyVoice3-0.5B-2512"))
+    command.add_argument("--cache-dir", type=Path, default=Path(".cache/cosyvoice3/narration"))
+    command.add_argument("--texts", type=Path, help="按分镜 ID 提供 narration/ spoken 的 JSON")
 
 
 def parser():
     cli = argparse.ArgumentParser(description="长视频智能浓缩与分镜生成")
     commands = cli.add_subparsers(dest="command", required=True)
     run = commands.add_parser("run", help="真实模型流水线：视频 → 分镜")
-    run.add_argument("video", type=Path)
-    run.add_argument("--output", type=Path, required=True)
-    run.add_argument("--target-seconds", type=float, required=True)
-    run.add_argument("--config", type=Path)
-    run.add_argument("--transcript", type=Path, help="导入含正确 source_id 的转写 JSON")
-    run.add_argument("--resume", action="store_true")
+    add_run_options(run)
+    narrate = commands.add_parser("narrate", help="克隆原讲者声音并打包带旁白分镜")
+    narrate.add_argument("storyboard", type=Path)
+    narrate.add_argument("--video", type=Path, required=True)
+    narrate.add_argument("--output", type=Path, required=True)
+    add_narration_options(narrate)
+    remake = commands.add_parser("remake", help="从原视频进行视觉理解、生成分镜并克隆原讲者配音")
+    add_run_options(remake)
+    add_narration_options(remake)
     doctor = commands.add_parser("doctor", help="检查当前工具和模型配置")
     doctor.add_argument("--config", type=Path)
     validate = commands.add_parser("validate", help="验证分镜及所有素材")
@@ -44,6 +69,60 @@ def parser():
     return cli
 
 
+def remake_with_narration(args):
+    from .narration import narrate, validate_narration_output
+
+    root = args.output.resolve()
+    video = args.video.resolve(strict=True)
+    if video.is_relative_to(root):
+        raise ValueError("原视频必须放在重制输出目录之外")
+    visual = root / "visual"
+    narrated = root / "narrated"
+    if visual.resolve() != visual:
+        raise ValueError(f"视觉结果目录不能重定向到其他位置：{visual}")
+    validate_narration_output(narrated, args.cache_dir)
+    if not args.cosyvoice_python.is_file():
+        raise ValueError(f"找不到 CosyVoice Python：{args.cosyvoice_python}")
+    for directory in (args.cosyvoice_root, args.model_dir):
+        if not directory.is_dir():
+            raise ValueError(f"找不到 CosyVoice 源码或权重目录：{directory}")
+    if not 0 <= args.reference_start < args.reference_end or not math.isfinite(args.reference_end):
+        raise ValueError("参考录音起止时间无效")
+    if not args.reference_text.strip():
+        raise ValueError("参考录音需要匹配的转写文本")
+    source_info = media_info(video)
+    streams = source_info.get("streams", [])
+    if not any(stream["codec_type"] == "audio" for stream in streams):
+        raise ValueError("原视频没有音轨，无法提取原讲者的参考录音")
+    video_stream = next((stream for stream in streams if stream["codec_type"] == "video"), None)
+    if video_stream is None:
+        raise ValueError("输入文件没有视频流")
+    duration = float(
+        source_info.get("format", {}).get("duration") or video_stream.get("duration") or 0
+    )
+    if args.reference_end > duration:
+        raise ValueError("参考录音起止时间超出原视频")
+
+    run_pipeline(
+        video,
+        visual,
+        args.target_seconds,
+        load_config(args.config),
+        transcript_path=args.transcript,
+        resume=args.resume,
+    )
+    print("[narration] 按生成的分镜克隆原讲者配音", flush=True)
+    narration_args = argparse.Namespace(
+        **{
+            **vars(args),
+            "video": video,
+            "output": narrated,
+            "storyboard": visual / "storyboard.json",
+        }
+    )
+    return narrate(narration_args)
+
+
 def main(argv=None):
     args = parser().parse_args(argv)
     try:
@@ -57,6 +136,12 @@ def main(argv=None):
                 resume=args.resume,
             )
             print(f"已生成 {len(board.scenes)} 个分镜：{args.output / 'storyboard.json'}")
+        elif args.command == "narrate":
+            from .narration import narrate
+
+            print(narrate(args))
+        elif args.command == "remake":
+            print(remake_with_narration(args))
         elif args.command == "doctor":
             config = load_config(args.config)
             report = {
