@@ -6,6 +6,8 @@
 
 `production-plan.json` 是在核对原片后形成的 6 章、90 秒制作稿，记录了修正和素材引用。它依赖本快照中的稳定 ID；重新运行模型可能产生不同 ID，需要重新核对计划。
 
+`pilot-2026-11-30/` 保存 2026-11-30 使用统一命令 `video-remake remake`（FunASR + Qwen3-VL-8B + Fun-CosyVoice3-0.5B-2512）端到端实测的完整结果与 Remotion 渲染成片 `final.mp4`（90 秒，10 幕原讲者音色克隆），并附详细的视觉、分镜与音频验收记录。
+
 ```bash
 python scripts/restore_newton_example.py --download
 ```

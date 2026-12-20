@@ -1,0 +1,183 @@
+{
+  "model": "Fun-CosyVoice3-0.5B-2512",
+  "sample_rate": 24000,
+  "video_sha256": "bcaf3b3e4476e9f507f3ec8d5400a139c3e7bdb549c57c15717affafd6c2e2e3",
+  "reference": {
+    "source_id": "source_bcaf3b3e4476",
+    "start_s": 43.7,
+    "end_s": 48.78,
+    "text": "使轨道水平，将滑车置于轨道上方。"
+  },
+  "scenes": [
+    {
+      "scene_id": "scene_0001",
+      "audio": "narration/narration_0001.wav",
+      "narration": "实验仪器包括铝制轨道与滑车",
+      "spoken": "实验仪器包括铝制轨道与滑车",
+      "start_s": 0.0,
+      "generated_audio_end_s": 4.6,
+      "scene_end_s": 9.0,
+      "source_clips": [
+        {
+          "start_s": 3.49,
+          "end_s": 13.365,
+          "id": "clip_0001",
+          "source_id": "source_bcaf3b3e4476"
+        }
+      ]
+    },
+    {
+      "scene_id": "scene_0002",
+      "audio": "narration/narration_0002.wav",
+      "narration": "组装系统：细线、橡皮圈、挂钩与滑轮",
+      "spoken": "组装系统：细线、橡皮圈、挂钩与滑轮",
+      "start_s": 9.0,
+      "generated_audio_end_s": 14.84,
+      "scene_end_s": 18.0,
+      "source_clips": [
+        {
+          "start_s": 62.98,
+          "end_s": 68.46,
+          "id": "clip_0006",
+          "source_id": "source_bcaf3b3e4476"
+        }
+      ]
+    },
+    {
+      "scene_id": "scene_0003",
+      "audio": "narration/narration_0003.wav",
+      "narration": "细线跨过智能滑轮并调整平行",
+      "spoken": "细线跨过智能滑轮并调整平行",
+      "start_s": 18.0,
+      "generated_audio_end_s": 22.68,
+      "scene_end_s": 27.0,
+      "source_clips": [
+        {
+          "start_s": 89.32,
+          "end_s": 92.36,
+          "id": "clip_0008",
+          "source_id": "source_bcaf3b3e4476"
+        }
+      ]
+    },
+    {
+      "scene_id": "scene_0004",
+      "audio": "narration/narration_0004.wav",
+      "narration": "校正轨道水平，确保滑车静止",
+      "spoken": "校正轨道水平，确保滑车静止",
+      "start_s": 27.0,
+      "generated_audio_end_s": 31.84,
+      "scene_end_s": 36.0,
+      "source_clips": [
+        {
+          "start_s": 26.41,
+          "end_s": 58.27,
+          "id": "clip_0004",
+          "source_id": "source_bcaf3b3e4476"
+        }
+      ]
+    },
+    {
+      "scene_id": "scene_0005",
+      "audio": "narration/narration_0005.wav",
+      "narration": "测量系统总质量与滑车质量",
+      "spoken": "测量系统总质量与滑车质量",
+      "start_s": 36.0,
+      "generated_audio_end_s": 39.96,
+      "scene_end_s": 45.0,
+      "source_clips": [
+        {
+          "start_s": 101.24,
+          "end_s": 113.495,
+          "id": "clip_0011",
+          "source_id": "source_bcaf3b3e4476"
+        }
+      ]
+    },
+    {
+      "scene_id": "scene_0006",
+      "audio": "narration/narration_0006.wav",
+      "narration": "系统总质量公式：M = m1 + m2 + 4.5g",
+      "spoken": "系统总质量公式：M = m1 + m2 + 4.5g",
+      "start_s": 45.0,
+      "generated_audio_end_s": 52.12,
+      "scene_end_s": 54.0,
+      "source_clips": [
+        {
+          "start_s": 122.81,
+          "end_s": 134.805,
+          "id": "clip_0013",
+          "source_id": "source_bcaf3b3e4476"
+        }
+      ]
+    },
+    {
+      "scene_id": "scene_0007",
+      "audio": "narration/narration_0007.wav",
+      "narration": "连接光电门与数据采集器",
+      "spoken": "连接光电门与数据采集器",
+      "start_s": 54.0,
+      "generated_audio_end_s": 58.56,
+      "scene_end_s": 63.0,
+      "source_clips": [
+        {
+          "start_s": 140.83,
+          "end_s": 160.475,
+          "id": "clip_0014",
+          "source_id": "source_bcaf3b3e4476"
+        }
+      ]
+    },
+    {
+      "scene_id": "scene_0008",
+      "audio": "narration/narration_0008.wav",
+      "narration": "启动测量，记录滑车速度-时间图",
+      "spoken": "启动测量，记录滑车速度-时间图",
+      "start_s": 63.0,
+      "generated_audio_end_s": 68.92,
+      "scene_end_s": 72.0,
+      "source_clips": [
+        {
+          "start_s": 178.23,
+          "end_s": 187.925,
+          "id": "clip_0016",
+          "source_id": "source_bcaf3b3e4476"
+        }
+      ]
+    },
+    {
+      "scene_id": "scene_0009",
+      "audio": "narration/narration_0009.wav",
+      "narration": "数据处理：放大图表并线性拟合",
+      "spoken": "数据处理：放大图表并线性拟合",
+      "start_s": 72.0,
+      "generated_audio_end_s": 79.96,
+      "scene_end_s": 81.0,
+      "source_clips": [
+        {
+          "start_s": 205.76,
+          "end_s": 208.375,
+          "id": "clip_0019",
+          "source_id": "source_bcaf3b3e4476"
+        }
+      ]
+    },
+    {
+      "scene_id": "scene_0010",
+      "audio": "narration/narration_0010.wav",
+      "narration": "实验结论：加速度与质量关系分析",
+      "spoken": "实验结论：加速度与质量关系分析",
+      "start_s": 81.0,
+      "generated_audio_end_s": 89.4,
+      "scene_end_s": 90.0,
+      "source_clips": [
+        {
+          "start_s": 218.53,
+          "end_s": 250.46,
+          "id": "clip_0022",
+          "source_id": "source_bcaf3b3e4476"
+        }
+      ]
+    }
+  ]
+}

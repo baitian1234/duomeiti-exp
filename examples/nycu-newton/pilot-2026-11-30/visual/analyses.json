@@ -1,0 +1,760 @@
+[
+  {
+    "clip_id": "clip_0001",
+    "summary": "视频片段介绍了牛顿第二运动定律实验所用的核心仪器，包括1.6米长的铝制轨道和滑车。",
+    "visual_description": "画面首先显示实验标题，随后展示实验仪器的标题，接着依次特写展示1.6米长的铝制轨道和滑车，每个仪器下方均有文字标注。",
+    "topics": [
+      "物理实验",
+      "牛顿第二定律",
+      "实验仪器",
+      "铝制轨道",
+      "滑车"
+    ],
+    "keyframes": [
+      {
+        "id": "clip_0001_frame_003",
+        "clip_id": "clip_0001",
+        "path": "frames/clip_0001/frame_003.jpg",
+        "source_time_s": 8.44,
+        "clip_time_s": 4.95
+      },
+      {
+        "id": "clip_0001_frame_005",
+        "clip_id": "clip_0001",
+        "path": "frames/clip_0001/frame_005.jpg",
+        "source_time_s": 12.4,
+        "clip_time_s": 8.91
+      }
+    ]
+  },
+  {
+    "clip_id": "clip_0002",
+    "summary": "视频片段介绍了物理实验中使用的几种核心仪器，包括光电门、智能滑轮、SW750数据采集接口盒以及砝码、细线等实验材料。",
+    "visual_description": "画面展示了实验装置的组成部分：第一张图显示了安装在轨道上的光电门和智能滑轮；第二张图与第一张相同，为同一装置的特写；第三张图展示了一个黑色的SW750数据采集接口盒，其背面有多个接口；第四张图与第三张相同；第五张图展示了实验所需的砝码、细线、橡皮圈、挂钩和水平仪等材料，整齐摆放在白纸上。",
+    "topics": [
+      "实验仪器",
+      "数据采集",
+      "物理实验材料"
+    ],
+    "keyframes": [
+      {
+        "id": "clip_0002_frame_001",
+        "clip_id": "clip_0002",
+        "path": "frames/clip_0002/frame_001.jpg",
+        "source_time_s": 15.793,
+        "clip_time_s": 0.893
+      },
+      {
+        "id": "clip_0002_frame_003",
+        "clip_id": "clip_0002",
+        "path": "frames/clip_0002/frame_003.jpg",
+        "source_time_s": 19.367,
+        "clip_time_s": 4.467
+      },
+      {
+        "id": "clip_0002_frame_005",
+        "clip_id": "clip_0002",
+        "path": "frames/clip_0002/frame_005.jpg",
+        "source_time_s": 22.94,
+        "clip_time_s": 8.04
+      }
+    ]
+  },
+  {
+    "clip_id": "clip_0003",
+    "summary": "视频片段展示了实验装置的组成部分，通过标注文字说明了各部件名称，为后续实验操作提供背景信息。",
+    "visual_description": "画面中，一张白纸上摆放着实验器材：左侧是一个装有黑色细线的线轴，中间是几堆不同数量的金色砝码和一个橡皮圈，右侧是一个蓝色的水平仪和一个金属挂钩。所有物品均在白纸上清晰可见，并配有中文标签指向各自物品。",
+    "topics": [
+      "实验装置",
+      "器材展示",
+      "物理实验"
+    ],
+    "keyframes": [
+      {
+        "id": "clip_0003_frame_001",
+        "clip_id": "clip_0003",
+        "path": "frames/clip_0003/frame_001.jpg",
+        "source_time_s": 24.737,
+        "clip_time_s": 0.087
+      },
+      {
+        "id": "clip_0003_frame_002",
+        "clip_id": "clip_0003",
+        "path": "frames/clip_0003/frame_002.jpg",
+        "source_time_s": 24.91,
+        "clip_time_s": 0.26
+      },
+      {
+        "id": "clip_0003_frame_003",
+        "clip_id": "clip_0003",
+        "path": "frames/clip_0003/frame_003.jpg",
+        "source_time_s": 25.083,
+        "clip_time_s": 0.433
+      }
+    ]
+  },
+  {
+    "clip_id": "clip_0004",
+    "summary": "视频片段展示了实验前校正轨道水平的步骤，包括列出实验器材、调整轨道螺丝使水平仪显示水平，以及放置滑车验证轨道水平。",
+    "visual_description": "画面1显示实验器材：细线、橡皮圈、水平仪、砝码和挂钩。画面2显示标题“A. 实验前校正”。画面3显示手调整轨道下方螺丝，水平仪气泡居中。画面4显示手将滑车置于轨道上。画面5显示滑车静止在轨道上，表明轨道已调平。",
+    "topics": [
+      "实验器材展示",
+      "轨道水平校正",
+      "滑车稳定性验证"
+    ],
+    "keyframes": [
+      {
+        "id": "clip_0004_frame_001",
+        "clip_id": "clip_0004",
+        "path": "frames/clip_0004/frame_001.jpg",
+        "source_time_s": 29.597,
+        "clip_time_s": 3.187
+      },
+      {
+        "id": "clip_0004_frame_003",
+        "clip_id": "clip_0004",
+        "path": "frames/clip_0004/frame_003.jpg",
+        "source_time_s": 42.343,
+        "clip_time_s": 15.933
+      },
+      {
+        "id": "clip_0004_frame_005",
+        "clip_id": "clip_0004",
+        "path": "frames/clip_0004/frame_005.jpg",
+        "source_time_s": 55.09,
+        "clip_time_s": 28.68
+      }
+    ]
+  },
+  {
+    "clip_id": "clip_0005",
+    "summary": "视频片段展示了一个精密机械装置在轨道上进行校准或测量的静态场景，强调了实验前校正轨道水平的重要性。",
+    "visual_description": "画面中，一个带有蓝色夹具的银色金属滑块装置被固定在一条带有黄色刻度的金属轨道上。装置中央有一根垂直的金属杆，背景为模糊的深色衣物。整个画面保持静止，无明显动作或变化。",
+    "topics": [
+      "机械装置",
+      "轨道校准",
+      "实验准备"
+    ],
+    "keyframes": [
+      {
+        "id": "clip_0005_frame_001",
+        "clip_id": "clip_0005",
+        "path": "frames/clip_0005/frame_001.jpg",
+        "source_time_s": 58.893,
+        "clip_time_s": 0.303
+      },
+      {
+        "id": "clip_0005_frame_003",
+        "clip_id": "clip_0005",
+        "path": "frames/clip_0005/frame_003.jpg",
+        "source_time_s": 60.107,
+        "clip_time_s": 1.517
+      },
+      {
+        "id": "clip_0005_frame_005",
+        "clip_id": "clip_0005",
+        "path": "frames/clip_0005/frame_005.jpg",
+        "source_time_s": 61.32,
+        "clip_time_s": 2.73
+      }
+    ]
+  },
+  {
+    "clip_id": "clip_0006",
+    "summary": "视频片段展示了一双手在实验台上操作，将细线两端系上橡皮圈，用于后续的物理实验装置组装。",
+    "visual_description": "画面中，一双手在白色背景前操作。手部穿着深色衣物，正在将一根细线系在两个橡皮圈上。操作台面上有一个蓝色和银色的夹具，夹具上固定着一根垂直的金属杆，旁边还有一个滑轮装置。整个过程在明亮的室内环境下进行，画面聚焦于手部动作和实验器材。",
+    "topics": [
+      "实验操作",
+      "物理实验装置",
+      "细线与橡皮圈连接"
+    ],
+    "keyframes": [
+      {
+        "id": "clip_0006_frame_001",
+        "clip_id": "clip_0006",
+        "path": "frames/clip_0006/frame_001.jpg",
+        "source_time_s": 63.53,
+        "clip_time_s": 0.55
+      },
+      {
+        "id": "clip_0006_frame_004",
+        "clip_id": "clip_0006",
+        "path": "frames/clip_0006/frame_004.jpg",
+        "source_time_s": 66.83,
+        "clip_time_s": 3.85
+      },
+      {
+        "id": "clip_0006_frame_005",
+        "clip_id": "clip_0006",
+        "path": "frames/clip_0006/frame_005.jpg",
+        "source_time_s": 67.93,
+        "clip_time_s": 4.95
+      }
+    ]
+  },
+  {
+    "clip_id": "clip_0007",
+    "summary": "视频片段展示了一双手在实验装置上操作细线，将细线一端固定在滑车上，另一端套在鱼挂钩上，完成系统组装。",
+    "visual_description": "画面中，一双手正在操作一根细线。左手捏住细线一端，将其套在蓝色和银色相间的滑车装置的金属杆上。右手则在调整或准备将细线另一端套入鱼挂钩。背景为白色墙面，装置放置在带有刻度的金属导轨上。",
+    "topics": [
+      "实验操作",
+      "物理实验",
+      "滑轮系统组装"
+    ],
+    "keyframes": [
+      {
+        "id": "clip_0007_frame_001",
+        "clip_id": "clip_0007",
+        "path": "frames/clip_0007/frame_001.jpg",
+        "source_time_s": 69.997,
+        "clip_time_s": 1.037
+      },
+      {
+        "id": "clip_0007_frame_003",
+        "clip_id": "clip_0007",
+        "path": "frames/clip_0007/frame_003.jpg",
+        "source_time_s": 74.143,
+        "clip_time_s": 5.183
+      },
+      {
+        "id": "clip_0007_frame_005",
+        "clip_id": "clip_0007",
+        "path": "frames/clip_0007/frame_005.jpg",
+        "source_time_s": 78.29,
+        "clip_time_s": 9.33
+      }
+    ]
+  },
+  {
+    "clip_id": "clip_0008",
+    "summary": "视频片段展示了一只手将细线跨过一个固定在支架上的智能滑轮，完成实验装置的设置。",
+    "visual_description": "画面中，一个蓝黑相间的智能滑轮装置被固定在金属支架上，装置上有红色调节旋钮。一只手从右侧进入画面，将一根细线从滑轮上方跨过，细线在滑轮上形成一个环。背景为灰色桌面，左下角有水印。",
+    "topics": [
+      "实验装置设置",
+      "细线跨过滑轮",
+      "手部操作"
+    ],
+    "keyframes": [
+      {
+        "id": "clip_0008_frame_001",
+        "clip_id": "clip_0008",
+        "path": "frames/clip_0008/frame_001.jpg",
+        "source_time_s": 89.627,
+        "clip_time_s": 0.307
+      },
+      {
+        "id": "clip_0008_frame_003",
+        "clip_id": "clip_0008",
+        "path": "frames/clip_0008/frame_003.jpg",
+        "source_time_s": 90.853,
+        "clip_time_s": 1.533
+      },
+      {
+        "id": "clip_0008_frame_005",
+        "clip_id": "clip_0008",
+        "path": "frames/clip_0008/frame_005.jpg",
+        "source_time_s": 92.08,
+        "clip_time_s": 2.76
+      }
+    ]
+  },
+  {
+    "clip_id": "clip_0009",
+    "summary": "视频片段展示了一名操作者正在调整实验装置中滑轮的高低位置，以确保细线与滑轮平行。",
+    "visual_description": "画面中，一个蓝色和黑色的实验装置被固定在支架上，一根细线穿过滑轮。操作者的手出现在画面中，正在调整滑轮的垂直位置，以使细线保持水平或平行状态。装置上可见“SIGA Scientific”字样。",
+    "topics": [
+      "实验装置调整",
+      "滑轮位置校准",
+      "细线平行调整"
+    ],
+    "keyframes": [
+      {
+        "id": "clip_0009_frame_001",
+        "clip_id": "clip_0009",
+        "path": "frames/clip_0009/frame_001.jpg",
+        "source_time_s": 92.91,
+        "clip_time_s": 0.27
+      },
+      {
+        "id": "clip_0009_frame_003",
+        "clip_id": "clip_0009",
+        "path": "frames/clip_0009/frame_003.jpg",
+        "source_time_s": 93.99,
+        "clip_time_s": 1.35
+      },
+      {
+        "id": "clip_0009_frame_005",
+        "clip_id": "clip_0009",
+        "path": "frames/clip_0009/frame_005.jpg",
+        "source_time_s": 95.07,
+        "clip_time_s": 2.43
+      }
+    ]
+  },
+  {
+    "clip_id": "clip_0010",
+    "summary": "视频片段展示了一根细线被调整至与轨道面平行的过程。",
+    "visual_description": "画面中显示一个轨道结构，包含一条深色轨道和一条浅色轨道面。在轨道面上方有一条细线，画面中后期出现文字标注“细线”并用虚线指向该细线，强调其位置。",
+    "topics": [
+      "细线",
+      "轨道",
+      "平行调整"
+    ],
+    "keyframes": [
+      {
+        "id": "clip_0010_frame_001",
+        "clip_id": "clip_0010",
+        "path": "frames/clip_0010/frame_001.jpg",
+        "source_time_s": 97.473,
+        "clip_time_s": 0.353
+      },
+      {
+        "id": "clip_0010_frame_003",
+        "clip_id": "clip_0010",
+        "path": "frames/clip_0010/frame_003.jpg",
+        "source_time_s": 98.887,
+        "clip_time_s": 1.767
+      },
+      {
+        "id": "clip_0010_frame_005",
+        "clip_id": "clip_0010",
+        "path": "frames/clip_0010/frame_005.jpg",
+        "source_time_s": 100.3,
+        "clip_time_s": 3.18
+      }
+    ]
+  },
+  {
+    "clip_id": "clip_0011",
+    "summary": "视频片段说明实验中固定系统作用力F，通过改变系统总质量M来研究其影响，使用电子秤测量挂钩与砝码的总质量。",
+    "visual_description": "画面首先显示文字说明'固定系统作用力F，改变系统总质量M'。随后展示一台电子秤，秤盘上放置有砝码和挂钩装置，最后一只手将一个砝码放置在秤盘上，准备进行质量测量。",
+    "topics": [
+      "物理实验",
+      "质量测量",
+      "系统作用力"
+    ],
+    "keyframes": [
+      {
+        "id": "clip_0011_frame_001",
+        "clip_id": "clip_0011",
+        "path": "frames/clip_0011/frame_001.jpg",
+        "source_time_s": 102.467,
+        "clip_time_s": 1.227
+      },
+      {
+        "id": "clip_0011_frame_003",
+        "clip_id": "clip_0011",
+        "path": "frames/clip_0011/frame_003.jpg",
+        "source_time_s": 107.373,
+        "clip_time_s": 6.133
+      },
+      {
+        "id": "clip_0011_frame_005",
+        "clip_id": "clip_0011",
+        "path": "frames/clip_0011/frame_005.jpg",
+        "source_time_s": 112.28,
+        "clip_time_s": 11.04
+      }
+    ]
+  },
+  {
+    "clip_id": "clip_0012",
+    "summary": "视频片段展示使用电子秤测量滑车与砝码总质量的过程，最终读数为39.38克。",
+    "visual_description": "画面中一台标有'AWH3'的电子秤放置在灰色台面上，秤盘为浅绿色。初始时秤显示'0.0'。随后，一只手将一个带有砝码的滑车装置放置在秤盘上，秤的读数变为'39.38'并保持稳定。",
+    "topics": [
+      "电子秤",
+      "质量测量",
+      "滑车与砝码",
+      "实验操作"
+    ],
+    "keyframes": [
+      {
+        "id": "clip_0012_frame_001",
+        "clip_id": "clip_0012",
+        "path": "frames/clip_0012/frame_001.jpg",
+        "source_time_s": 115.82,
+        "clip_time_s": 0.65
+      },
+      {
+        "id": "clip_0012_frame_003",
+        "clip_id": "clip_0012",
+        "path": "frames/clip_0012/frame_003.jpg",
+        "source_time_s": 118.42,
+        "clip_time_s": 3.25
+      },
+      {
+        "id": "clip_0012_frame_004",
+        "clip_id": "clip_0012",
+        "path": "frames/clip_0012/frame_004.jpg",
+        "source_time_s": 119.72,
+        "clip_time_s": 4.55
+      }
+    ]
+  },
+  {
+    "clip_id": "clip_0013",
+    "summary": "视频片段展示了一个物理公式，定义系统总质量M为m1、m2和有效质量m_eff之和，并明确给出m_eff为4.5克，为后续数据处理提供理论基础。",
+    "visual_description": "画面为纯白色背景，中央显示一个数学公式：M = m1 + m2 + m_eff，其下方括号内标注（m_eff = 4.5g）。左下角有一个金色的圆形徽标。所有画面内容完全一致，无任何变化。",
+    "topics": [
+      "物理公式",
+      "质量计算",
+      "有效质量"
+    ],
+    "keyframes": [
+      {
+        "id": "clip_0013_frame_001",
+        "clip_id": "clip_0013",
+        "path": "frames/clip_0013/frame_001.jpg",
+        "source_time_s": 124.01,
+        "clip_time_s": 1.2
+      },
+      {
+        "id": "clip_0013_frame_003",
+        "clip_id": "clip_0013",
+        "path": "frames/clip_0013/frame_003.jpg",
+        "source_time_s": 128.81,
+        "clip_time_s": 6.0
+      },
+      {
+        "id": "clip_0013_frame_005",
+        "clip_id": "clip_0013",
+        "path": "frames/clip_0013/frame_005.jpg",
+        "source_time_s": 133.61,
+        "clip_time_s": 10.8
+      }
+    ]
+  },
+  {
+    "clip_id": "clip_0014",
+    "summary": "视频片段展示了将光电门传感器与ScienceWorkshop 750数据采集器连接，并通过电脑上的Data Studio软件启动数据采集的过程。",
+    "visual_description": "画面首先显示了ScienceWorkshop 750数据采集器的物理接口，随后切换到电脑桌面，接着展示Data Studio软件界面，其中包含设备图标和操作提示，最后显示软件界面中设备连接状态的更新。",
+    "topics": [
+      "数据采集器",
+      "光电门",
+      "Data Studio软件",
+      "实验操作"
+    ],
+    "keyframes": [
+      {
+        "id": "clip_0014_frame_001",
+        "clip_id": "clip_0014",
+        "path": "frames/clip_0014/frame_001.jpg",
+        "source_time_s": 142.797,
+        "clip_time_s": 1.967
+      },
+      {
+        "id": "clip_0014_frame_003",
+        "clip_id": "clip_0014",
+        "path": "frames/clip_0014/frame_003.jpg",
+        "source_time_s": 150.663,
+        "clip_time_s": 9.833
+      },
+      {
+        "id": "clip_0014_frame_005",
+        "clip_id": "clip_0014",
+        "path": "frames/clip_0014/frame_005.jpg",
+        "source_time_s": 158.53,
+        "clip_time_s": 17.7
+      }
+    ]
+  },
+  {
+    "clip_id": "clip_0015",
+    "summary": "视频片段展示了在数据采集软件中，用户选择智能滑轮设备、配置测量通道并启动数据采集的过程。",
+    "visual_description": "画面显示一个数据采集软件界面，用户首先在弹出的设备列表中选择'智能滑轮'，然后点击'确定'。接着，在主界面的'测量'分页中勾选'速度'通道。最后，用户点击左下角的图表区域，启动数据采集，图表随之显示数据曲线。",
+    "topics": [
+      "设备选择",
+      "测量通道配置",
+      "数据采集启动"
+    ],
+    "keyframes": [
+      {
+        "id": "clip_0015_frame_001",
+        "clip_id": "clip_0015",
+        "path": "frames/clip_0015/frame_001.jpg",
+        "source_time_s": 164.063,
+        "clip_time_s": 1.413
+      },
+      {
+        "id": "clip_0015_frame_003",
+        "clip_id": "clip_0015",
+        "path": "frames/clip_0015/frame_003.jpg",
+        "source_time_s": 169.717,
+        "clip_time_s": 7.067
+      },
+      {
+        "id": "clip_0015_frame_005",
+        "clip_id": "clip_0015",
+        "path": "frames/clip_0015/frame_005.jpg",
+        "source_time_s": 175.37,
+        "clip_time_s": 12.72
+      }
+    ]
+  },
+  {
+    "clip_id": "clip_0016",
+    "summary": "视频片段展示了在数据采集软件中，通过启动测量功能记录滑车运动的实时速度-时间关系图。",
+    "visual_description": "画面显示一个数据采集软件界面，包含一个速度-时间坐标图。初始状态图表为空，随后在时间轴上出现一个数据点，代表滑车被释放后速度随时间变化的测量结果。界面左侧有数据通道列表，顶部有控制按钮，底部显示时间戳。",
+    "topics": [
+      "数据采集",
+      "速度-时间图",
+      "实验操作"
+    ],
+    "keyframes": [
+      {
+        "id": "clip_0016_frame_001",
+        "clip_id": "clip_0016",
+        "path": "frames/clip_0016/frame_001.jpg",
+        "source_time_s": 179.2,
+        "clip_time_s": 0.97
+      },
+      {
+        "id": "clip_0016_frame_003",
+        "clip_id": "clip_0016",
+        "path": "frames/clip_0016/frame_003.jpg",
+        "source_time_s": 183.08,
+        "clip_time_s": 4.85
+      },
+      {
+        "id": "clip_0016_frame_005",
+        "clip_id": "clip_0016",
+        "path": "frames/clip_0016/frame_005.jpg",
+        "source_time_s": 186.96,
+        "clip_time_s": 8.73
+      }
+    ]
+  },
+  {
+    "clip_id": "clip_0017",
+    "summary": "视频片段展示了滑车在轨道上运动后撞击缓冲架，随后操作者在数据采集软件中停止记录、截取并分析数据的过程。",
+    "visual_description": "画面左侧为数据采集软件界面，显示一个绿色折线图，横轴为时间（秒），纵轴为力（N）。右侧为物理实验场景，一个蓝色滑车在轨道上运动。在不同帧中，软件界面的图表区域出现不同操作，如选择数据区域、放大图表或显示分析结果。",
+    "topics": [
+      "数据采集",
+      "实验分析",
+      "滑车运动"
+    ],
+    "keyframes": [
+      {
+        "id": "clip_0017_frame_001",
+        "clip_id": "clip_0017",
+        "path": "frames/clip_0017/frame_001.jpg",
+        "source_time_s": 190.48,
+        "clip_time_s": 1.21
+      },
+      {
+        "id": "clip_0017_frame_003",
+        "clip_id": "clip_0017",
+        "path": "frames/clip_0017/frame_003.jpg",
+        "source_time_s": 195.32,
+        "clip_time_s": 6.05
+      },
+      {
+        "id": "clip_0017_frame_005",
+        "clip_id": "clip_0017",
+        "path": "frames/clip_0017/frame_005.jpg",
+        "source_time_s": 200.16,
+        "clip_time_s": 10.89
+      }
+    ]
+  },
+  {
+    "clip_id": "clip_0018",
+    "summary": "视频片段展示了在数据处理软件中，用户通过点击工具栏中的全屏图标来放大图表，以便更清晰地观察和分析数据曲线。",
+    "visual_description": "画面显示一个数据处理软件界面，中央是一个带有网格的坐标图，图中有一条绿色和一条黄色的数据曲线。左侧是功能菜单栏，顶部是工具栏。在连续的帧中，用户点击了工具栏中的全屏图标，导致图表区域被放大，占据屏幕更多空间，从而更清晰地显示数据细节。",
+    "topics": [
+      "数据处理",
+      "软件操作",
+      "图表放大"
+    ],
+    "keyframes": [
+      {
+        "id": "clip_0018_frame_001",
+        "clip_id": "clip_0018",
+        "path": "frames/clip_0018/frame_001.jpg",
+        "source_time_s": 202.317,
+        "clip_time_s": 0.337
+      },
+      {
+        "id": "clip_0018_frame_004",
+        "clip_id": "clip_0018",
+        "path": "frames/clip_0018/frame_004.jpg",
+        "source_time_s": 204.336,
+        "clip_time_s": 2.356
+      },
+      {
+        "id": "clip_0018_frame_005",
+        "clip_id": "clip_0018",
+        "path": "frames/clip_0018/frame_005.jpg",
+        "source_time_s": 205.01,
+        "clip_time_s": 3.03
+      }
+    ]
+  },
+  {
+    "clip_id": "clip_0019",
+    "summary": "视频片段展示了在数据处理软件中对数据进行局部放大和线性拟合的操作过程，以获取加速度信息。",
+    "visual_description": "画面显示一个数据处理软件界面，其中包含一个坐标图，图中有一条黄色的线性拟合曲线。左侧是数据列表，顶部是工具栏。在连续的画面中，一个紫色的矩形框在坐标图上移动，从左下角向右上角平移，覆盖不同的数据区域，表明正在进行局部放大或选择操作。",
+    "topics": [
+      "数据处理",
+      "局部放大",
+      "线性拟合",
+      "加速度分析"
+    ],
+    "keyframes": [
+      {
+        "id": "clip_0019_frame_001",
+        "clip_id": "clip_0019",
+        "path": "frames/clip_0019/frame_001.jpg",
+        "source_time_s": 206.023,
+        "clip_time_s": 0.263
+      },
+      {
+        "id": "clip_0019_frame_004",
+        "clip_id": "clip_0019",
+        "path": "frames/clip_0019/frame_004.jpg",
+        "source_time_s": 207.603,
+        "clip_time_s": 1.843
+      },
+      {
+        "id": "clip_0019_frame_005",
+        "clip_id": "clip_0019",
+        "path": "frames/clip_0019/frame_005.jpg",
+        "source_time_s": 208.13,
+        "clip_time_s": 2.37
+      }
+    ]
+  },
+  {
+    "clip_id": "clip_0020",
+    "summary": "展示在数据处理软件中，用户通过点击工具栏中的“适配”功能，对图表数据进行线性拟合操作。",
+    "visual_description": "画面显示一个数据处理软件界面，其中包含一个带有黄色数据点和拟合线的图表。工具栏位于顶部，用户点击“适配”按钮后，弹出一个包含多种拟合选项的下拉菜单，用户从中选择“线性拟合”以对数据进行处理。",
+    "topics": [
+      "数据处理",
+      "线性拟合",
+      "软件操作"
+    ],
+    "keyframes": [
+      {
+        "id": "clip_0020_frame_001",
+        "clip_id": "clip_0020",
+        "path": "frames/clip_0020/frame_001.jpg",
+        "source_time_s": 210.83,
+        "clip_time_s": 0.34
+      },
+      {
+        "id": "clip_0020_frame_004",
+        "clip_id": "clip_0020",
+        "path": "frames/clip_0020/frame_004.jpg",
+        "source_time_s": 212.87,
+        "clip_time_s": 2.38
+      },
+      {
+        "id": "clip_0020_frame_005",
+        "clip_id": "clip_0020",
+        "path": "frames/clip_0020/frame_005.jpg",
+        "source_time_s": 213.55,
+        "clip_time_s": 3.06
+      }
+    ]
+  },
+  {
+    "clip_id": "clip_0021",
+    "summary": "视频片段展示了在数据处理软件中，用户对图表数据进行线性拟合的操作过程。",
+    "visual_description": "画面显示一个数据处理软件界面，其中包含一个带有黄色数据点和拟合线的图表。图表左侧有数据列表，顶部有工具栏。在多个连续帧中，一个下拉菜单被激活，菜单项包括“线性适配”等选项，鼠标光标在菜单中移动，最终选中“线性适配”选项。",
+    "topics": [
+      "数据处理",
+      "线性拟合",
+      "软件操作"
+    ],
+    "keyframes": [
+      {
+        "id": "clip_0021_frame_001",
+        "clip_id": "clip_0021",
+        "path": "frames/clip_0021/frame_001.jpg",
+        "source_time_s": 214.977,
+        "clip_time_s": 0.227
+      },
+      {
+        "id": "clip_0021_frame_004",
+        "clip_id": "clip_0021",
+        "path": "frames/clip_0021/frame_004.jpg",
+        "source_time_s": 216.337,
+        "clip_time_s": 1.587
+      },
+      {
+        "id": "clip_0021_frame_005",
+        "clip_id": "clip_0021",
+        "path": "frames/clip_0021/frame_005.jpg",
+        "source_time_s": 216.79,
+        "clip_time_s": 2.04
+      }
+    ]
+  },
+  {
+    "clip_id": "clip_0022",
+    "summary": "视频片段展示了物理实验中通过改变系统作用力F来研究加速度a与质量m关系的步骤，包括数据采集、图表绘制和线性拟合。",
+    "visual_description": "画面1显示电脑屏幕上的数据图表，黄色数据点拟合出一条直线，显示了1/a与m的关系。画面2和5展示了实验操作，双手在轨道上调整砝码质量。画面3展示了另一组实验数据的图表，包含两条拟合直线。画面4是文字说明，指出实验中固定系统总质量M，改变系统作用力F。",
+    "topics": [
+      "物理实验",
+      "加速度与质量关系",
+      "数据图表",
+      "实验操作"
+    ],
+    "keyframes": [
+      {
+        "id": "clip_0022_frame_001",
+        "clip_id": "clip_0022",
+        "path": "frames/clip_0022/frame_001.jpg",
+        "source_time_s": 221.723,
+        "clip_time_s": 3.193
+      },
+      {
+        "id": "clip_0022_frame_003",
+        "clip_id": "clip_0022",
+        "path": "frames/clip_0022/frame_003.jpg",
+        "source_time_s": 234.497,
+        "clip_time_s": 15.967
+      },
+      {
+        "id": "clip_0022_frame_004",
+        "clip_id": "clip_0022",
+        "path": "frames/clip_0022/frame_004.jpg",
+        "source_time_s": 240.883,
+        "clip_time_s": 22.353
+      }
+    ]
+  },
+  {
+    "clip_id": "clip_0023",
+    "summary": "视频片段展示了实验数据的分析过程，包括绘制a对m的关系图以及致谢环节。",
+    "visual_description": "画面首先显示一个散点图，图中包含多组数据点和拟合直线，标题为“a对m关系图”，并标注了回归方程和相关系数。随后画面切换至黑色背景的致谢页面，依次列出感谢对象，包括交通大學物理教學組、張文豪老師、齊祖康老師、曹聖立先生及協助操作人員高嘉鈞。",
+    "topics": [
+      "实验数据分析",
+      "数据图表",
+      "致谢"
+    ],
+    "keyframes": [
+      {
+        "id": "clip_0023_frame_001",
+        "clip_id": "clip_0023",
+        "path": "frames/clip_0023/frame_001.jpg",
+        "source_time_s": 252.137,
+        "clip_time_s": 1.797
+      },
+      {
+        "id": "clip_0023_frame_003",
+        "clip_id": "clip_0023",
+        "path": "frames/clip_0023/frame_003.jpg",
+        "source_time_s": 259.323,
+        "clip_time_s": 8.983
+      },
+      {
+        "id": "clip_0023_frame_005",
+        "clip_id": "clip_0023",
+        "path": "frames/clip_0023/frame_005.jpg",
+        "source_time_s": 266.51,
+        "clip_time_s": 16.17
+      }
+    ]
+  }
+]
