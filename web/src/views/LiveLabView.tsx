@@ -9,6 +9,7 @@ import {
   Stop,
   Trash,
   Wrench,
+  X,
 } from "@phosphor-icons/react";
 import {
   api,
@@ -40,6 +41,7 @@ export function LiveLabView({
   onUploadsChange,
   onStartJob,
   onCancelJob,
+  onDismissJob,
   onOpenRun,
   onOpenQr,
   onToast,
@@ -55,6 +57,7 @@ export function LiveLabView({
     targetSeconds?: number,
   ) => void;
   onCancelJob: (jobId: string) => void;
+  onDismissJob: () => void;
   onOpenRun: (runId: string) => void;
   onOpenQr: () => void;
   onToast: (msg: string, tone?: "default" | "error") => void;
@@ -219,8 +222,8 @@ export function LiveLabView({
         </div>
       </div>
 
-      {/* Single Focused Lab Card + Side Monitor */}
-      <div className="lab-layout">
+      {/* Single Centered Card When Idle; Equal-Height Split Only When a Task Exists */}
+      <div className={activeJob ? "lab-layout" : "lab-single"}>
         <div>
           {labMode === "chronology" && (
             <div className="panel">
@@ -599,12 +602,12 @@ export function LiveLabView({
           )}
         </div>
 
-        <BorderTrailBox active={Boolean(isJobRunning)}>
-          <div className="panel">
-            <div className="panel-head">
-              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                <h2>任务监视器</h2>
-                {activeJob && (
+        {activeJob && (
+          <BorderTrailBox active={Boolean(isJobRunning)}>
+            <div className="panel">
+              <div className="panel-head">
+                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                  <h2>任务监视器</h2>
                   <span
                     className={`chip ${
                       activeJob.status === "completed"
@@ -612,55 +615,58 @@ export function LiveLabView({
                         : activeJob.status === "failed"
                           ? "danger"
                           : activeJob.status === "running"
-                            ? "lavender"
+                            ? "solid"
                             : ""
                     }`}
                   >
                     {activeJob.stage}
                   </span>
-                )}
-              </div>
-              <div style={{ display: "flex", gap: 8 }}>
-                {isJobRunning && activeJob && (
-                  <button
-                    type="button"
-                    className="btn danger compact"
-                    onClick={() => setCancelConfirm(true)}
-                  >
-                    <Stop size={14} weight="fill" />
-                    中止
-                  </button>
-                )}
-                {activeJob?.status === "completed" && activeJob.output_run_id && (
-                  <button
-                    type="button"
-                    className="btn primary compact"
-                    onClick={() => onOpenRun(activeJob.output_run_id!)}
-                  >
-                    在剧场查看
-                  </button>
-                )}
-              </div>
-            </div>
-            <div className="panel-body stack">
-              {activeJob ? (
-                <>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                    <strong>{activeJob.label}</strong>
-                    <span className="chip mono">{activeJob.id}</span>
-                  </div>
-                  <div ref={terminalRef} className="log-terminal">
-                    {activeJob.logs.length > 0 ? activeJob.logs.join("\n") : "等待输出"}
-                  </div>
-                </>
-              ) : (
-                <div className="video-empty" style={{ minHeight: 260 }}>
-                  <span>尚未启动后台任务</span>
                 </div>
-              )}
+                <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                  {isJobRunning && (
+                    <button
+                      type="button"
+                      className="btn danger compact"
+                      onClick={() => setCancelConfirm(true)}
+                    >
+                      <Stop size={14} weight="fill" />
+                      中止
+                    </button>
+                  )}
+                  {activeJob.status === "completed" && activeJob.output_run_id && (
+                    <button
+                      type="button"
+                      className="btn primary compact"
+                      onClick={() => onOpenRun(activeJob.output_run_id!)}
+                    >
+                      在剧场查看
+                    </button>
+                  )}
+                  {!isJobRunning && (
+                    <button
+                      type="button"
+                      className="icon-btn"
+                      style={{ width: 32, height: 32 }}
+                      aria-label="关闭任务面板"
+                      onClick={onDismissJob}
+                    >
+                      <X size={14} />
+                    </button>
+                  )}
+                </div>
+              </div>
+              <div className="panel-body stack">
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <strong>{activeJob.label}</strong>
+                  <span className="chip mono">{activeJob.id}</span>
+                </div>
+                <div ref={terminalRef} className="log-terminal">
+                  {activeJob.logs.length > 0 ? activeJob.logs.join("\n") : "等待输出"}
+                </div>
+              </div>
             </div>
-          </div>
-        </BorderTrailBox>
+          </BorderTrailBox>
+        )}
       </div>
 
       <ConfirmDialog

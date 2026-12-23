@@ -706,10 +706,10 @@ p {
   color: var(--cta-ink);
 }
 
-/* ==================== OVERVIEW (Visual Center = 90s Remade Stage + Riji Micro-Visual Cards) ==================== */
+/* ==================== OVERVIEW HUB (Single Centerpiece + Clean Index Strip) ==================== */
 .overview-page {
   display: grid;
-  gap: 28px;
+  gap: 24px;
   padding-top: 6px;
 }
 
@@ -737,7 +737,7 @@ p {
   overflow: hidden;
   box-shadow: var(--rim), var(--shadow);
   display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(280px, 0.9fr);
+  grid-template-columns: minmax(0, 1.62fr) minmax(300px, 0.88fr);
 }
 
 .hero-focus-media {
@@ -754,16 +754,16 @@ p {
 }
 
 .hero-focus-aside {
-  padding: 28px 26px;
+  padding: 26px 26px 24px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 20px;
+  gap: 18px;
   border-left: 1px solid var(--line);
 }
 
 .hero-stat-main {
-  font-size: clamp(2.6rem, 3.6vw, 3.3rem);
+  font-size: clamp(2.5rem, 3.4vw, 3.15rem);
   font-weight: 700;
   letter-spacing: -0.04em;
   line-height: 1;
@@ -773,123 +773,100 @@ p {
   gap: 6px;
 }
 
-/* Riji Android Mini-Visual Data Bars (ALL on matte neutral #161617 cards!) */
-.riji-grid {
+.hub-kv-list {
+  display: grid;
+  gap: 0;
+  border-top: 1px solid var(--line);
+}
+
+.hub-kv-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--t-body);
+}
+
+.hub-kv-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--ink-3);
+  font-size: var(--t-meta);
+  font-weight: 500;
+}
+
+.hub-kv-val {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+/* Clean 4-Entry Hub Navigation Index (Zero Decorative Charts) */
+.hub-index-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 14px;
 }
 
-.riji-card {
+.hub-index-card {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 20px;
+  border-radius: 18px;
   padding: 18px 20px;
   display: flex;
-  flex-direction: column;
+  align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 14px;
   text-align: left;
   transition: border-color 150ms ease, background 150ms ease, transform 140ms ease;
 }
 
-.riji-card:hover {
+.hub-index-card:hover {
   border-color: var(--line-strong);
   background: var(--elevated);
   transform: translateY(-2px);
 }
 
-.riji-card-head {
+.hub-index-left {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  color: var(--ink-3);
-  font-size: var(--t-meta);
-  font-weight: 600;
+  gap: 13px;
+  min-width: 0;
 }
 
-.riji-card-value {
-  font-size: 1.72rem;
-  font-weight: 700;
-  letter-spacing: -0.025em;
-  line-height: 1.15;
+.hub-index-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: var(--elevated);
+  border: 1px solid var(--line);
   color: var(--ink);
-  display: flex;
-  align-items: baseline;
-  gap: 4px;
-}
-
-.riji-unit {
-  font-size: 0.92rem;
-  font-weight: 600;
-  color: var(--ink-3);
-}
-
-/* Micro-visualizations directly inspired by Riji Android f_01 & f_02 */
-.mini-spark {
-  display: flex;
-  align-items: flex-end;
-  gap: 6px;
-  height: 30px;
-}
-
-.mini-spark span {
-  flex: 1;
-  border-radius: 4px;
-  background: var(--control);
-}
-
-.mini-spark span.hi-lavender {
-  background: var(--lavender);
-}
-
-.mini-spark span.hi-mint {
-  background: var(--mint);
-}
-
-.mini-spark span.hi-sand {
-  background: var(--sand);
-}
-
-.mini-segments {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  height: 10px;
-}
-
-.mini-segments span {
-  height: 100%;
-  border-radius: 99px;
-}
-
-.mini-blocks {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 6px;
+  place-items: center;
+  flex: none;
 }
 
-.mini-blocks span {
-  aspect-ratio: 1;
-  border-radius: 5px;
-  background: var(--control);
+.hub-index-card:hover .hub-index-icon {
+  background: var(--cta-bg);
+  color: var(--cta-ink);
+  border-color: transparent;
 }
 
-.mini-blocks span.lit-sand {
-  background: var(--sand);
+.hub-index-title {
+  display: block;
+  font-size: 1rem;
+  font-weight: 650;
+  color: var(--ink);
+  line-height: 1.3;
 }
 
-.mini-blocks span.lit-lavender {
-  background: var(--lavender);
-}
-
-.mini-blocks span.lit-mint {
-  background: var(--mint);
-}
-
-.mini-blocks span.lit-coral {
-  background: var(--coral);
+.hub-index-meta {
+  display: block;
+  font-size: var(--t-meta);
+  color: var(--ink-3);
+  margin-top: 2px;
 }
 
 /* ==================== DUAL VIDEO THEATER (Strictly Equal-Height 0.0px Locked) ==================== */
@@ -980,13 +957,14 @@ p {
 }
 
 .scene-tile[aria-pressed="true"] {
-  background: var(--lavender-bg);
-  border-color: rgba(195, 177, 255, 0.45);
-  color: var(--ink);
+  background: var(--cta-bg);
+  border-color: transparent;
+  color: var(--cta-ink);
 }
 
-.scene-tile[aria-pressed="true"] strong {
-  color: var(--lavender);
+.scene-tile[aria-pressed="true"] strong,
+.scene-tile[aria-pressed="true"] span {
+  color: var(--cta-ink) !important;
 }
 
 .evidence-grid {
@@ -1325,12 +1303,48 @@ p {
   transition: background 140ms ease;
 }
 
-/* Live Lab */
+/* Live Lab (Single Centered Focus When Idle, Equal-Height Split When Job Active) */
+.lab-single {
+  max-width: 920px;
+  width: 100%;
+  margin: 0 auto;
+}
+
 .lab-layout {
   display: grid;
   grid-template-columns: minmax(360px, 1.15fr) minmax(320px, 0.85fr);
   gap: 16px;
-  align-items: start;
+  align-items: stretch;
+}
+
+.lab-layout > div,
+.lab-layout .trail-wrap,
+.lab-layout .trail-wrap > .panel {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.lab-layout .trail-wrap > .panel > .panel-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.lab-layout > div > .stack {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.lab-layout > div > .stack > .panel:last-child {
+  flex: 1;
+}
+
+.lab-layout .log-terminal {
+  flex: 1;
+  min-height: 200px;
+  max-height: 300px;
 }
 
 .smart-dropzone {
@@ -1624,7 +1638,7 @@ p {
     border-left: 0;
     border-top: 1px solid var(--line);
   }
-  .riji-grid {
+  .hub-index-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .theater-grid,
@@ -1658,7 +1672,7 @@ p {
   .scene-rail {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .riji-grid {
+  .hub-index-grid {
     grid-template-columns: 1fr;
   }
   .task-progress {

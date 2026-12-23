@@ -209,7 +209,7 @@ export function TheaterView({
               {isPlaying ? "暂停" : "播放"}
             </button>
             {activeScene && (
-              <span className="chip lavender num">
+              <span className="chip solid num">
                 {humanSceneLabel(activeScene.id)} {formatTime(activeScene.start_s)}
               </span>
             )}

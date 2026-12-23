@@ -333,6 +333,7 @@ function StudioShell() {
                 onUploadsChange={refreshUploads}
                 onStartJob={handleStartJob}
                 onCancelJob={handleCancelJob}
+                onDismissJob={() => setActiveJob(null)}
                 onOpenRun={(runId) => {
                   refreshRuns(runId);
                   setPage("theater");
