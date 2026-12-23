@@ -31,13 +31,15 @@ import type {
   UploadItem,
 } from "../types";
 
-type LabMode = "chronology" | "spoken" | "gaps" | "upload";
+export type LabMode = "chronology" | "spoken" | "gaps" | "upload";
 
 export function LiveLabView({
   detail,
   health,
   uploads,
   activeJob,
+  initialMode = "chronology",
+  onModeChange,
   onUploadsChange,
   onStartJob,
   onCancelJob,
@@ -50,6 +52,8 @@ export function LiveLabView({
   health: HealthInfo | null;
   uploads: UploadItem[];
   activeJob: JobItem | null;
+  initialMode?: LabMode;
+  onModeChange?: (mode: LabMode) => void;
   onUploadsChange: () => void;
   onStartJob: (
     kind: "demo" | "demo_render" | "pipeline",
@@ -62,7 +66,16 @@ export function LiveLabView({
   onOpenQr: () => void;
   onToast: (msg: string, tone?: "default" | "error") => void;
 }) {
-  const [labMode, setLabMode] = useState<LabMode>("chronology");
+  const [labMode, setLabModeState] = useState<LabMode>(initialMode);
+
+  useEffect(() => {
+    setLabModeState(initialMode);
+  }, [initialMode]);
+
+  const setLabMode = (next: LabMode) => {
+    setLabModeState(next);
+    onModeChange?.(next);
+  };
 
   const [sceneOrder, setSceneOrder] = useState<string[]>(() => detail.scenes.map((s) => s.id));
   const [chronoRes, setChronoRes] = useState<ChronologyResult | null>(null);

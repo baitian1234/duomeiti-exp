@@ -21,7 +21,7 @@ import {
 import { OverviewView, type JumpTarget } from "./views/OverviewView";
 import { TheaterView } from "./views/TheaterView";
 import { PipelineView, type StageKey } from "./views/PipelineView";
-import { LiveLabView } from "./views/LiveLabView";
+import { LiveLabView, type LabMode } from "./views/LiveLabView";
 import { BenchmarksView } from "./views/BenchmarksView";
 import { MobileUploadView } from "./views/MobileUploadView";
 import type {
@@ -61,6 +61,7 @@ export default function App() {
 function StudioShell() {
   const [page, setPage] = useState<PageKey>("overview");
   const [pipelineStage, setPipelineStage] = useState<StageKey>("gaps");
+  const [labMode, setLabMode] = useState<LabMode>("chronology");
   const [scheme, setScheme] = useState<"dark" | "light">("dark");
   const [health, setHealth] = useState<HealthInfo | null>(null);
   const [runs, setRuns] = useState<RunSummary[]>([]);
@@ -224,6 +225,8 @@ function StudioShell() {
   const handleOverviewJump = (target: JumpTarget) => {
     if (target.page === "pipeline") {
       setPipelineStage(target.stage);
+    } else if (target.page === "lab" && target.mode) {
+      setLabMode(target.mode);
     }
     setPage(target.page);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -330,6 +333,8 @@ function StudioShell() {
                 health={health}
                 uploads={uploads}
                 activeJob={activeJob}
+                initialMode={labMode}
+                onModeChange={setLabMode}
                 onUploadsChange={refreshUploads}
                 onStartJob={handleStartJob}
                 onCancelJob={handleCancelJob}
