@@ -79,7 +79,21 @@
   box-sizing: border-box;
 }
 
-html,
+html {
+  margin: 0;
+  min-height: 100%;
+  overflow-y: scroll;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+  background: var(--canvas);
+  color: var(--ink);
+}
+
+:root[data-scheme="light"] {
+  scrollbar-color: rgba(0, 0, 0, 0.2) transparent;
+}
+
 body {
   margin: 0;
   min-height: 100%;
@@ -89,6 +103,32 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+:root[data-scheme="light"] ::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.18);
+}
+
+:root[data-scheme="light"] ::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.32);
 }
 
 button,
@@ -164,13 +204,24 @@ p {
 }
 
 /* Floating Liquid Glass Header (Apple HIG + Liquid Tabs) */
-.top-dock-wrap {
+.top-dock-bar {
   position: sticky;
   top: 0;
   z-index: 30;
-  padding: 18px 28px 14px;
+  width: 100%;
+  background: linear-gradient(
+    to bottom,
+    var(--canvas) 0%,
+    var(--canvas) 60%,
+    color-mix(in srgb, var(--canvas) 90%, transparent) 82%,
+    transparent 100%
+  );
+}
+
+.top-dock-wrap {
+  padding: 18px 28px 16px;
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: minmax(150px, 1fr) auto minmax(150px, 1fr);
   align-items: center;
   gap: 16px;
   max-width: 1420px;
@@ -321,7 +372,8 @@ p {
   color: var(--ink);
   font-size: var(--t-meta);
   font-weight: 600;
-  max-width: 260px;
+  min-width: 0;
+  max-width: 268px;
   transition: background 150ms ease, border-color 150ms ease, transform 140ms ease;
 }
 
@@ -1316,7 +1368,7 @@ p {
   padding: 1.5px;
   pointer-events: none;
   z-index: 2;
-  background: conic-gradient(from var(--angle, 0deg), transparent 72%, #ffffff 92%, transparent 100%);
+  background: conic-gradient(from var(--angle, 0deg), transparent 72%, var(--ink) 92%, transparent 100%);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
@@ -1388,7 +1440,9 @@ p {
 }
 
 .notice-toast.error {
-  background: #2b1312;
+  background: var(--danger-bg);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
   color: var(--danger-ink);
   border: 1px solid rgba(255, 69, 58, 0.45);
 }

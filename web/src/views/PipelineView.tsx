@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { useEffect, useMemo, useState } from "react";
+import { motion } from "motion/react";
 import { CheckCircle, MagnifyingGlass, WarningCircle } from "@phosphor-icons/react";
 import {
   formatSeconds,
@@ -45,6 +45,15 @@ export function PipelineView({ detail }: { detail: RunDetail }) {
   const [audioSceneIdx, setAudioSceneIdx] = useState(0);
 
   const { summary, clips, scenes, transcript, verification, narration } = detail;
+
+  useEffect(() => {
+    setAudioSceneIdx(0);
+    setInspectClip(null);
+  }, [summary.id]);
+
+  const evaluatedGaps = verification?.silent_gap_recovery.gaps_evaluated ?? [];
+  const recoveredGapCount = evaluatedGaps.filter((g) => g.recovered).length;
+  const filteredGapCount = evaluatedGaps.length - recoveredGapCount;
 
   const totalFrames = useMemo(
     () => clips.reduce((acc, c) => acc + c.keyframes.length, 0),
@@ -123,62 +132,68 @@ export function PipelineView({ detail }: { detail: RunDetail }) {
         ))}
       </div>
 
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={stage}
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -6 }}
-          transition={{ duration: 0.2, ease: [0.32, 0.72, 0, 1] }}
-        >
+      <motion.div
+        key={stage}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.15, ease: "easeOut" }}
+      >
           {stage === "asr" && (
             <div className="panel">
               <div className="panel-head">
                 <h2>语音转写</h2>
-                <div style={{ position: "relative", width: 260 }}>
-                  <MagnifyingGlass
-                    size={16}
-                    style={{
-                      position: "absolute",
-                      left: 12,
-                      top: "50%",
-                      transform: "translateY(-50%)",
-                      color: "var(--ink-2)",
-                    }}
-                  />
-                  <input
-                    className="input-box"
-                    style={{ paddingLeft: 36 }}
-                    placeholder="搜索转写文本"
-                    value={asrQuery}
-                    onChange={(e) => setAsrQuery(e.target.value)}
-                  />
-                </div>
+                {transcript && (
+                  <div style={{ position: "relative", width: 260 }}>
+                    <MagnifyingGlass
+                      size={16}
+                      style={{
+                        position: "absolute",
+                        left: 12,
+                        top: "50%",
+                        transform: "translateY(-50%)",
+                        color: "var(--ink-2)",
+                      }}
+                    />
+                    <input
+                      className="input-box"
+                      style={{ paddingLeft: 36 }}
+                      placeholder="搜索转写文本"
+                      value={asrQuery}
+                      onChange={(e) => setAsrQuery(e.target.value)}
+                    />
+                  </div>
+                )}
               </div>
-              <div style={{ maxHeight: 540, overflow: "auto" }}>
-                <table className="data-table">
-                  <thead>
-                    <tr>
-                      <th style={{ width: 110 }}>序号</th>
-                      <th style={{ width: 170 }}>时间</th>
-                      <th>内容</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {filteredSentences.map((s) => (
-                      <tr key={s.id}>
-                        <td className="num" style={{ fontWeight: 600 }}>
-                          {humanSentenceLabel(s.id)}
-                        </td>
-                        <td className="num" style={{ color: "var(--ink-2)" }}>
-                          {formatTime(s.start_s)} 至 {formatTime(s.end_s)}
-                        </td>
-                        <td>{s.text}</td>
+              {transcript ? (
+                <div style={{ maxHeight: 540, overflow: "auto" }}>
+                  <table className="data-table">
+                    <thead>
+                      <tr>
+                        <th style={{ width: 110 }}>序号</th>
+                        <th style={{ width: 170 }}>时间</th>
+                        <th>内容</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                    </thead>
+                    <tbody>
+                      {filteredSentences.map((s) => (
+                        <tr key={s.id}>
+                          <td className="num" style={{ fontWeight: 600 }}>
+                            {humanSentenceLabel(s.id)}
+                          </td>
+                          <td className="num" style={{ color: "var(--ink-2)" }}>
+                            {formatTime(s.start_s)} 至 {formatTime(s.end_s)}
+                          </td>
+                          <td>{s.text}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <div className="video-empty" style={{ minHeight: 220 }}>
+                  <span>当前案例未包含语音转写记录</span>
+                </div>
+              )}
             </div>
           )}
 
@@ -189,8 +204,12 @@ export function PipelineView({ detail }: { detail: RunDetail }) {
                   <h2>全片覆盖时间带</h2>
                   <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                     <span className="chip">语音切分 {clips.length} 段</span>
-                    <span className="chip good">补全 2 段</span>
-                    <span className="chip">静止过滤 1 段</span>
+                    {recoveredGapCount > 0 && (
+                      <span className="chip good">补全 {recoveredGapCount} 段</span>
+                    )}
+                    {filteredGapCount > 0 && (
+                      <span className="chip">静止过滤 {filteredGapCount} 段</span>
+                    )}
                   </div>
                 </div>
                 <div className="panel-body">
@@ -228,49 +247,51 @@ export function PipelineView({ detail }: { detail: RunDetail }) {
                 </div>
               </div>
 
-              <div className="panel">
-                <div className="panel-head">
-                  <h2>无旁白空档评估</h2>
-                  {verification && (
-                    <span className="chip good num">
-                      {(verification.silent_gap_recovery.coverage_ratio_before * 100).toFixed(1)}%
-                      → {(verification.silent_gap_recovery.coverage_ratio_after * 100).toFixed(1)}%
-                    </span>
-                  )}
-                </div>
-                <table className="data-table">
-                  <thead>
-                    <tr>
-                      <th>时间区间</th>
-                      <th>时长</th>
-                      <th>视觉变化度</th>
-                      <th>阈值</th>
-                      <th>结果</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {(verification?.silent_gap_recovery.gaps_evaluated ?? []).map((gap, idx) => (
-                      <tr key={idx}>
-                        <td className="num" style={{ fontWeight: 600 }}>
-                          {formatTime(gap.start_s)} 至 {formatTime(gap.end_s)}
-                        </td>
-                        <td className="num">{formatSeconds(gap.duration_s)}</td>
-                        <td className="num" style={{ fontWeight: 700 }}>
-                          {gap.visual_change.toFixed(2)}
-                        </td>
-                        <td className="num" style={{ color: "var(--ink-2)" }}>
-                          10.00
-                        </td>
-                        <td>
-                          <span className={`chip ${gap.recovered ? "good" : ""}`}>
-                            {gap.recovered ? "纳入候选" : "静止过滤"}
-                          </span>
-                        </td>
+              {evaluatedGaps.length > 0 && (
+                <div className="panel">
+                  <div className="panel-head">
+                    <h2>无旁白空档评估</h2>
+                    {verification && (
+                      <span className="chip good num">
+                        {(verification.silent_gap_recovery.coverage_ratio_before * 100).toFixed(1)}%
+                        → {(verification.silent_gap_recovery.coverage_ratio_after * 100).toFixed(1)}%
+                      </span>
+                    )}
+                  </div>
+                  <table className="data-table">
+                    <thead>
+                      <tr>
+                        <th>时间区间</th>
+                        <th>时长</th>
+                        <th>视觉变化度</th>
+                        <th>阈值</th>
+                        <th>结果</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                    </thead>
+                    <tbody>
+                      {evaluatedGaps.map((gap, idx) => (
+                        <tr key={idx}>
+                          <td className="num" style={{ fontWeight: 600 }}>
+                            {formatTime(gap.start_s)} 至 {formatTime(gap.end_s)}
+                          </td>
+                          <td className="num">{formatSeconds(gap.duration_s)}</td>
+                          <td className="num" style={{ fontWeight: 700 }}>
+                            {gap.visual_change.toFixed(2)}
+                          </td>
+                          <td className="num" style={{ color: "var(--ink-2)" }}>
+                            10.00
+                          </td>
+                          <td>
+                            <span className={`chip ${gap.recovered ? "good" : ""}`}>
+                              {gap.recovered ? "纳入候选" : "静止过滤"}
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </div>
           )}
 
@@ -372,35 +393,37 @@ export function PipelineView({ detail }: { detail: RunDetail }) {
           )}
 
           {stage === "chronology" && (
-            <div className="chrono-compare">
-              <div className="panel">
-                <div className="panel-head">
-                  <h2>修复前</h2>
-                  <span className="chip danger">
-                    <WarningCircle size={15} weight="fill" />
-                    步骤倒置
-                  </span>
+            <div className={v1Order.length >= 4 && verification ? "chrono-compare" : "stack"}>
+              {v1Order.length >= 4 && verification && (
+                <div className="panel">
+                  <div className="panel-head">
+                    <h2>修复前</h2>
+                    <span className="chip danger">
+                      <WarningCircle size={15} weight="fill" />
+                      步骤倒置
+                    </span>
+                  </div>
+                  <div className="panel-body chrono-list">
+                    {v1Order.map((sc, idx) => {
+                      const isInverted = idx === 3;
+                      return (
+                        <div key={sc.id} className={`chrono-row${isInverted ? " bad" : ""}`}>
+                          <strong className="num">第 {idx + 1} 幕</strong>
+                          <span>{humanClipLabel(sc.source_clip_ids[0] || "")}</span>
+                          <span className="num" style={{ fontWeight: isInverted ? 700 : 600 }}>
+                            {formatSeconds(sc.source_start_s)}
+                            {isInverted ? " 倒置" : ""}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
-                <div className="panel-body chrono-list">
-                  {v1Order.map((sc, idx) => {
-                    const isInverted = idx === 3;
-                    return (
-                      <div key={sc.id} className={`chrono-row${isInverted ? " bad" : ""}`}>
-                        <strong className="num">第 {idx + 1} 幕</strong>
-                        <span>{humanClipLabel(sc.source_clip_ids[0] || "")}</span>
-                        <span className="num" style={{ fontWeight: isInverted ? 700 : 600 }}>
-                          {formatSeconds(sc.source_start_s)}
-                          {isInverted ? " 倒置" : ""}
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
+              )}
 
               <div className="panel">
                 <div className="panel-head">
-                  <h2>修复后</h2>
+                  <h2>{v1Order.length >= 4 && verification ? "修复后" : "分镜时序"}</h2>
                   <span className="chip good">
                     <CheckCircle size={15} weight="fill" />
                     单调通过
@@ -449,10 +472,15 @@ export function PipelineView({ detail }: { detail: RunDetail }) {
               <div className="panel">
                 <div className="panel-head">
                   <h2>各幕音频电平与试听</h2>
-                  <span className="chip good">10 幕对齐</span>
+                  <span className="chip good">{scenes.length} 幕对齐</span>
                 </div>
                 <div className="panel-body stack">
-                  <div className="audio-bars">
+                  <div
+                    className="audio-bars"
+                    style={{
+                      gridTemplateColumns: `repeat(${Math.max(1, scenes.length)}, minmax(0, 1fr))`,
+                    }}
+                  >
                     {scenes.map((sc, i) => {
                       const peak = sc.audio_metrics?.peak ?? 0.52;
                       return (
@@ -509,8 +537,7 @@ export function PipelineView({ detail }: { detail: RunDetail }) {
               </div>
             </div>
           )}
-        </motion.div>
-      </AnimatePresence>
+      </motion.div>
 
       <DetailSheet
         open={inspectClip !== null}

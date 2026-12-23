@@ -84,6 +84,7 @@ export function LiveLabView({
   useEffect(() => {
     setSceneOrder(detail.scenes.map((s) => s.id));
     setChronoRes(null);
+    setGapRes(null);
   }, [detail.summary.id, detail.scenes]);
 
   useEffect(() => {
@@ -108,12 +109,17 @@ export function LiveLabView({
     if (target < 0 || target >= next.length) return;
     [next[index], next[target]] = [next[target], next[index]];
     setSceneOrder(next);
+    setChronoRes(null);
   };
 
   const injectInversion = async () => {
-    if (sceneOrder.length < 4) return;
+    if (sceneOrder.length < 2) return;
     const next = [...sceneOrder];
-    [next[1], next[3]] = [next[3], next[1]];
+    if (next.length >= 4) {
+      [next[1], next[3]] = [next[3], next[1]];
+    } else {
+      [next[0], next[next.length - 1]] = [next[next.length - 1], next[0]];
+    }
     setSceneOrder(next);
     await runChronoCheck(next, false);
   };

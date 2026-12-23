@@ -108,6 +108,8 @@ class JobManager:
         text = line.rstrip("\r\n")
         if not text:
             return
+        root_str = str(self.ctx.repo_root)
+        text = text.replace(root_str + "\\", "").replace(root_str + "/", "").replace(root_str, ".")
         match = STAGE_PATTERN.match(text)
         with self._lock:
             if match:

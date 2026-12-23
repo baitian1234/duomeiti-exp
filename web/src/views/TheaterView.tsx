@@ -44,7 +44,7 @@ export function TheaterView({
     const target = scenes[index];
     if (!target) return;
     setActiveIdx(index);
-    if (remadeVideoRef.current && rightMode === "remade") {
+    if (remadeVideoRef.current) {
       remadeVideoRef.current.currentTime = target.start_s;
       if (autoPlay) {
         remadeVideoRef.current.play().catch(() => {});
@@ -95,12 +95,10 @@ export function TheaterView({
     }
   };
 
-  const coverageAfterPct = summary.coverage_after
-    ? +(summary.coverage_after * 100).toFixed(1)
-    : 88.9;
-  const coverageBeforePct = summary.coverage_before
-    ? +(summary.coverage_before * 100).toFixed(1)
-    : 81.5;
+  const hasCoverageStats =
+    summary.coverage_after !== null && summary.coverage_before !== null;
+  const coverageAfterPct = hasCoverageStats ? +(summary.coverage_after! * 100).toFixed(1) : 0;
+  const coverageBeforePct = hasCoverageStats ? +(summary.coverage_before! * 100).toFixed(1) : 0;
 
   const compareRightSrc =
     rightMode === "cartoon" && activeScene?.cartoon_frame_url
@@ -128,12 +126,29 @@ export function TheaterView({
 
         <TiltCard className="kpi-card">
           <div className="kpi-top">
-            <span className="kpi-title">画面覆盖</span>
-            <span className="chip good">+{(coverageAfterPct - coverageBeforePct).toFixed(1)}%</span>
+            <span className="kpi-title">{hasCoverageStats ? "画面覆盖" : "筛选片段"}</span>
+            {hasCoverageStats ? (
+              <span className="chip good">
+                +{(coverageAfterPct - coverageBeforePct).toFixed(1)}%
+              </span>
+            ) : (
+              <span className="chip">
+                {summary.provenance === "fixture" ? "离线示例" : "语义筛选"}
+              </span>
+            )}
           </div>
           <div className="kpi-figure">
-            <SlidingNumber value={coverageAfterPct} decimals={1} />
-            <span className="kpi-unit">%</span>
+            {hasCoverageStats ? (
+              <>
+                <SlidingNumber value={coverageAfterPct} decimals={1} />
+                <span className="kpi-unit">%</span>
+              </>
+            ) : (
+              <>
+                <SlidingNumber value={summary.clip_count} />
+                <span className="kpi-unit">段</span>
+              </>
+            )}
           </div>
         </TiltCard>
 
@@ -150,12 +165,23 @@ export function TheaterView({
 
         <TiltCard className="kpi-card">
           <div className="kpi-top">
-            <span className="kpi-title">自动验证</span>
-            <span className="chip good">全部通过</span>
+            <span className="kpi-title">{summary.kind === "showcase" ? "自动验证" : "输出规格"}</span>
+            <span className="chip good">
+              {summary.kind === "showcase" ? "全部通过" : `${summary.fps} 帧每秒`}
+            </span>
           </div>
           <div className="kpi-figure">
-            <SlidingNumber value={83} />
-            <span className="kpi-unit">项</span>
+            {summary.kind === "showcase" ? (
+              <>
+                <SlidingNumber value={83} />
+                <span className="kpi-unit">项</span>
+              </>
+            ) : (
+              <>
+                <SlidingNumber value={summary.height} />
+                <span className="kpi-unit">p</span>
+              </>
+            )}
           </div>
         </TiltCard>
       </section>
@@ -168,9 +194,8 @@ export function TheaterView({
               <h2>原始视频</h2>
             </div>
             {activeScene && (
-              <span className="chip num">
-                {humanClipLabel(activeScene.source_clip_ids[0] || "")}{" "}
-                {formatTime(activeScene.source_start_s)}
+              <span className="chip">
+                {humanClipLabel(activeScene.source_clip_ids[0] || "")}
               </span>
             )}
           </div>
@@ -344,13 +369,19 @@ export function TheaterView({
               )}
             </div>
             <div className="panel-body stack">
-              <WaveformPlayer
-                src={activeScene.audio_url}
-                seed={activeScene.index}
-                durationHint={activeScene.duration_s}
-                onPrev={() => seekToScene(Math.max(0, activeIdx - 1))}
-                onNext={() => seekToScene(Math.min(scenes.length - 1, activeIdx + 1))}
-              />
+              {activeScene.audio_url ? (
+                <WaveformPlayer
+                  src={activeScene.audio_url}
+                  seed={activeScene.index}
+                  durationHint={activeScene.duration_s}
+                  onPrev={() => seekToScene(Math.max(0, activeIdx - 1))}
+                  onNext={() => seekToScene(Math.min(scenes.length - 1, activeIdx + 1))}
+                />
+              ) : (
+                <div className="card-inset">
+                  <span style={{ color: "var(--ink-3)" }}>当前案例未附带独立配音音频</span>
+                </div>
+              )}
               <div className="card-inset">
                 <div className="card-inset-head">
                   <span>屏幕字幕</span>

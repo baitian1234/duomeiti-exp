@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AnimatePresence, MotionConfig, motion } from "motion/react";
+import { MotionConfig, motion } from "motion/react";
 import {
   ChartBar,
   FilmStrip,
@@ -222,110 +222,109 @@ function StudioShell() {
     <div className="ambient-stage">
       <div className="ambient-ribbon" aria-hidden="true" />
 
-      <header className="top-dock-wrap">
-        <div className="brand-cluster">
-          <div className="brand-title">
-            <span className="brand-dot">
-              <FilmStrip size={16} weight="fill" />
-            </span>
-            <span>VideoRemake</span>
+      <div className="top-dock-bar">
+        <header className="top-dock-wrap">
+          <div className="brand-cluster">
+            <div className="brand-title">
+              <span className="brand-dot">
+                <FilmStrip size={16} weight="fill" />
+              </span>
+              <span>VideoRemake</span>
+            </div>
           </div>
-        </div>
 
-        <nav className="liquid-dock" aria-label="主导航">
-          {NAV_ITEMS.map((item) => {
-            const Icon = item.icon;
-            const active = page === item.key;
-            return (
-              <button
-                key={item.key}
-                type="button"
-                className="liquid-tab"
-                aria-current={active ? "page" : undefined}
-                onClick={() => setPage(item.key)}
-              >
-                {active && (
-                  <motion.span
-                    layoutId="liquid-tab-active"
-                    className="liquid-tab-pill"
-                    transition={{ type: "spring", stiffness: 460, damping: 34 }}
-                  />
-                )}
-                <span className="liquid-tab-label">
-                  <Icon size={17} weight={active ? "fill" : "regular"} />
-                  <span>{item.label}</span>
-                </span>
-              </button>
-            );
-          })}
-        </nav>
+          <nav className="liquid-dock" aria-label="主导航">
+            {NAV_ITEMS.map((item) => {
+              const Icon = item.icon;
+              const active = page === item.key;
+              return (
+                <button
+                  key={item.key}
+                  type="button"
+                  className="liquid-tab"
+                  aria-current={active ? "page" : undefined}
+                  onClick={() => setPage(item.key)}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="liquid-tab-active"
+                      className="liquid-tab-pill"
+                      transition={{ type: "spring", stiffness: 460, damping: 34 }}
+                    />
+                  )}
+                  <span className="liquid-tab-label">
+                    <Icon size={17} weight={active ? "fill" : "regular"} />
+                    <span>{item.label}</span>
+                  </span>
+                </button>
+              );
+            })}
+          </nav>
 
-        <div className="dock-right">
-          {runs.length > 0 && (
-            <GlassSelect
-              ariaLabel="切换案例"
-              value={selectedRunId}
-              onChange={setSelectedRunId}
-              options={runs.map((r) => ({
-                value: r.id,
-                label: r.label,
-                meta: `${r.actual_duration_s.toFixed(0)} 秒`,
-              }))}
-            />
-          )}
-          <button
-            type="button"
-            className="glass-orb"
-            aria-label="局域网扫码"
-            title="局域网扫码"
-            onClick={() => setQrOpen(true)}
-          >
-            <QrCode size={18} />
-          </button>
-          <button
-            type="button"
-            className="glass-orb"
-            aria-label={scheme === "dark" ? "切换浅色" : "切换暗色"}
-            title={scheme === "dark" ? "切换浅色" : "切换暗色"}
-            onClick={() => setScheme((s) => (s === "dark" ? "light" : "dark"))}
-          >
-            {scheme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
-          </button>
-        </div>
-      </header>
+          <div className="dock-right">
+            {runs.length > 0 && (
+              <GlassSelect
+                ariaLabel="切换案例"
+                value={selectedRunId}
+                onChange={setSelectedRunId}
+                options={runs.map((r) => ({
+                  value: r.id,
+                  label: r.label,
+                  meta: `${r.actual_duration_s.toFixed(0)} 秒`,
+                }))}
+              />
+            )}
+            <button
+              type="button"
+              className="glass-orb"
+              aria-label="局域网扫码"
+              title="局域网扫码"
+              onClick={() => setQrOpen(true)}
+            >
+              <QrCode size={18} />
+            </button>
+            <button
+              type="button"
+              className="glass-orb"
+              aria-label={scheme === "dark" ? "切换浅色" : "切换暗色"}
+              title={scheme === "dark" ? "切换浅色" : "切换暗色"}
+              onClick={() => setScheme((s) => (s === "dark" ? "light" : "dark"))}
+            >
+              {scheme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
+            </button>
+          </div>
+        </header>
+      </div>
 
       <main className="canvas-main">
         {detail ? (
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={page}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.22, ease: [0.32, 0.72, 0, 1] }}
-            >
-              {page === "theater" && <TheaterView detail={detail} onToast={pushToast} />}
-              {page === "pipeline" && <PipelineView detail={detail} />}
-              {page === "lab" && (
-                <LiveLabView
-                  detail={detail}
-                  health={health}
-                  uploads={uploads}
-                  activeJob={activeJob}
-                  onUploadsChange={refreshUploads}
-                  onStartJob={handleStartJob}
-                  onCancelJob={handleCancelJob}
-                  onOpenRun={(runId) => {
-                    refreshRuns(runId);
-                    setPage("theater");
-                  }}
-                  onOpenQr={() => setQrOpen(true)}
-                  onToast={pushToast}
-                />
-              )}
-              {page === "benchmarks" && <BenchmarksView benchmarks={benchmarks} detail={detail} />}
-            </motion.div>
-          </AnimatePresence>
+          <motion.div
+            key={`${page}-${detail.summary.id}`}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.16, ease: "easeOut" }}
+          >
+            {page === "theater" && <TheaterView detail={detail} onToast={pushToast} />}
+            {page === "pipeline" && <PipelineView detail={detail} />}
+            {page === "lab" && (
+              <LiveLabView
+                detail={detail}
+                health={health}
+                uploads={uploads}
+                activeJob={activeJob}
+                onUploadsChange={refreshUploads}
+                onStartJob={handleStartJob}
+                onCancelJob={handleCancelJob}
+                onOpenRun={(runId) => {
+                  refreshRuns(runId);
+                  setPage("theater");
+                }}
+                onOpenQr={() => setQrOpen(true)}
+                onToast={pushToast}
+              />
+            )}
+            {page === "benchmarks" && <BenchmarksView benchmarks={benchmarks} detail={detail} />}
+          </motion.div>
         ) : (
           <div className="panel">
             <div className="video-empty" style={{ minHeight: 320 }}>
