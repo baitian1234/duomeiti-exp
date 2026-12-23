@@ -14,27 +14,47 @@ import type { ClipItem, RunDetail } from "../types";
 
 type StageKey = "asr" | "gaps" | "vision" | "verify" | "chronology" | "audio";
 
-const AUDITED_CLIPS: Record<string, { before: string; after: string; focus: string }> = {
+const AUDITED_CLIPS: Record<
+  string,
+  { before: string; target: string; field: string; focus: string }
+> = {
   clip_0012: {
     focus: "电子秤读数",
-    before: "初版读作 39.38 克",
-    after: "复核确认 393.8g",
+    field: "readings",
+    before: "历史误读：39.38 克",
+    target: "专项核对小数点与质量读数",
   },
   clip_0017: {
     focus: "图表坐标轴",
-    before: "初版误作力 (N)",
-    after: "复核确认 v-t 速度时间曲线",
+    field: "axes",
+    before: "历史误读：力 (N)",
+    target: "专项核对横纵坐标与速度单位",
   },
   clip_0022: {
     focus: "控制变量",
-    before: "初版漏标恒定外力",
-    after: "复核确认固定砝码变小车质量",
+    field: "variables",
+    before: "历史误读：漏标恒定外力",
+    target: "专项区分固定量与自变量",
   },
   clip_0023: {
     focus: "实验结论",
-    before: "初版结论模糊",
-    after: "复核确认质量增大加速度减小",
+    field: "variables",
+    before: "历史误读：变量关系模糊",
+    target: "专项核对质量与加速度关系",
   },
+};
+
+const STEP_NAME_BY_CLIP: Record<string, string> = {
+  clip_0001: "仪器概览",
+  clip_0004: "轨道校正",
+  clip_0006: "组装系统",
+  clip_0008: "细线跨滑轮",
+  clip_0011: "调节挂钩质量",
+  clip_0013: "总质量公式",
+  clip_0014: "采集运动数据",
+  clip_0016: "调整实验条件",
+  clip_0019: "图表线性拟合",
+  clip_0022: "控制变量结论",
 };
 
 export function PipelineView({ detail }: { detail: RunDetail }) {
@@ -279,17 +299,54 @@ export function PipelineView({ detail }: { detail: RunDetail }) {
                             {gap.visual_change.toFixed(2)}
                           </td>
                           <td className="num" style={{ color: "var(--ink-2)" }}>
-                            10.00
+                            8.00
                           </td>
                           <td>
                             <span className={`chip ${gap.recovered ? "good" : ""}`}>
-                              {gap.recovered ? "纳入候选" : "静止过滤"}
+                              {gap.recovered ? "补回操作区间" : "低于阈值过滤"}
                             </span>
                           </td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
+                </div>
+              )}
+
+              {evaluatedGaps.length > 0 && detail.media.source_video_url && (
+                <div className="panel">
+                  <div className="panel-head">
+                    <h2>无旁白区间实拍抽帧</h2>
+                    <span className="chip">阈值 8.0</span>
+                  </div>
+                  <div className="panel-body">
+                    <div
+                      className="frame-grid"
+                      style={{ gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))" }}
+                    >
+                      {evaluatedGaps.map((gap, idx) => {
+                        const mid = +((gap.start_s + gap.end_s) / 2).toFixed(1);
+                        const frameUrl = `/api/runs/${encodeURIComponent(summary.id)}/frame-at?kind=source&t=${mid}`;
+                        return (
+                          <TiltCard key={idx} className="frame-card">
+                            <img src={frameUrl} alt={`原片 ${mid} 秒`} className="frame-thumb" />
+                            <div className="frame-meta">
+                              <div className="frame-meta-head">
+                                <strong className="num">原片 {mid} 秒</strong>
+                                <span className={`chip ${gap.recovered ? "good" : ""}`}>
+                                  {gap.recovered ? "已补回" : "静止过滤"}
+                                </span>
+                              </div>
+                              <p className="num">
+                                区间 {formatTime(gap.start_s)} 至 {formatTime(gap.end_s)}，变化度{" "}
+                                {gap.visual_change.toFixed(2)}
+                              </p>
+                            </div>
+                          </TiltCard>
+                        );
+                      })}
+                    </div>
+                  </div>
                 </div>
               )}
             </div>
@@ -335,13 +392,17 @@ export function PipelineView({ detail }: { detail: RunDetail }) {
           {stage === "verify" && (
             <div className="panel">
               <div className="panel-head">
-                <h2>细节二次复核</h2>
+                <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+                  <h2>细节复核触发规则</h2>
+                  <span className="chip good">4/4 历史错例命中</span>
+                  <span className="chip num">高分上限 786,432 像素</span>
+                </div>
                 <SegmentedControl
                   ariaLabel="复核筛选"
                   value={verifyFilter}
                   onChange={setVerifyFilter}
                   options={[
-                    { value: "audited", label: "重点错例" },
+                    { value: "audited", label: "历史错例样本" },
                     { value: "all", label: `全部触发 ${triggeredClips.length}` },
                   ]}
                 />
@@ -368,16 +429,16 @@ export function PipelineView({ detail }: { detail: RunDetail }) {
                           <div className="frame-meta-head">
                             <strong>{humanClipLabel(clip.id)}</strong>
                             <span className={`chip ${audit ? "good" : "warning"}`}>
-                              {audit ? audit.focus : "触发复核"}
+                              {audit ? audit.focus : "命中规则"}
                             </span>
                           </div>
                           {audit ? (
-                            <div style={{ display: "grid", gap: 4 }}>
-                              <span style={{ fontSize: "0.88rem", color: "var(--danger-ink)" }}>
+                            <div style={{ display: "grid", gap: 5 }}>
+                              <span style={{ fontSize: "0.86rem", color: "var(--danger-ink)" }}>
                                 {audit.before}
                               </span>
-                              <span style={{ fontSize: "0.9rem", color: "var(--good-ink)", fontWeight: 650 }}>
-                                {audit.after}
+                              <span style={{ fontSize: "0.88rem", color: "var(--good-ink)", fontWeight: 600 }}>
+                                {audit.target}
                               </span>
                             </div>
                           ) : (
@@ -406,10 +467,17 @@ export function PipelineView({ detail }: { detail: RunDetail }) {
                   <div className="panel-body chrono-list">
                     {v1Order.map((sc, idx) => {
                       const isInverted = idx === 3;
+                      const cid = sc.source_clip_ids[0] || "";
+                      const stepName = STEP_NAME_BY_CLIP[cid] || humanClipLabel(cid);
                       return (
                         <div key={sc.id} className={`chrono-row${isInverted ? " bad" : ""}`}>
                           <strong className="num">第 {idx + 1} 幕</strong>
-                          <span>{humanClipLabel(sc.source_clip_ids[0] || "")}</span>
+                          <span>
+                            <strong>{stepName}</strong>{" "}
+                            <span style={{ color: "var(--ink-3)", fontSize: "var(--t-meta)" }}>
+                              {humanClipLabel(cid)}
+                            </span>
+                          </span>
                           <span className="num" style={{ fontWeight: isInverted ? 700 : 600 }}>
                             {formatSeconds(sc.source_start_s)}
                             {isInverted ? " 倒置" : ""}
@@ -430,15 +498,24 @@ export function PipelineView({ detail }: { detail: RunDetail }) {
                   </span>
                 </div>
                 <div className="panel-body chrono-list">
-                  {scenes.map((sc, idx) => (
-                    <div key={sc.id} className="chrono-row good">
-                      <strong className="num">第 {idx + 1} 幕</strong>
-                      <span>{humanClipLabel(sc.source_clip_ids[0] || "")}</span>
-                      <span className="num" style={{ fontWeight: 600 }}>
-                        {formatSeconds(sc.source_start_s)}
-                      </span>
-                    </div>
-                  ))}
+                  {scenes.map((sc, idx) => {
+                    const cid = sc.source_clip_ids[0] || "";
+                    const stepName = STEP_NAME_BY_CLIP[cid] || humanClipLabel(cid);
+                    return (
+                      <div key={sc.id} className="chrono-row good">
+                        <strong className="num">第 {idx + 1} 幕</strong>
+                        <span>
+                          <strong>{stepName}</strong>{" "}
+                          <span style={{ color: "var(--ink-3)", fontSize: "var(--t-meta)" }}>
+                            {humanClipLabel(cid)}
+                          </span>
+                        </span>
+                        <span className="num" style={{ fontWeight: 600 }}>
+                          {formatSeconds(sc.source_start_s)}
+                        </span>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             </div>

@@ -63,11 +63,11 @@ export function LiveLabView({
   const [chronoRes, setChronoRes] = useState<ChronologyResult | null>(null);
   const [chronoBusy, setChronoBusy] = useState(false);
 
-  const [spokenInput, setSpokenInput] = useState("系统总质量公式：M = m1 + m2 + 4.5g");
+  const [spokenInput, setSpokenInput] = useState("M = m1 + m2 + 4.5g");
   const [spokenRes, setSpokenRes] = useState<SpokenResult | null>(null);
 
   const [gapTarget, setGapTarget] = useState<string>("pilot");
-  const [gapThreshold, setGapThreshold] = useState(10);
+  const [gapThreshold, setGapThreshold] = useState(8);
   const [gapRes, setGapRes] = useState<SilentGapResult | null>(null);
   const [gapBusy, setGapBusy] = useState(false);
 
@@ -327,9 +327,9 @@ export function LiveLabView({
               <div className="panel-body stack">
                 <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                   {[
-                    { label: "总质量公式", text: "系统总质量公式：M = m1 + m2 + 4.5g" },
-                    { label: "速度时间曲线", text: "v-t 曲线斜率代表加速度 1.25 m/s²" },
-                    { label: "小车质量读数", text: "外力 F = 0.5N 时小车质量 393.8g" },
+                    { label: "总质量公式", text: "M = m1 + m2 + 4.5g" },
+                    { label: "速度时间图", text: "v-t 关系图" },
+                    { label: "数值与单位", text: "0.5kg、12cm" },
                   ].map((sample) => (
                     <button
                       key={sample.label}

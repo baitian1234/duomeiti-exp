@@ -190,22 +190,40 @@ export interface RunDetail {
 }
 
 export interface BenchmarkData {
-  versions: Array<{
+  duration_bars: {
+    before_s: number;
+    after_s: number;
+    source_s: number;
+  };
+  retest: Array<{
+    item: string;
+    before: string;
+    after: string;
+  }>;
+  snapshots: Array<{
     id: string;
     name: string;
-    duration: string;
-    coverage: string;
-    voice: string;
-    chronology: string;
-    detail_verify: string;
-    visual_style: string;
+    sentences: string;
+    clips: string;
+    frames: string;
+    scenes: string;
+    audio: string;
+    note: string;
   }>;
-  metrics: Array<{
-    name: string;
-    dataset: string;
+  tests: Array<{
     scope: string;
+    count: number;
+    note: string;
   }>;
-  boundary_note: string;
+  team: Array<{
+    member: string;
+    role: string;
+  }>;
+  boundaries: Array<{
+    component: string;
+    category: string;
+    boundary: string;
+  }>;
 }
 
 export interface UploadItem {

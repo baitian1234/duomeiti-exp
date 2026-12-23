@@ -98,7 +98,6 @@ export function TheaterView({
   const hasCoverageStats =
     summary.coverage_after !== null && summary.coverage_before !== null;
   const coverageAfterPct = hasCoverageStats ? +(summary.coverage_after! * 100).toFixed(1) : 0;
-  const coverageBeforePct = hasCoverageStats ? +(summary.coverage_before! * 100).toFixed(1) : 0;
 
   const compareRightSrc =
     rightMode === "cartoon" && activeScene?.cartoon_frame_url
@@ -126,10 +125,10 @@ export function TheaterView({
 
         <TiltCard className="kpi-card">
           <div className="kpi-top">
-            <span className="kpi-title">{hasCoverageStats ? "画面覆盖" : "筛选片段"}</span>
+            <span className="kpi-title">{hasCoverageStats ? "补选时长占比" : "筛选片段"}</span>
             {hasCoverageStats ? (
               <span className="chip good">
-                +{(coverageAfterPct - coverageBeforePct).toFixed(1)}%
+                248.08 秒
               </span>
             ) : (
               <span className="chip">
@@ -155,7 +154,9 @@ export function TheaterView({
         <TiltCard className="kpi-card">
           <div className="kpi-top">
             <span className="kpi-title">时序分镜</span>
-            <span className="chip good">顺叙通过</span>
+            <span className="chip good num">
+              {Math.round(summary.actual_duration_s * summary.fps)} 帧
+            </span>
           </div>
           <div className="kpi-figure">
             <SlidingNumber value={summary.scene_count} />
@@ -165,9 +166,9 @@ export function TheaterView({
 
         <TiltCard className="kpi-card">
           <div className="kpi-top">
-            <span className="kpi-title">{summary.kind === "showcase" ? "自动验证" : "输出规格"}</span>
+            <span className="kpi-title">{summary.kind === "showcase" ? "回归测试" : "输出规格"}</span>
             <span className="chip good">
-              {summary.kind === "showcase" ? "全部通过" : `${summary.fps} 帧每秒`}
+              {summary.kind === "showcase" ? "68 Py / 15 TS" : `${summary.fps} 帧每秒`}
             </span>
           </div>
           <div className="kpi-figure">
@@ -319,7 +320,12 @@ export function TheaterView({
                   <span>{humanSceneLabel(scene.id)}</span>
                   <span className="num">{formatTime(scene.start_s)}</span>
                 </div>
-                <div className="scene-tile-meta num">原片 {formatTime(scene.source_start_s)}</div>
+                <div className="scene-tile-meta num">
+                  原片 {formatTime(scene.source_start_s)}
+                </div>
+                <div className="scene-tile-meta num" style={{ opacity: 0.72 }}>
+                  {scene.start_frame} 至 {scene.start_frame + scene.duration_frames} 帧
+                </div>
               </button>
             ))}
           </div>

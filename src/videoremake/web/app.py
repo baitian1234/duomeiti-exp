@@ -55,7 +55,7 @@ class SilentGapRequest(BaseModel):
     run_id: str | None = "nycu-newton-v2"
     upload_id: str | None = None
     min_gap_s: float = Field(default=6.0, ge=1.0, le=60.0)
-    threshold: float = Field(default=10.0, ge=1.0, le=100.0)
+    threshold: float = Field(default=8.0, ge=1.0, le=100.0)
 
 
 class JobCreateRequest(BaseModel):
@@ -240,46 +240,87 @@ def create_app(ctx: WebContext | None = None) -> FastAPI:
     @app.get("/api/benchmarks")
     def benchmarks() -> dict[str, Any]:
         return {
-            "versions": [
+            "duration_bars": {
+                "before_s": 227.36,
+                "after_s": 248.08,
+                "source_s": 279.01,
+            },
+            "retest": [
+                {"item": "候选片段数量", "before": "23 段", "after": "25 段"},
+                {"item": "候选累计时长", "before": "227.36 秒", "after": "248.08 秒"},
+                {"item": "累计时长占比", "before": "81.49%", "after": "88.91%"},
                 {
-                    "id": "snapshot",
-                    "name": "早期模型快照",
-                    "duration": "90.0 秒",
-                    "coverage": "81.5%（23 段）",
-                    "voice": "无配音分镜",
-                    "chronology": "未启用时序约束",
-                    "detail_verify": "单轮视觉理解",
-                    "visual_style": "原片关键帧与剪辑",
+                    "item": "分镜时间顺序",
+                    "before": "42.34 秒落于 89.63 秒后",
+                    "after": "重排通过（10 幕 2700 帧）",
+                },
+                {"item": "细节复核通道", "before": "未设置专项规则", "after": "23 段中 16 段触发"},
+                {"item": "历史误读覆盖", "before": "4 个已记录错例", "after": "4 个均命中复核通道"},
+                {
+                    "item": "公式朗读规范",
+                    "before": "M = m1 + m2 + 4.5g",
+                    "after": "M 等于 m 一加 m 二加 4.5 克",
+                },
+            ],
+            "snapshots": [
+                {
+                    "id": "v010",
+                    "name": "0.1.0 原始快照",
+                    "sentences": "53 句",
+                    "clips": "21 段",
+                    "frames": "62 张",
+                    "scenes": "12 幕（2700 帧）",
+                    "audio": "无配音分镜",
+                    "note": "首轮模型规划快照",
                 },
                 {
-                    "id": "pilot-v2",
-                    "name": "端到端闭环版",
-                    "duration": "90.0 秒（浓缩 67.7%）",
-                    "coverage": "88.9%（补全 2 段无旁白操作）",
-                    "voice": "CosyVoice3 原讲者克隆 24kHz",
-                    "chronology": "单调时序校验通过",
-                    "detail_verify": "16/23 片段高分复核覆盖全部错例",
-                    "visual_style": "实拍主画面配双层字幕与口播归一",
+                    "id": "v020",
+                    "name": "0.2.0 实测快照",
+                    "sentences": "53 句",
+                    "clips": "23 段",
+                    "frames": "68 张",
+                    "scenes": "10 幕（2700 帧）",
+                    "audio": "24 kHz 克隆配音",
+                    "note": "归档全链路图文快照",
+                },
+                {
+                    "id": "v030",
+                    "name": "0.3.0 重排成片",
+                    "sentences": "53 句",
+                    "clips": "补选复测 25 段",
+                    "frames": "68 张",
+                    "scenes": "10 幕（90.0 秒）",
+                    "audio": "24 kHz 原声克隆对齐",
+                    "note": "时序重排并重新渲染",
                 },
                 {
                     "id": "cartoon",
-                    "name": "二维卡通讲解原型",
-                    "duration": "90.0 秒（6 章节 36 字幕）",
-                    "coverage": "覆盖核心物理定律步骤",
-                    "voice": "CosyVoice3 原讲者克隆（音画对齐 99.98%）",
-                    "chronology": "章节严格顺叙",
-                    "detail_verify": "人工校对脚本与实验数值",
-                    "visual_style": "二维教学插画动画",
+                    "name": "早期卡通教学样例",
+                    "sentences": "核对讲稿",
+                    "clips": "6 章节",
+                    "frames": "二维矢量绘制",
+                    "scenes": "36 条同步字幕",
+                    "audio": "24 kHz 原声克隆",
+                    "note": "牛顿案例专用教学制作",
                 },
             ],
-            "metrics": [
-                {"name": "F1 分数", "dataset": "SumMe / TVSum", "scope": "关键片段摘要重叠度"},
-                {"name": "Kendall 秩相关", "dataset": "TVSum", "scope": "重要度排序一致性"},
-                {"name": "Spearman 秩相关", "dataset": "TVSum", "scope": "帧级重要度相关性"},
-                {"name": "语音覆盖率", "dataset": "NYCU 物理实验", "scope": "由 81.5% 提升至 88.9%"},
-                {"name": "工程回归测试", "dataset": "仓库自动化测试", "scope": "64 项 Python 与 15 项 Remotion 全部通过"},
+            "tests": [
+                {"scope": "核心流水线与质量门禁", "count": 64, "note": "含报告 0.3.0 基线 63 项及 demo 时序回归 1 项"},
+                {"scope": "Web 后端与流媒体接口", "count": 4, "note": "目录、Range 播放、实时沙盒与上传任务"},
+                {"scope": "Remotion 渲染与契约", "count": 15, "note": "整数帧舍入、时间轴连续性与输出保护"},
             ],
-            "boundary_note": "当前闭环实测数据基于公开教学实验视频（NYCU 牛顿第二运动定律，279.01 秒），SumMe 与 TVSum 评测脚本已内置于仓库等待标准数据集接入。",
+            "team": [
+                {"member": "穆宣言", "role": "片段筛选、处理数据复核与指标整理"},
+                {"member": "陈祖彬", "role": "多模态细节与来源核查"},
+                {"member": "丘柯", "role": "流程适配、接口联调与回归检查"},
+                {"member": "惠泽鹏", "role": "配音与画面调整、视频制作和现场展示"},
+            ],
+            "boundaries": [
+                {"component": "FunClip / FunASR", "category": "语音识别", "boundary": "生成转写与识别时间，组内完成分块偏移统一与契约校验"},
+                {"component": "Qwen3-VL-8B-Instruct", "category": "多模态推理", "boundary": "提供语义理解，组内编写多帧输入组织、集合校验与高分复核分支"},
+                {"component": "Fun-CosyVoice3-0.5B-2512", "category": "语音合成", "boundary": "生成声音，组内编写公式口语化、缓存指纹与采样级时间对齐"},
+                {"component": "Remotion / FFmpeg", "category": "渲染与编解码", "boundary": "基础合成与编码，组内编写素材打包、整数帧编排与字幕分页"},
+            ],
         }
 
     # --- Interactive Quality Gate Lab ---
