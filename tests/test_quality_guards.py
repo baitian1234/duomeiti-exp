@@ -367,3 +367,66 @@ def test_normalize_spoken_text_converts_formulas_and_units():
         normalize_spoken_text("记录 v-t 曲线，称得 393.8g，速度 1.2 m/s")
         == "记录 速度与时间 曲线，称得 393.8克，速度 1.2米每秒"
     )
+
+
+def test_chronology_allows_same_clip_keyframe_followed_by_full_clip_video():
+    clips = [
+        Clip(
+            id="clip_0001",
+            source_id="src",
+            start_s=0.0,
+            end_s=24.0,
+            sentence_ids=["s1"],
+            transcript="演示",
+            reason="关键",
+            importance=0.9,
+            video_path="clips/clip_0001.mp4",
+        )
+    ]
+    assets = [
+        Asset(
+            id="clip_0001_frame_002",
+            type="image",
+            path="frames/clip_0001/frame_002.jpg",
+            source_id="src",
+            source_clip_id="clip_0001",
+            source_start_s=7.2,
+        ),
+        Asset(
+            id="clip_0001_video",
+            type="video",
+            path="clips/clip_0001.mp4",
+            source_id="src",
+            source_clip_id="clip_0001",
+            source_start_s=0.0,
+            source_end_s=24.0,
+            duration_s=24.0,
+        ),
+    ]
+    scenes = [
+        Scene(
+            id="scene_001",
+            narration="第一步。",
+            visual_description="图",
+            animation_description="淡入",
+            asset_ids=["clip_0001_frame_002"],
+            primary_asset_id="clip_0001_frame_002",
+            source_clip_ids=["clip_0001"],
+            duration_s=6.0,
+            start_frame=0,
+            duration_frames=180,
+        ),
+        Scene(
+            id="scene_002",
+            narration="第二步。",
+            visual_description="片",
+            animation_description="淡入",
+            asset_ids=["clip_0001_video"],
+            primary_asset_id="clip_0001_video",
+            source_clip_ids=["clip_0001"],
+            duration_s=6.0,
+            start_frame=180,
+            duration_frames=180,
+        ),
+    ]
+    validate_scene_chronology(scenes, clips, assets)

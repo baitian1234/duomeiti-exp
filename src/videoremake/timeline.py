@@ -232,31 +232,52 @@ def merge_visual_gap_clips(
     ]
 
 
-def scene_anchor_time(scene, clips_by_id: dict, assets_by_id: dict) -> float:
-    """Resolve a scene's primary anchor timestamp (seconds) in the original source video."""
+def scene_time_span(scene, clips_by_id: dict, assets_by_id: dict) -> tuple[float, float]:
+    """Resolve a scene's primary (start_s, end_s) interval in the original source video."""
     primary_id = (
         scene.primary_asset_id if hasattr(scene, "primary_asset_id") else scene["primary_asset_id"]
     )
     primary = assets_by_id.get(primary_id)
     if primary is not None:
-        return float(
+        start_s = float(
             primary.source_start_s
             if hasattr(primary, "source_start_s")
             else primary["source_start_s"]
         )
+        raw_end = (
+            primary.source_end_s
+            if hasattr(primary, "source_end_s")
+            else primary.get("source_end_s")
+        )
+        end_s = float(raw_end) if raw_end is not None else start_s
+        return start_s, max(start_s, end_s)
     clip_ids = (
         scene.source_clip_ids if hasattr(scene, "source_clip_ids") else scene["source_clip_ids"]
     )
-    starts = [
-        float(
-            clips_by_id[cid].start_s
-            if hasattr(clips_by_id[cid], "start_s")
-            else clips_by_id[cid]["start_s"]
+    spans = [
+        (
+            float(
+                clips_by_id[cid].start_s
+                if hasattr(clips_by_id[cid], "start_s")
+                else clips_by_id[cid]["start_s"]
+            ),
+            float(
+                clips_by_id[cid].end_s
+                if hasattr(clips_by_id[cid], "end_s")
+                else clips_by_id[cid]["end_s"]
+            ),
         )
         for cid in clip_ids
         if cid in clips_by_id
     ]
-    return min(starts) if starts else 0.0
+    if not spans:
+        return 0.0, 0.0
+    return min(s for s, _ in spans), max(e for _, e in spans)
+
+
+def scene_anchor_time(scene, clips_by_id: dict, assets_by_id: dict) -> float:
+    """Resolve a scene's primary anchor timestamp (seconds) in the original source video."""
+    return scene_time_span(scene, clips_by_id, assets_by_id)[0]
 
 
 def validate_scene_chronology(
@@ -266,16 +287,17 @@ def validate_scene_chronology(
     clips_by_id = {(c.id if hasattr(c, "id") else c["id"]): c for c in clips}
     assets_by_id = {(a.id if hasattr(a, "id") else a["id"]): a for a in assets}
     prev_id: str | None = None
-    prev_time: float | None = None
+    prev_start: float | None = None
     for scene in scenes:
         sid = scene.id if hasattr(scene, "id") else scene["id"]
-        anchor = scene_anchor_time(scene, clips_by_id, assets_by_id)
-        if prev_time is not None and anchor + tolerance_s < prev_time:
+        start_s, end_s = scene_time_span(scene, clips_by_id, assets_by_id)
+        if prev_start is not None and end_s + tolerance_s < prev_start:
             raise ValueError(
-                f"分镜步骤顺序倒置：{sid}（原视频 {anchor:.2f}s）排在 {prev_id}（原视频 {prev_time:.2f}s）之后；"
+                f"分镜步骤顺序倒置：{sid}（原视频 {end_s:.2f}s）排在 {prev_id}（原视频 {prev_start:.2f}s）之后；"
                 "具有前后依赖的操作必须按原视频时间先后排列"
             )
-        prev_id, prev_time = sid, anchor
+        if prev_start is None or start_s > prev_start:
+            prev_id, prev_start = sid, start_s
 
 
 def reorder_scenes_chronologically(scenes: list, clips: list, assets: list, fps: int) -> list:
