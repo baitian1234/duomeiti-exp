@@ -12,7 +12,7 @@ import { SegmentedControl, TiltCard, WaveformPlayer } from "../components/Primit
 import { DetailSheet } from "../components/Overlays";
 import type { ClipItem, RunDetail } from "../types";
 
-type StageKey = "asr" | "gaps" | "vision" | "verify" | "chronology" | "audio";
+export type StageKey = "asr" | "gaps" | "vision" | "verify" | "chronology" | "audio";
 
 const AUDITED_CLIPS: Record<
   string,
@@ -57,12 +57,29 @@ const STEP_NAME_BY_CLIP: Record<string, string> = {
   clip_0022: "控制变量结论",
 };
 
-export function PipelineView({ detail }: { detail: RunDetail }) {
-  const [stage, setStage] = useState<StageKey>("gaps");
+export function PipelineView({
+  detail,
+  initialStage = "gaps",
+  onStageChange,
+}: {
+  detail: RunDetail;
+  initialStage?: StageKey;
+  onStageChange?: (next: StageKey) => void;
+}) {
+  const [stage, setStageState] = useState<StageKey>(initialStage);
   const [asrQuery, setAsrQuery] = useState("");
   const [verifyFilter, setVerifyFilter] = useState<"audited" | "all">("audited");
   const [inspectClip, setInspectClip] = useState<ClipItem | null>(null);
   const [audioSceneIdx, setAudioSceneIdx] = useState(0);
+
+  useEffect(() => {
+    setStageState(initialStage);
+  }, [initialStage]);
+
+  const setStage = (next: StageKey) => {
+    setStageState(next);
+    onStageChange?.(next);
+  };
 
   const { summary, clips, scenes, transcript, verification, narration } = detail;
 

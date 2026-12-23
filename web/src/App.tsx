@@ -5,6 +5,7 @@ import {
   FilmStrip,
   Flask,
   GitBranch,
+  House,
   Moon,
   QrCode,
   Sun,
@@ -17,8 +18,9 @@ import {
   TaskProgressPill,
   type ToastMessage,
 } from "./components/Overlays";
+import { OverviewView, type JumpTarget } from "./views/OverviewView";
 import { TheaterView } from "./views/TheaterView";
-import { PipelineView } from "./views/PipelineView";
+import { PipelineView, type StageKey } from "./views/PipelineView";
 import { LiveLabView } from "./views/LiveLabView";
 import { BenchmarksView } from "./views/BenchmarksView";
 import { MobileUploadView } from "./views/MobileUploadView";
@@ -31,9 +33,10 @@ import type {
   UploadItem,
 } from "./types";
 
-type PageKey = "theater" | "pipeline" | "lab" | "benchmarks";
+type PageKey = "overview" | "theater" | "pipeline" | "lab" | "benchmarks";
 
 const NAV_ITEMS: Array<{ key: PageKey; label: string; icon: typeof FilmStrip }> = [
+  { key: "overview", label: "概览", icon: House },
   { key: "theater", label: "剧场对比", icon: FilmStrip },
   { key: "pipeline", label: "处理链路", icon: GitBranch },
   { key: "lab", label: "实时实验", icon: Flask },
@@ -56,7 +59,8 @@ export default function App() {
 }
 
 function StudioShell() {
-  const [page, setPage] = useState<PageKey>("theater");
+  const [page, setPage] = useState<PageKey>("overview");
+  const [pipelineStage, setPipelineStage] = useState<StageKey>("gaps");
   const [scheme, setScheme] = useState<"dark" | "light">("dark");
   const [health, setHealth] = useState<HealthInfo | null>(null);
   const [runs, setRuns] = useState<RunSummary[]>([]);
@@ -126,10 +130,11 @@ function StudioShell() {
     const onKey = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
-      if (e.key === "1") setPage("theater");
-      if (e.key === "2") setPage("pipeline");
-      if (e.key === "3") setPage("lab");
-      if (e.key === "4") setPage("benchmarks");
+      if (e.key === "1") setPage("overview");
+      if (e.key === "2") setPage("theater");
+      if (e.key === "3") setPage("pipeline");
+      if (e.key === "4") setPage("lab");
+      if (e.key === "5") setPage("benchmarks");
       if (e.key === "q" || e.key === "Q") setQrOpen((v) => !v);
     };
     window.addEventListener("keydown", onKey);
@@ -214,6 +219,14 @@ function StudioShell() {
     } catch {
       pushToast("请手动复制地址", "error");
     }
+  };
+
+  const handleOverviewJump = (target: JumpTarget) => {
+    if (target.page === "pipeline") {
+      setPipelineStage(target.stage);
+    }
+    setPage(target.page);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const isJobRunning = activeJob?.status === "running" || activeJob?.status === "queued";
@@ -304,8 +317,15 @@ function StudioShell() {
             animate={{ opacity: 1 }}
             transition={{ duration: 0.16, ease: "easeOut" }}
           >
+            {page === "overview" && <OverviewView detail={detail} onNavigate={handleOverviewJump} />}
             {page === "theater" && <TheaterView detail={detail} onToast={pushToast} />}
-            {page === "pipeline" && <PipelineView detail={detail} />}
+            {page === "pipeline" && (
+              <PipelineView
+                detail={detail}
+                initialStage={pipelineStage}
+                onStageChange={setPipelineStage}
+              />
+            )}
             {page === "lab" && (
               <LiveLabView
                 detail={detail}
