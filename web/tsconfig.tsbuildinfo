@@ -1,1 +1,0 @@
-{"root":["./src/app.tsx","./src/api.ts","./src/main.tsx","./src/types.ts","./src/vite-env.d.ts","./src/components/overlays.tsx","./src/components/primitives.tsx","./src/views/benchmarksview.tsx","./src/views/livelabview.tsx","./src/views/mobileuploadview.tsx","./src/views/pipelineview.tsx","./src/views/theaterview.tsx"],"version":"5.9.3"}

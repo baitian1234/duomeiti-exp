@@ -23,5 +23,6 @@ remotion/node_modules/
 remotion/public/runs/
 remotion/out/
 web/node_modules/
+*.tsbuildinfo
 .superpowers/
 .DS_Store
