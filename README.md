@@ -103,10 +103,27 @@ npm --prefix remotion run render -- --props "$cartoon_props" --output out/newton
 
 已有原视频时，用 `restore_newton_example.py --video /path/to/source.mp4` 代替 `--download`。所有输出目录应是新的；不会覆盖原片或已有模型结果。详见[实拍案例](docs/newton-production.md)和[二维动画](docs/newton-cartoon.md)。
 
+### 4. 启动本地 Web 展示与交互工作台
+
+支持单端口运行（FastAPI + React 静态构建），适用于本机 HDMI 演示、同一局域网多设备访问及手机扫码上传视频：
+
+```bash
+python -m pip install -e '.[web]'
+# 若修改了前端源码，先构建静态文件：
+npm --prefix web ci && npm --prefix web run build
+
+# 仅本机访问（自动打开浏览器）
+video-remake web --open
+
+# 局域网与手机扫码传片模式（可挂载本地原视频/音频运行目录）
+video-remake web --host 0.0.0.0 --port 8000 --extra-runs-dir runs
+```
+
 ## 代码结构
 
 ```text
-src/videoremake/             Python 流水线、模型接入、CosyVoice3 配音、媒体和数据契约
+src/videoremake/             Python 流水线、模型接入、CosyVoice3 配音、Web 后端与数据契约
+web/                        React + TypeScript 交互展示与实时校验前端（`web/dist/` 为构建产物）
 scripts/                    安装、部署、案例重建、配音、双卡分片与动画准备入口
 configs/                    CUDA / RTX 4090 分片 / HTTP 配置示例
 examples/nycu-newton/        来源信息、早期模型快照、后期制作计划与 2026-11-30 端到端实测成片

@@ -66,6 +66,18 @@ def parser():
     schema.add_argument(
         "--output", type=Path, default=Path("remotion/schema/storyboard.schema.json")
     )
+    web = commands.add_parser("web", help="启动本地 Web 展示与交互工作台")
+    web.add_argument("--host", default="127.0.0.1", help="监听地址，局域网访问可传 0.0.0.0")
+    web.add_argument("--port", type=int, default=8000, help="监听端口")
+    web.add_argument("--runs-dir", type=Path, help="本地运行输出与上传目录")
+    web.add_argument(
+        "--extra-runs-dir",
+        type=Path,
+        action="append",
+        default=[],
+        help="额外媒体运行目录（可多次指定，用于挂载原视频、关键帧与音频）",
+    )
+    web.add_argument("--open", action="store_true", help="启动后自动打开浏览器")
     return cli
 
 
@@ -182,6 +194,31 @@ def main(argv=None):
             schema["$schema"] = "https://json-schema.org/draft/2020-12/schema"
             atomic_json(args.output, schema)
             print(args.output)
+        elif args.command == "web":
+            try:
+                import uvicorn
+            except ImportError as exc:
+                raise RuntimeError("请先安装 Web 依赖：pip install -e '.[web]'") from exc
+            from .web import WebContext, create_app
+            from .web.catalog import detect_lan_urls
+
+            ctx = WebContext.from_defaults(
+                runs_dir=args.runs_dir,
+                extra_runs_dirs=args.extra_runs_dir,
+                host=args.host,
+                port=args.port,
+            )
+            local_url = f"http://127.0.0.1:{args.port}"
+            print(f"本地访问：{local_url}", flush=True)
+            if args.host in {"0.0.0.0", "::"}:
+                for url in detect_lan_urls(args.port):
+                    print(f"局域网访问：{url}（手机上传 {url}/upload）", flush=True)
+            if args.open:
+                import threading
+                import webbrowser
+
+                threading.Timer(0.8, webbrowser.open, args=(local_url,)).start()
+            uvicorn.run(create_app(ctx), host=args.host, port=args.port, log_level="info")
         return 0
     except (ValueError, RuntimeError, OSError) as exc:
         print(f"失败：{exc}", file=sys.stderr)

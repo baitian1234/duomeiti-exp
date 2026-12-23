@@ -22,5 +22,6 @@ third_party/
 remotion/node_modules/
 remotion/public/runs/
 remotion/out/
+web/node_modules/
 .superpowers/
 .DS_Store
