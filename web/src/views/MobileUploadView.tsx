@@ -41,8 +41,7 @@ export function MobileUploadView() {
 
   return (
     <div className="ambient-stage">
-      <div className="ambient-ribbon" aria-hidden="true" />
-      <main className="mobile-upload-shell" style={{ position: "relative", zIndex: 1 }}>
+      <main className="mobile-upload-shell">
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <div className="brand-title">
             <span className="brand-dot">

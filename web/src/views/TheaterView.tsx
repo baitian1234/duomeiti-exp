@@ -3,9 +3,8 @@ import { FileText, FilmStrip, Pause, Play, SpeakerHigh, VideoCamera } from "@pho
 import { formatTime, humanClipLabel, humanSceneLabel } from "../api";
 import {
   ImageComparison,
+  InfoTip,
   SegmentedControl,
-  SlidingNumber,
-  TiltCard,
   WaveformPlayer,
 } from "../components/Primitives";
 import { DetailSheet } from "../components/Overlays";
@@ -95,109 +94,34 @@ export function TheaterView({
     }
   };
 
-  const hasCoverageStats =
-    summary.coverage_after !== null && summary.coverage_before !== null;
-  const coverageAfterPct = hasCoverageStats ? +(summary.coverage_after! * 100).toFixed(1) : 0;
-
   const compareRightSrc =
     rightMode === "cartoon" && activeScene?.cartoon_frame_url
       ? activeScene.cartoon_frame_url
       : activeScene?.remade_frame_url;
 
   return (
-    <div style={{ display: "grid", gap: 24 }}>
+    <div style={{ display: "grid", gap: 20 }}>
       <div className="section-bar">
-        <h1>{summary.title}</h1>
-        <span className="chip num">原片 {formatTime(summary.source_duration_s)}</span>
+        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          <h1>剧场对比</h1>
+          <InfoTip text="点击下方任意一幕，右侧重制成片与左侧原视频会同步跳转至对应时刻；支持快捷键空格播停、[ 与 ] 切幕。" />
+        </div>
+        <button type="button" className="btn compact" onClick={() => setScriptOpen(true)}>
+          <FileText size={15} />
+          完整讲稿
+        </button>
       </div>
 
-      <section className="kpi-grid" aria-label="核心指标">
-        <TiltCard className="kpi-card">
-          <div className="kpi-top">
-            <span className="kpi-title">浓缩成片</span>
-            <span className="chip solid">压缩 {summary.compression_pct}%</span>
-          </div>
-          <div className="kpi-figure">
-            <SlidingNumber value={summary.actual_duration_s} decimals={1} />
-            <span className="kpi-unit">秒</span>
-          </div>
-        </TiltCard>
-
-        <TiltCard className="kpi-card">
-          <div className="kpi-top">
-            <span className="kpi-title">{hasCoverageStats ? "补选时长占比" : "筛选片段"}</span>
-            {hasCoverageStats ? (
-              <span className="chip good">
-                248.08 秒
-              </span>
-            ) : (
-              <span className="chip">
-                {summary.provenance === "fixture" ? "离线示例" : "语义筛选"}
-              </span>
-            )}
-          </div>
-          <div className="kpi-figure">
-            {hasCoverageStats ? (
-              <>
-                <SlidingNumber value={coverageAfterPct} decimals={1} />
-                <span className="kpi-unit">%</span>
-              </>
-            ) : (
-              <>
-                <SlidingNumber value={summary.clip_count} />
-                <span className="kpi-unit">段</span>
-              </>
-            )}
-          </div>
-        </TiltCard>
-
-        <TiltCard className="kpi-card">
-          <div className="kpi-top">
-            <span className="kpi-title">时序分镜</span>
-            <span className="chip good num">
-              {Math.round(summary.actual_duration_s * summary.fps)} 帧
-            </span>
-          </div>
-          <div className="kpi-figure">
-            <SlidingNumber value={summary.scene_count} />
-            <span className="kpi-unit">幕</span>
-          </div>
-        </TiltCard>
-
-        <TiltCard className="kpi-card">
-          <div className="kpi-top">
-            <span className="kpi-title">{summary.kind === "showcase" ? "回归测试" : "输出规格"}</span>
-            <span className="chip good">
-              {summary.kind === "showcase" ? "68 Py / 15 TS" : `${summary.fps} 帧每秒`}
-            </span>
-          </div>
-          <div className="kpi-figure">
-            {summary.kind === "showcase" ? (
-              <>
-                <SlidingNumber value={83} />
-                <span className="kpi-unit">项</span>
-              </>
-            ) : (
-              <>
-                <SlidingNumber value={summary.height} />
-                <span className="kpi-unit">p</span>
-              </>
-            )}
-          </div>
-        </TiltCard>
-      </section>
-
-      <section className="theater-grid">
+      {/* Visual Center: Strictly Pixel-Locked Dual Video Stage */}
+      <section className="theater-grid" aria-label="双视频同步剧场">
         <div className="panel">
           <div className="panel-head">
-            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-              <VideoCamera size={19} weight="bold" />
+            <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
+              <VideoCamera size={18} weight="bold" />
               <h2>原始视频</h2>
             </div>
             {activeScene && (
-              <span className="chip">
-                {humanClipLabel(activeScene.source_clip_ids[0] || "")}
-              </span>
+              <span className="chip">{humanClipLabel(activeScene.source_clip_ids[0] || "")}</span>
             )}
           </div>
           <div className="video-stage">
@@ -221,12 +145,12 @@ export function TheaterView({
           </div>
           <div className="video-bar">
             <span className="num" style={{ fontWeight: 600 }}>
-              总长 {formatTime(summary.source_duration_s)}
+              {formatTime(summary.source_duration_s)}
             </span>
             {activeScene && (
               <span className="chip num">
                 {formatTime(activeScene.source_start_s) === formatTime(activeScene.source_end_s)
-                  ? `定位 ${formatTime(activeScene.source_start_s)}`
+                  ? `原片 ${formatTime(activeScene.source_start_s)}`
                   : `${formatTime(activeScene.source_start_s)} 至 ${formatTime(activeScene.source_end_s)}`}
               </span>
             )}
@@ -235,8 +159,8 @@ export function TheaterView({
 
         <div className="panel">
           <div className="panel-head">
-            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-              <FilmStrip size={19} weight="bold" />
+            <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
+              <FilmStrip size={18} weight="bold" />
               <h2>重制成片</h2>
             </div>
             {media.cartoon_video_url ? (
@@ -275,61 +199,40 @@ export function TheaterView({
             )}
           </div>
           <div className="video-bar">
-            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-              <button
-                type="button"
-                className="btn primary compact"
-                onClick={togglePlay}
-                disabled={!rightVideoUrl}
-              >
-                {isPlaying ? <Pause size={15} weight="fill" /> : <Play size={15} weight="fill" />}
-                {isPlaying ? "暂停" : "播放"}
-              </button>
-              {activeScene && (
-                <span className="chip">{humanSceneLabel(activeScene.id)}</span>
-              )}
-            </div>
             <button
               type="button"
-              className="btn compact"
-              onClick={() => setScriptOpen(true)}
+              className="btn primary compact"
+              onClick={togglePlay}
+              disabled={!rightVideoUrl}
             >
-              <FileText size={15} />
-              完整讲稿
+              {isPlaying ? <Pause size={14} weight="fill" /> : <Play size={14} weight="fill" />}
+              {isPlaying ? "暂停" : "播放"}
             </button>
+            {activeScene && (
+              <span className="chip lavender num">
+                {humanSceneLabel(activeScene.id)} {formatTime(activeScene.start_s)}
+              </span>
+            )}
           </div>
         </div>
       </section>
 
-      <section className="panel">
-        <div className="panel-head">
-          <h2>同步分镜轨</h2>
-          <span className="chip num">{scenes.length} 幕</span>
-        </div>
-        <div className="panel-body">
-          <div className="scene-rail" role="group" aria-label="分镜时间轨">
-            {scenes.map((scene, idx) => (
-              <button
-                key={scene.id}
-                type="button"
-                className="scene-tile"
-                aria-pressed={idx === activeIdx}
-                onClick={() => seekToScene(idx, false)}
-              >
-                <div className="scene-tile-head">
-                  <span>{humanSceneLabel(scene.id)}</span>
-                  <span className="num">{formatTime(scene.start_s)}</span>
-                </div>
-                <div className="scene-tile-meta num">
-                  原片 {formatTime(scene.source_start_s)}
-                </div>
-                <div className="scene-tile-meta num" style={{ opacity: 0.72 }}>
-                  {scene.start_frame} 至 {scene.start_frame + scene.duration_frames} 帧
-                </div>
-              </button>
-            ))}
-          </div>
-        </div>
+      {/* Clean Compact Scene Strip (Zero Card Text Clutter) */}
+      <section className="scene-rail" role="group" aria-label="分镜时间轨">
+        {scenes.map((scene, idx) => (
+          <button
+            key={scene.id}
+            type="button"
+            className="scene-tile"
+            aria-pressed={idx === activeIdx}
+            onClick={() => seekToScene(idx, false)}
+          >
+            <strong>{humanSceneLabel(scene.id)}</strong>
+            <span className="num" style={{ color: "var(--ink-3)", fontSize: "var(--t-meta)" }}>
+              {formatTime(scene.source_start_s)}
+            </span>
+          </button>
+        ))}
       </section>
 
       {activeScene && (
@@ -363,14 +266,14 @@ export function TheaterView({
 
           <div className="panel">
             <div className="panel-head">
-              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                <SpeakerHigh size={19} weight="bold" />
-                <h2>原声克隆与字幕</h2>
+              <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
+                <SpeakerHigh size={18} weight="bold" />
+                <h2>克隆配音与字幕</h2>
+                <InfoTip text="屏幕字幕保留标准公式，配音口播在合成前经 normalize_spoken_text 转为自然中文读法，按 24 kHz 采样数对齐每幕帧边界。" />
               </div>
               {activeScene.audio_metrics && (
                 <span className="chip good num">
-                  {Math.round(activeScene.audio_metrics.sample_rate / 1000)} kHz{" "}
-                  {activeScene.audio_metrics.rms_db} dB
+                  {Math.round(activeScene.audio_metrics.sample_rate / 1000)} kHz
                 </span>
               )}
             </div>
@@ -391,21 +294,21 @@ export function TheaterView({
               <div className="card-inset">
                 <div className="card-inset-head">
                   <span>屏幕字幕</span>
-                  <span className="chip">{humanSceneLabel(activeScene.id)}</span>
+                  <span className="num">
+                    {activeScene.start_frame} 至 {activeScene.start_frame + activeScene.duration_frames} 帧
+                  </span>
                 </div>
                 <p>{activeScene.narration}</p>
               </div>
-              <div className="card-inset">
-                <div className="card-inset-head">
-                  <span>口播文本</span>
-                  {activeScene.spoken !== activeScene.narration ? (
-                    <span className="chip solid">公式已归一</span>
-                  ) : (
-                    <span className="chip">一致</span>
-                  )}
+              {activeScene.spoken !== activeScene.narration && (
+                <div className="card-inset">
+                  <div className="card-inset-head">
+                    <span>口播文本</span>
+                    <span className="chip lavender">已归一</span>
+                  </div>
+                  <p>{activeScene.spoken}</p>
                 </div>
-                <p>{activeScene.spoken}</p>
-              </div>
+              )}
             </div>
           </div>
         </section>
@@ -423,9 +326,7 @@ export function TheaterView({
               </div>
               <p>{scene.narration}</p>
               {scene.spoken !== scene.narration && (
-                <p style={{ color: "var(--good-ink)", fontSize: "0.92rem" }}>
-                  口播：{scene.spoken}
-                </p>
+                <p style={{ color: "var(--mint)", fontSize: "0.9rem" }}>口播：{scene.spoken}</p>
               )}
             </div>
           ))}

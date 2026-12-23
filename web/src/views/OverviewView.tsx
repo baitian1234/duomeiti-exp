@@ -1,5 +1,5 @@
-import { ArrowRight, FilmStrip, Flask, Play } from "@phosphor-icons/react";
-import { SlidingNumber, TiltCard } from "../components/Primitives";
+import { CaretRight, FilmStrip, Play } from "@phosphor-icons/react";
+import { InfoTip, SlidingNumber } from "../components/Primitives";
 import type { RunDetail } from "../types";
 
 export type JumpTarget =
@@ -15,286 +15,185 @@ export function OverviewView({
   detail: RunDetail;
   onNavigate: (target: JumpTarget) => void;
 }) {
-  const { summary, media, scenes, verification } = detail;
+  const { summary, media, scenes } = detail;
   const hasCoverage = summary.coverage_after !== null;
   const coveragePct = hasCoverage ? +(summary.coverage_after! * 100).toFixed(1) : 88.9;
-  const gapFrameUrl = media.source_video_url
-    ? `/api/runs/${encodeURIComponent(summary.id)}/frame-at?kind=source&t=84.3`
-    : scenes[1]?.primary_image_url || null;
 
   return (
     <div className="overview-page">
-      <section className="hero-header">
-        <div>
-          <h1 className="hero-headline">
-            长视频智能浓缩与重制
-            <br />
-            <span className="hero-headline-muted">每一幕都可追溯至原片。</span>
-          </h1>
-        </div>
-        <div className="hero-actions">
+      <div className="overview-top">
+        <h1 className="overview-title">{summary.title}</h1>
+        <div style={{ display: "flex", gap: 10 }}>
           <button
             type="button"
             className="btn primary"
-            style={{ height: 46, padding: "0 24px", fontSize: "0.98rem" }}
             onClick={() => onNavigate({ page: "theater" })}
           >
-            <Play size={16} weight="fill" />
-            进入对比剧场
+            <Play size={15} weight="fill" />
+            进入剧场对比
           </button>
+          <button type="button" className="btn" onClick={() => onNavigate({ page: "lab" })}>
+            实时实验
+          </button>
+        </div>
+      </div>
+
+      {/* Single Unmistakable Visual Center: 90s Final Stage */}
+      <section className="hero-focus-card" aria-label="成片主舞台">
+        <div className="hero-focus-media">
+          {media.remade_video_url ? (
+            <video
+              src={media.remade_video_url}
+              poster={scenes[0]?.remade_frame_url || undefined}
+              controls
+              playsInline
+              preload="metadata"
+            />
+          ) : (
+            <div className="video-empty" style={{ height: "100%" }}>
+              <FilmStrip size={32} />
+              <span>当前案例未附带渲染视频</span>
+            </div>
+          )}
+        </div>
+
+        <div className="hero-focus-aside">
+          <div style={{ display: "grid", gap: 10 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 6, color: "var(--ink-3)", fontSize: "var(--t-meta)" }}>
+              <span>重制成片</span>
+              <InfoTip text={`原片 ${summary.source_duration_s.toFixed(1)} 秒浓缩至 ${summary.actual_duration_s.toFixed(1)} 秒，压缩 ${summary.compression_pct}%，共 ${Math.round(summary.actual_duration_s * summary.fps)} 帧。`} />
+            </div>
+            <div className="hero-stat-main">
+              <SlidingNumber value={summary.actual_duration_s} decimals={1} />
+              <span className="riji-unit" style={{ fontSize: "1.15rem" }}>秒</span>
+            </div>
+          </div>
+
+          {/* Riji-style calm 7-bar sparkline with single lavender active bar */}
+          <div className="mini-spark" style={{ height: 54 }} aria-hidden="true">
+            <span style={{ height: "42%" }} />
+            <span style={{ height: "86%" }} />
+            <span style={{ height: "54%" }} />
+            <span style={{ height: "38%" }} />
+            <span style={{ height: "68%" }} />
+            <span style={{ height: "92%" }} />
+            <span className="hi-lavender" style={{ height: "64%" }} />
+          </div>
+
           <button
             type="button"
             className="btn"
-            style={{ height: 46, padding: "0 22px", fontSize: "0.98rem" }}
-            onClick={() => onNavigate({ page: "lab" })}
+            style={{ width: "100%", justifyContent: "space-between", padding: "0 18px" }}
+            onClick={() => onNavigate({ page: "theater" })}
           >
-            实时校验实验
+            <span>打开双画布对照</span>
+            <CaretRight size={16} />
           </button>
         </div>
       </section>
 
-      <section className="hero-stage" aria-label="核心成片与指标">
-        <div className="hero-cinema">
-          <div className="hero-cinema-video">
-            {media.remade_video_url ? (
-              <video
-                src={media.remade_video_url}
-                poster={scenes[0]?.remade_frame_url || undefined}
-                controls
-                playsInline
-                preload="metadata"
-              />
-            ) : (
-              <div className="video-empty" style={{ height: "100%" }}>
-                <FilmStrip size={32} />
-                <span>当前案例未附带渲染视频</span>
-              </div>
-            )}
+      {/* Secondary Riji Matte Cards: Zero Colored Card Fills, Muted Micro-Visuals Only */}
+      <section className="riji-grid" aria-label="核心模块入口">
+        <button
+          type="button"
+          className="riji-card"
+          onClick={() => onNavigate({ page: "pipeline", stage: "gaps" })}
+        >
+          <div className="riji-card-head">
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
+              补选占比
+              <InfoTip text="无旁白画面补选模块复测结果：候选片段由 23 段增至 25 段，累计时长由 227.36 秒增至 248.08 秒（阈值 8.0）。" />
+            </span>
+            <CaretRight size={15} />
           </div>
-          <div className="hero-cinema-bar">
-            <strong style={{ fontSize: "1.02rem" }}>{summary.title}</strong>
-            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              <span className="chip solid num">90 秒重制成片</span>
-              <button
-                type="button"
-                className="btn compact"
-                onClick={() => onNavigate({ page: "theater" })}
-              >
-                双画布对照
-                <ArrowRight size={14} />
-              </button>
-            </div>
+          <div className="riji-card-value">
+            <SlidingNumber value={coveragePct} decimals={1} />
+            <span className="riji-unit">%</span>
           </div>
-        </div>
+          <div className="mini-segments" aria-hidden="true">
+            <span style={{ flex: 5, background: "var(--mint)" }} />
+            <span style={{ flex: 2.2, background: "var(--mint)", opacity: 0.72 }} />
+            <span style={{ flex: 1.2, background: "var(--mint)", opacity: 0.45 }} />
+            <span style={{ flex: 1, background: "var(--control)" }} />
+          </div>
+        </button>
 
-        <div className="hero-metrics-bento">
-          <TiltCard className="tone-card amber">
-            <span className="tone-kicker">浓缩比例</span>
-            <div className="tone-big">
-              <SlidingNumber value={summary.compression_pct} decimals={1} />
-              <span className="kpi-unit">%</span>
-            </div>
-            <span className="tone-sub num">
-              {summary.source_duration_s.toFixed(0)} 秒 → {summary.actual_duration_s.toFixed(0)} 秒
+        <button
+          type="button"
+          className="riji-card"
+          onClick={() => onNavigate({ page: "pipeline", stage: "chronology" })}
+        >
+          <div className="riji-card-head">
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
+              时序重排
+              <InfoTip text="按原片主素材时间戳校验并重排，拦截 42.34 秒轨道校正落于 89.63 秒之后的倒置，输出 10 幕 2700 帧。" />
             </span>
-          </TiltCard>
+            <CaretRight size={15} />
+          </div>
+          <div className="riji-card-value">
+            <SlidingNumber value={summary.scene_count} />
+            <span className="riji-unit">幕</span>
+          </div>
+          <div className="mini-blocks" aria-hidden="true">
+            <span className="lit-lavender" />
+            <span className="lit-lavender" />
+            <span className="lit-lavender" />
+            <span className="lit-lavender" />
+            <span className="lit-lavender" />
+            <span className="lit-lavender" />
+            <span className="lit-lavender" />
+          </div>
+        </button>
 
-          <TiltCard className="tone-card emerald">
-            <span className="tone-kicker">{hasCoverage ? "补选时长占比" : "筛选片段"}</span>
-            <div className="tone-big">
-              {hasCoverage ? (
-                <>
-                  <SlidingNumber value={coveragePct} decimals={1} />
-                  <span className="kpi-unit">%</span>
-                </>
-              ) : (
-                <>
-                  <SlidingNumber value={summary.clip_count} />
-                  <span className="kpi-unit">段</span>
-                </>
-              )}
-            </div>
-            <span className="tone-sub num">
-              {verification ? "227.36 秒 → 248.08 秒" : `${summary.clip_count} 个候选片段`}
+        <button
+          type="button"
+          className="riji-card"
+          onClick={() => onNavigate({ page: "pipeline", stage: "verify" })}
+        >
+          <div className="riji-card-head">
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
+              细节复核
+              <InfoTip text="高分辨率复核通道（786,432 像素）在 23 段中触发 16 段，完整命中 4 个历史读数/坐标轴/变量错例。" />
             </span>
-          </TiltCard>
+            <CaretRight size={15} />
+          </div>
+          <div className="riji-card-value">
+            <SlidingNumber value={16} />
+            <span className="riji-unit">/ 23 段</span>
+          </div>
+          <div className="mini-blocks" aria-hidden="true">
+            <span className="lit-sand" />
+            <span className="lit-sand" />
+            <span className="lit-sand" />
+            <span className="lit-sand" />
+            <span className="lit-sand" />
+            <span />
+            <span />
+          </div>
+        </button>
 
-          <TiltCard className="tone-card indigo">
-            <span className="tone-kicker">时序重排</span>
-            <div className="tone-big">
-              <SlidingNumber value={summary.scene_count} />
-              <span className="kpi-unit">幕</span>
-            </div>
-            <span className="tone-sub num">
-              {Math.round(summary.actual_duration_s * summary.fps)} 帧单调顺叙
+        <button
+          type="button"
+          className="riji-card"
+          onClick={() => onNavigate({ page: "benchmarks" })}
+        >
+          <div className="riji-card-head">
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
+              回归验证
+              <InfoTip text="含 64 项核心流水线测试、4 项 Web 接口测试与 15 项 Remotion 渲染契约测试，全部通过。" />
             </span>
-          </TiltCard>
-
-          <TiltCard className="tone-card plum">
-            <span className="tone-kicker">自动回归</span>
-            <div className="tone-big">
-              <SlidingNumber value={83} />
-              <span className="kpi-unit">项</span>
-            </div>
-            <span className="tone-sub">68 项 Python 与 15 项 Remotion</span>
-          </TiltCard>
-        </div>
-      </section>
-
-      <section className="apple-section">
-        <h2 className="apple-section-title">
-          四项闭环修复。<span>从漏选、倒置到读数与口播，逐项落地代码。</span>
-        </h2>
-
-        <div className="bento-features">
-          <TiltCard
-            as="button"
-            className="tone-card indigo feature-tile"
-            onClick={() => onNavigate({ page: "pipeline", stage: "gaps" })}
-          >
-            <div style={{ display: "grid", gap: 8 }}>
-              <span className="tone-kicker">视觉补选</span>
-              <h3 className="feature-tile-title">无旁白实操不再漏选</h3>
-            </div>
-            {gapFrameUrl && (
-              <div className="feature-visual">
-                <img src={gapFrameUrl} alt="原片 84 秒实操画面" />
-              </div>
-            )}
-            <div className="feature-foot">
-              <span className="tone-sub num">阈值 8.0 补回 2 段</span>
-              <span className="feature-arrow">
-                <ArrowRight size={16} weight="bold" />
-              </span>
-            </div>
-          </TiltCard>
-
-          <TiltCard
-            as="button"
-            className="tone-card plum feature-tile"
-            onClick={() => onNavigate({ page: "pipeline", stage: "chronology" })}
-          >
-            <div style={{ display: "grid", gap: 8 }}>
-              <span className="tone-kicker">时序门禁</span>
-              <h3 className="feature-tile-title">按原片时间拦截倒置</h3>
-            </div>
-            <div className="feature-pill-stack">
-              <div className="feature-mini-row">
-                <span>轨道校正</span>
-                <span className="num">42.3 秒</span>
-              </div>
-              <div className="feature-mini-row">
-                <span>组装系统</span>
-                <span className="num">63.5 秒</span>
-              </div>
-              <div className="feature-mini-row">
-                <span>细线跨滑轮</span>
-                <span className="num">89.6 秒</span>
-              </div>
-            </div>
-            <div className="feature-foot">
-              <span className="tone-sub">稳定重排并重新渲染</span>
-              <span className="feature-arrow">
-                <ArrowRight size={16} weight="bold" />
-              </span>
-            </div>
-          </TiltCard>
-
-          <TiltCard
-            as="button"
-            className="tone-card amber feature-tile"
-            onClick={() => onNavigate({ page: "pipeline", stage: "verify" })}
-          >
-            <div style={{ display: "grid", gap: 8 }}>
-              <span className="tone-kicker">高分复核</span>
-              <h3 className="feature-tile-title">读数、坐标轴与变量专项核对</h3>
-            </div>
-            <div className="feature-pill-stack">
-              <div className="feature-mini-row">
-                <span>规则触发</span>
-                <span className="num">16 / 23 段</span>
-              </div>
-              <div className="feature-mini-row">
-                <span>历史错例命中</span>
-                <span className="num">4 / 4</span>
-              </div>
-              <div className="feature-mini-row">
-                <span>复核分辨率</span>
-                <span className="num">786,432 px</span>
-              </div>
-            </div>
-            <div className="feature-foot">
-              <span className="tone-sub">查看复核通道</span>
-              <span className="feature-arrow">
-                <ArrowRight size={16} weight="bold" />
-              </span>
-            </div>
-          </TiltCard>
-
-          <TiltCard
-            as="button"
-            className="tone-card emerald feature-tile"
-            onClick={() => onNavigate({ page: "lab" })}
-          >
-            <div style={{ display: "grid", gap: 8 }}>
-              <span className="tone-kicker">口播规范</span>
-              <h3 className="feature-tile-title">公式显示与朗读自动分离</h3>
-            </div>
-            <div className="feature-pill-stack">
-              <div className="feature-mini-row">
-                <span className="mono">M = m1 + m2 + 4.5g</span>
-              </div>
-              <div className="feature-mini-row">
-                <span>M 等于 m 一加 m 二加 4.5 克</span>
-              </div>
-              <div className="feature-mini-row">
-                <span>24 kHz 原讲者克隆</span>
-              </div>
-            </div>
-            <div className="feature-foot">
-              <span className="tone-sub">现场公式试算</span>
-              <span className="feature-arrow">
-                <ArrowRight size={16} weight="bold" />
-              </span>
-            </div>
-          </TiltCard>
-        </div>
-      </section>
-
-      <section className="apple-section">
-        <h2 className="apple-section-title">
-          深入演示。<span>按答辩节奏直达对应工作台。</span>
-        </h2>
-
-        <div className="quick-lanes">
-          <TiltCard
-            as="button"
-            className="lane-card"
-            onClick={() => onNavigate({ page: "theater" })}
-          >
-            <div>
-              <span className="chip">双画布同步</span>
-              <h3>原片与重制实时对照</h3>
-            </div>
-            <span className="feature-arrow" style={{ width: 44, height: 44 }}>
-              <FilmStrip size={20} weight="fill" />
-            </span>
-          </TiltCard>
-
-          <TiltCard
-            as="button"
-            className="lane-card"
-            onClick={() => onNavigate({ page: "lab" })}
-          >
-            <div>
-              <span className="chip">现场运行</span>
-              <h3>时序沙盒与局域网手机传片</h3>
-            </div>
-            <span className="feature-arrow" style={{ width: 44, height: 44 }}>
-              <Flask size={20} weight="fill" />
-            </span>
-          </TiltCard>
-        </div>
+            <CaretRight size={15} />
+          </div>
+          <div className="riji-card-value">
+            <SlidingNumber value={83} />
+            <span className="riji-unit">项</span>
+          </div>
+          <div className="mini-segments" aria-hidden="true">
+            <span style={{ flex: 64, background: "var(--lavender)" }} />
+            <span style={{ flex: 15, background: "var(--sand)" }} />
+            <span style={{ flex: 4, background: "var(--mint)" }} />
+          </div>
+        </button>
       </section>
     </div>
   );

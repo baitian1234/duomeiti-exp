@@ -18,7 +18,7 @@ import {
   humanSceneLabel,
   uploadWithProgress,
 } from "../api";
-import { BorderTrailBox, GlassSelect, SegmentedControl } from "../components/Primitives";
+import { BorderTrailBox, GlassSelect, InfoTip, SegmentedControl } from "../components/Primitives";
 import { ConfirmDialog } from "../components/Overlays";
 import type {
   ChronologyResult,
@@ -29,6 +29,8 @@ import type {
   SpokenResult,
   UploadItem,
 } from "../types";
+
+type LabMode = "chronology" | "spoken" | "gaps" | "upload";
 
 export function LiveLabView({
   detail,
@@ -57,7 +59,7 @@ export function LiveLabView({
   onOpenQr: () => void;
   onToast: (msg: string, tone?: "default" | "error") => void;
 }) {
-  const [labTab, setLabTab] = useState<"gates" | "upload">("gates");
+  const [labMode, setLabMode] = useState<LabMode>("chronology");
 
   const [sceneOrder, setSceneOrder] = useState<string[]>(() => detail.scenes.map((s) => s.id));
   const [chronoRes, setChronoRes] = useState<ChronologyResult | null>(null);
@@ -195,37 +197,38 @@ export function LiveLabView({
   const isJobRunning = activeJob?.status === "running" || activeJob?.status === "queued";
 
   return (
-    <div style={{ display: "grid", gap: 22 }}>
+    <div style={{ display: "grid", gap: 20 }}>
       <div className="section-bar">
         <h1>实时实验</h1>
-        <span className={`chip ${health?.mode === "full" ? "good" : ""}`}>
-          {health?.mode === "full" ? "模型已就绪" : "CPU 演示"}
-        </span>
-      </div>
-
-      <div className="lab-layout">
-      <div className="stack">
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
           <SegmentedControl
-            ariaLabel="实验模式"
-            value={labTab}
-            onChange={setLabTab}
+            ariaLabel="实验工具"
+            value={labMode}
+            onChange={setLabMode}
             options={[
-              { value: "gates", label: "质量校验" },
+              { value: "chronology", label: "时序沙盒" },
+              { value: "spoken", label: "公式口语化" },
+              { value: "gaps", label: "无旁白扫描" },
               { value: "upload", label: "上传与运行" },
             ]}
           />
           <button type="button" className="btn compact" onClick={onOpenQr}>
-            <QrCode size={16} />
+            <QrCode size={15} />
             手机扫码
           </button>
         </div>
+      </div>
 
-        {labTab === "gates" ? (
-          <>
+      {/* Single Focused Lab Card + Side Monitor */}
+      <div className="lab-layout">
+        <div>
+          {labMode === "chronology" && (
             <div className="panel">
               <div className="panel-head">
-                <h2>时序约束沙盒</h2>
+                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                  <h2>时序约束沙盒</h2>
+                  <InfoTip text="直接调用后端 validate_scene_chronology 与 reorder_scenes_chronologically，实时演示倒置拦截与确定性重排。" />
+                </div>
                 <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                   <button
                     type="button"
@@ -233,7 +236,7 @@ export function LiveLabView({
                     onClick={injectInversion}
                     disabled={chronoBusy}
                   >
-                    <Shuffle size={15} />
+                    <Shuffle size={14} />
                     制造倒置
                   </button>
                   <button
@@ -251,7 +254,7 @@ export function LiveLabView({
                       onClick={() => runChronoCheck(sceneOrder, true)}
                       disabled={chronoBusy}
                     >
-                      <Wrench size={15} />
+                      <Wrench size={14} />
                       自动重排
                     </button>
                   )}
@@ -262,23 +265,18 @@ export function LiveLabView({
                   <div
                     className="card-inset"
                     style={{
-                      background: chronoRes.valid ? "var(--good-bg)" : "var(--danger-bg)",
+                      background: chronoRes.valid ? "var(--mint-bg)" : "var(--coral-bg)",
                       borderColor: chronoRes.valid
-                        ? "rgba(48, 209, 88, 0.35)"
-                        : "rgba(255, 69, 58, 0.45)",
+                        ? "rgba(110, 214, 181, 0.3)"
+                        : "rgba(229, 122, 109, 0.4)",
                     }}
                   >
-                    <strong
-                      style={{
-                        color: chronoRes.valid ? "var(--good-ink)" : "var(--danger-ink)",
-                        fontSize: "0.94rem",
-                      }}
-                    >
+                    <strong style={{ color: chronoRes.valid ? "var(--mint)" : "var(--coral)" }}>
                       {chronoRes.message}
                     </strong>
                   </div>
                 )}
-                <div className="chrono-list" style={{ maxHeight: 280, overflow: "auto" }}>
+                <div className="chrono-list">
                   {sceneOrder.map((sid, idx) => {
                     const sc = scenesById.get(sid);
                     if (!sc) return null;
@@ -288,28 +286,28 @@ export function LiveLabView({
                           <button
                             type="button"
                             className="icon-btn"
-                            style={{ width: 30, height: 30 }}
+                            style={{ width: 28, height: 28 }}
                             aria-label="上移"
                             disabled={idx === 0}
                             onClick={() => moveScene(idx, -1)}
                           >
-                            <ArrowUp size={14} />
+                            <ArrowUp size={13} />
                           </button>
                           <button
                             type="button"
                             className="icon-btn"
-                            style={{ width: 30, height: 30 }}
+                            style={{ width: 28, height: 28 }}
                             aria-label="下移"
                             disabled={idx === sceneOrder.length - 1}
                             onClick={() => moveScene(idx, 1)}
                           >
-                            <ArrowDown size={14} />
+                            <ArrowDown size={13} />
                           </button>
                         </div>
                         <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                           <strong>{humanSceneLabel(sid)}</strong> {sc.narration}
                         </span>
-                        <span className="num" style={{ color: "var(--ink-2)" }}>
+                        <span className="num" style={{ color: "var(--ink-3)" }}>
                           {formatSeconds(sc.source_start_s)}
                         </span>
                       </div>
@@ -318,10 +316,15 @@ export function LiveLabView({
                 </div>
               </div>
             </div>
+          )}
 
+          {labMode === "spoken" && (
             <div className="panel">
               <div className="panel-head">
-                <h2>公式口语化</h2>
+                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                  <h2>公式口语化转换</h2>
+                  <InfoTip text="实时调用后端 normalize_spoken_text，将数学公式、坐标轴与物理单位转换为适合配音的自然中文。" />
+                </div>
                 {spokenRes && <span className="chip num">最短 {spokenRes.recommended_min_s} 秒</span>}
               </div>
               <div className="panel-body stack">
@@ -349,8 +352,8 @@ export function LiveLabView({
                 {spokenRes && (
                   <div className="card-inset">
                     <div className="card-inset-head">
-                      <span>配音口播</span>
-                      <span className={`chip ${spokenRes.changed ? "solid" : ""}`}>
+                      <span>配音口播输出</span>
+                      <span className={`chip ${spokenRes.changed ? "lavender" : ""}`}>
                         {spokenRes.changed ? "已转换" : "一致"}
                       </span>
                     </div>
@@ -359,10 +362,15 @@ export function LiveLabView({
                 )}
               </div>
             </div>
+          )}
 
+          {labMode === "gaps" && (
             <div className="panel">
               <div className="panel-head">
-                <h2>无旁白画面扫描</h2>
+                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                  <h2>无旁白画面扫描</h2>
+                  <InfoTip text="默认阈值 8.0，支持对当前案例或手机/本地新上传视频实时执行灰度帧差扫描。" />
+                </div>
                 <button
                   type="button"
                   className="btn primary compact"
@@ -389,7 +397,7 @@ export function LiveLabView({
                     ]}
                   />
                   <label style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                    <span>阈值</span>
+                    <span style={{ color: "var(--ink-3)", fontSize: "var(--t-meta)" }}>阈值</span>
                     <input
                       type="range"
                       min={4}
@@ -410,7 +418,7 @@ export function LiveLabView({
                       <tr>
                         <th>区间</th>
                         <th>变化度</th>
-                        <th>判定</th>
+                        <th>结果</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -424,7 +432,7 @@ export function LiveLabView({
                           </td>
                           <td>
                             <span className={`chip ${g.recovered ? "good" : ""}`}>
-                              {g.recovered ? "纳入候选" : "过滤"}
+                              {g.recovered ? "补回候选" : "过滤"}
                             </span>
                           </td>
                         </tr>
@@ -434,224 +442,226 @@ export function LiveLabView({
                 )}
               </div>
             </div>
-          </>
-        ) : (
-          <>
-            <div
-              className={`smart-dropzone${dragOver ? " active" : ""}`}
-              onDragOver={(e) => {
-                e.preventDefault();
-                setDragOver(true);
-              }}
-              onDragLeave={() => setDragOver(false)}
-              onDrop={(e) => {
-                e.preventDefault();
-                setDragOver(false);
-                handleFiles(e.dataTransfer.files);
-              }}
-              onClick={() => fileInputRef.current?.click()}
-            >
-              <div style={{ fontSize: "1.12rem", fontWeight: 600 }}>拖放 MP4 或 MOV 视频</div>
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="video/*,.mp4,.mov,.mkv,.webm"
-                hidden
-                onChange={(e) => handleFiles(e.target.files)}
-              />
-              {uploadPct !== null && (
-                <div className="progress-track">
-                  <div className="progress-fill" style={{ width: `${uploadPct}%` }} />
+          )}
+
+          {labMode === "upload" && (
+            <div className="stack">
+              <div
+                className={`smart-dropzone${dragOver ? " active" : ""}`}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setDragOver(true);
+                }}
+                onDragLeave={() => setDragOver(false)}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setDragOver(false);
+                  handleFiles(e.dataTransfer.files);
+                }}
+                onClick={() => fileInputRef.current?.click()}
+              >
+                <div style={{ fontSize: "1.06rem", fontWeight: 650 }}>拖放或选择 MP4 / MOV 视频</div>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="video/*,.mp4,.mov,.mkv,.webm"
+                  hidden
+                  onChange={(e) => handleFiles(e.target.files)}
+                />
+                {uploadPct !== null && (
+                  <div className="progress-track">
+                    <div className="progress-fill" style={{ width: `${uploadPct}%` }} />
+                  </div>
+                )}
+                <div className="dropzone-foot">
+                  <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                    <span className="icon-btn" style={{ width: 32, height: 32 }}>
+                      <Plus size={15} />
+                    </span>
+                    <span className="chip">{uploads.length} 个已传视频</span>
+                  </div>
+                  <span className="circle-cta">
+                    <ArrowUp size={17} weight="bold" />
+                  </span>
+                </div>
+              </div>
+
+              {uploads.length > 0 && (
+                <div className="panel">
+                  <div className="panel-head">
+                    <h2>已上传视频</h2>
+                  </div>
+                  <div className="panel-body chrono-list">
+                    {uploads.map((u) => (
+                      <div
+                        key={u.id}
+                        className="chrono-row"
+                        style={{
+                          borderColor: selectedUpload === u.id ? "var(--lavender)" : undefined,
+                          cursor: "pointer",
+                        }}
+                        onClick={() => setSelectedUpload(u.id)}
+                      >
+                        <input
+                          type="radio"
+                          name="selected-upload"
+                          checked={selectedUpload === u.id}
+                          onChange={() => setSelectedUpload(u.id)}
+                        />
+                        <div style={{ minWidth: 0 }}>
+                          <div style={{ fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis" }}>
+                            {u.original_name}
+                          </div>
+                          <div className="num" style={{ fontSize: "var(--t-meta)", color: "var(--ink-3)" }}>
+                            {formatBytes(u.size_bytes)}
+                            {u.duration_s ? ` ${formatSeconds(u.duration_s)}` : ""}
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          className="icon-btn"
+                          aria-label="删除"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setDeleteTarget(u);
+                          }}
+                        >
+                          <Trash size={14} />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               )}
-              <div className="dropzone-foot">
-                <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                  <span className="icon-btn" style={{ width: 34, height: 34 }}>
-                    <Plus size={16} />
-                  </span>
-                  <span className="chip">{uploads.length} 个已传视频</span>
-                </div>
-                <span className="circle-cta">
-                  <ArrowUp size={18} weight="bold" />
-                </span>
-              </div>
-            </div>
 
-            {uploads.length > 0 && (
               <div className="panel">
                 <div className="panel-head">
-                  <h2>已上传视频</h2>
+                  <h2>启动流水线</h2>
+                  <span className={`chip ${health?.mode === "full" ? "good" : ""}`}>
+                    {health?.mode === "full" ? "模型已就绪" : "CPU 演示"}
+                  </span>
                 </div>
-                <div className="panel-body chrono-list">
-                  {uploads.map((u) => (
-                    <div
-                      key={u.id}
-                      className="chrono-row"
-                      style={{
-                        borderColor: selectedUpload === u.id ? "var(--ink)" : undefined,
-                        cursor: "pointer",
-                      }}
-                      onClick={() => setSelectedUpload(u.id)}
+                <div className="panel-body stack">
+                  <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+                    <button
+                      type="button"
+                      className="btn primary"
+                      disabled={isJobRunning}
+                      onClick={() => onStartJob("demo")}
                     >
+                      <Play size={14} weight="fill" />
+                      离线快速验证
+                    </button>
+                    <button
+                      type="button"
+                      className="btn"
+                      disabled={isJobRunning}
+                      onClick={() => onStartJob("demo_render")}
+                    >
+                      打包渲染素材
+                    </button>
+                  </div>
+
+                  <div
+                    style={{
+                      display: "flex",
+                      gap: 10,
+                      alignItems: "center",
+                      flexWrap: "wrap",
+                      paddingTop: 12,
+                      borderTop: "1px solid var(--line)",
+                    }}
+                  >
+                    <label style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                      <span style={{ color: "var(--ink-3)", fontSize: "var(--t-meta)" }}>目标秒数</span>
                       <input
-                        type="radio"
-                        name="selected-upload"
-                        checked={selectedUpload === u.id}
-                        onChange={() => setSelectedUpload(u.id)}
+                        type="number"
+                        className="input-box num"
+                        style={{ width: 84 }}
+                        min={15}
+                        max={300}
+                        value={targetSeconds}
+                        onChange={(e) => setTargetSeconds(Number(e.target.value))}
                       />
-                      <div style={{ minWidth: 0 }}>
-                        <div style={{ fontWeight: 650, overflow: "hidden", textOverflow: "ellipsis" }}>
-                          {u.original_name}
-                        </div>
-                        <div className="num" style={{ fontSize: "0.84rem", color: "var(--ink-2)" }}>
-                          {formatBytes(u.size_bytes)}
-                          {u.duration_s ? ` ${formatSeconds(u.duration_s)}` : ""}
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        className="icon-btn"
-                        aria-label="删除"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setDeleteTarget(u);
-                        }}
-                      >
-                        <Trash size={15} />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            <div className="panel">
-              <div className="panel-head">
-                <h2>启动流水线</h2>
-                <span className={`chip ${health?.mode === "full" ? "good" : ""}`}>
-                  {health?.mode === "full" ? "模型已就绪" : "CPU 演示"}
-                </span>
-              </div>
-              <div className="panel-body stack">
-                <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-                  <button
-                    type="button"
-                    className="btn primary"
-                    disabled={isJobRunning}
-                    onClick={() => onStartJob("demo")}
-                  >
-                    <Play size={15} weight="fill" />
-                    离线快速验证
-                  </button>
-                  <button
-                    type="button"
-                    className="btn"
-                    disabled={isJobRunning}
-                    onClick={() => onStartJob("demo_render")}
-                  >
-                    打包渲染素材
-                  </button>
-                </div>
-
-                <div
-                  style={{
-                    display: "flex",
-                    gap: 10,
-                    alignItems: "center",
-                    flexWrap: "wrap",
-                    paddingTop: 12,
-                    borderTop: "1px solid var(--line)",
-                  }}
-                >
-                  <label style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                    <span>目标秒数</span>
-                    <input
-                      type="number"
-                      className="input-box num"
-                      style={{ width: 88 }}
-                      min={15}
-                      max={300}
-                      value={targetSeconds}
-                      onChange={(e) => setTargetSeconds(Number(e.target.value))}
-                    />
-                  </label>
-                  <button
-                    type="button"
-                    className="btn"
-                    disabled={isJobRunning || !selectedUpload || health?.mode !== "full"}
-                    onClick={() => onStartJob("pipeline", selectedUpload, targetSeconds)}
-                  >
-                    运行选中视频
-                  </button>
+                    </label>
+                    <button
+                      type="button"
+                      className="btn"
+                      disabled={isJobRunning || !selectedUpload || health?.mode !== "full"}
+                      onClick={() => onStartJob("pipeline", selectedUpload, targetSeconds)}
+                    >
+                      运行选中视频
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
-          </>
-        )}
-      </div>
-
-      <BorderTrailBox active={Boolean(isJobRunning)}>
-        <div className="panel">
-          <div className="panel-head">
-            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-              <h2>任务监视器</h2>
-              {activeJob && (
-                <span
-                  className={`chip ${
-                    activeJob.status === "completed"
-                      ? "good"
-                      : activeJob.status === "failed"
-                        ? "danger"
-                        : activeJob.status === "running"
-                          ? "solid"
-                          : ""
-                  }`}
-                >
-                  {activeJob.stage}
-                </span>
-              )}
-            </div>
-            <div style={{ display: "flex", gap: 8 }}>
-              {isJobRunning && activeJob && (
-                <button
-                  type="button"
-                  className="btn danger compact"
-                  onClick={() => setCancelConfirm(true)}
-                >
-                  <Stop size={14} weight="fill" />
-                  中止
-                </button>
-              )}
-              {activeJob?.status === "completed" && activeJob.output_run_id && (
-                <button
-                  type="button"
-                  className="btn primary compact"
-                  onClick={() => onOpenRun(activeJob.output_run_id!)}
-                >
-                  在剧场查看
-                </button>
-              )}
-            </div>
-          </div>
-          <div className="panel-body stack">
-            {activeJob ? (
-              <>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                  <strong>{activeJob.label}</strong>
-                  <span className="chip mono">{activeJob.id}</span>
-                </div>
-                <div ref={terminalRef} className="log-terminal">
-                  {activeJob.logs.length > 0 ? activeJob.logs.join("\n") : "等待输出"}
-                </div>
-              </>
-            ) : (
-              <div className="video-empty" style={{ minHeight: 280 }}>
-                <span>尚未启动后台任务</span>
-              </div>
-            )}
-          </div>
+          )}
         </div>
-      </BorderTrailBox>
+
+        <BorderTrailBox active={Boolean(isJobRunning)}>
+          <div className="panel">
+            <div className="panel-head">
+              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <h2>任务监视器</h2>
+                {activeJob && (
+                  <span
+                    className={`chip ${
+                      activeJob.status === "completed"
+                        ? "good"
+                        : activeJob.status === "failed"
+                          ? "danger"
+                          : activeJob.status === "running"
+                            ? "lavender"
+                            : ""
+                    }`}
+                  >
+                    {activeJob.stage}
+                  </span>
+                )}
+              </div>
+              <div style={{ display: "flex", gap: 8 }}>
+                {isJobRunning && activeJob && (
+                  <button
+                    type="button"
+                    className="btn danger compact"
+                    onClick={() => setCancelConfirm(true)}
+                  >
+                    <Stop size={14} weight="fill" />
+                    中止
+                  </button>
+                )}
+                {activeJob?.status === "completed" && activeJob.output_run_id && (
+                  <button
+                    type="button"
+                    className="btn primary compact"
+                    onClick={() => onOpenRun(activeJob.output_run_id!)}
+                  >
+                    在剧场查看
+                  </button>
+                )}
+              </div>
+            </div>
+            <div className="panel-body stack">
+              {activeJob ? (
+                <>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                    <strong>{activeJob.label}</strong>
+                    <span className="chip mono">{activeJob.id}</span>
+                  </div>
+                  <div ref={terminalRef} className="log-terminal">
+                    {activeJob.logs.length > 0 ? activeJob.logs.join("\n") : "等待输出"}
+                  </div>
+                </>
+              ) : (
+                <div className="video-empty" style={{ minHeight: 260 }}>
+                  <span>尚未启动后台任务</span>
+                </div>
+              )}
+            </div>
+          </div>
+        </BorderTrailBox>
+      </div>
 
       <ConfirmDialog
         open={deleteTarget !== null}
@@ -675,7 +685,6 @@ export function LiveLabView({
           if (activeJob) onCancelJob(activeJob.id);
         }}
       />
-      </div>
     </div>
   );
 }

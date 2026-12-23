@@ -233,8 +233,6 @@ function StudioShell() {
 
   return (
     <div className="ambient-stage">
-      <div className="ambient-ribbon" aria-hidden="true" />
-
       <div className="top-dock-bar">
         <header className="top-dock-wrap">
           <div className="brand-cluster">

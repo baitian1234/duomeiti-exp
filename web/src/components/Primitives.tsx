@@ -4,6 +4,7 @@ import {
   ArrowsLeftRight,
   CaretDown,
   Check,
+  Info,
   Pause,
   Play,
   SkipBack,
@@ -33,63 +34,60 @@ export function SlidingNumber({
   return <span className="num">{rendered}</span>;
 }
 
-export function TiltCard({
-  className = "",
-  children,
-  onClick,
-  as = "div",
-}: {
-  className?: string;
-  children: React.ReactNode;
-  onClick?: () => void;
-  as?: "div" | "button";
-}) {
-  const ref = useRef<HTMLElement>(null);
+export function InfoTip({ text }: { text: string }) {
+  const [open, setOpen] = useState(false);
+  const wrapRef = useRef<HTMLSpanElement>(null);
 
-  const handleMove = (e: React.PointerEvent<HTMLElement>) => {
-    const el = ref.current;
-    if (!el || e.pointerType === "touch") return;
-    const rect = el.getBoundingClientRect();
-    const px = (e.clientX - rect.left) / rect.width;
-    const py = (e.clientY - rect.top) / rect.height;
-    const rx = (0.5 - py) * 5;
-    const ry = (px - 0.5) * 5;
-    el.style.setProperty("--gx", `${Math.round(px * 100)}%`);
-    el.style.setProperty("--gy", `${Math.round(py * 100)}%`);
-    el.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-2px)`;
-  };
-
-  const handleLeave = () => {
-    const el = ref.current;
-    if (!el) return;
-    el.style.transform = "";
-  };
-
-  if (as === "button") {
-    return (
-      <button
-        ref={ref as React.RefObject<HTMLButtonElement>}
-        type="button"
-        className={`tilt-card ${className}`}
-        onPointerMove={handleMove}
-        onPointerLeave={handleLeave}
-        onClick={onClick}
-      >
-        {children}
-      </button>
-    );
-  }
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("pointerdown", onDown);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
 
   return (
-    <div
-      ref={ref as React.RefObject<HTMLDivElement>}
-      className={`tilt-card ${className}`}
-      onPointerMove={handleMove}
-      onPointerLeave={handleLeave}
-      onClick={onClick}
+    <span
+      ref={wrapRef}
+      className="info-wrap"
+      onClick={(e) => e.stopPropagation()}
+      onMouseEnter={() => setOpen(true)}
+      onMouseLeave={() => setOpen(false)}
     >
-      {children}
-    </div>
+      <button
+        type="button"
+        className="info-btn"
+        aria-label="说明"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+      >
+        <Info size={15} weight="regular" />
+      </button>
+      <AnimatePresence>
+        {open && (
+          <motion.span
+            role="tooltip"
+            className="info-popover"
+            initial={{ opacity: 0, y: -4, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -3, scale: 0.97 }}
+            transition={{ duration: 0.14 }}
+          >
+            {text}
+          </motion.span>
+        )}
+      </AnimatePresence>
+    </span>
   );
 }
 
@@ -157,7 +155,7 @@ export function WaveformPlayer({
   }, [src, durationHint]);
 
   const bars = useMemo(() => {
-    const count = 38;
+    const count = 36;
     return Array.from({ length: count }, (_, i) => {
       const wave =
         Math.abs(Math.sin((i + seed * 2.3) * 0.52)) * 0.62 +
@@ -204,7 +202,7 @@ export function WaveformPlayer({
           onTimeUpdate={(e) => setCurrent(e.currentTarget.currentTime)}
         />
       )}
-      <div className="wave-bars" role="group" aria-label="配音波形进度">
+      <div className="wave-bars" role="group" aria-label="配音波形">
         {bars.map((h, i) => {
           const played = i / bars.length <= ratio;
           return (
@@ -218,13 +216,13 @@ export function WaveformPlayer({
         })}
       </div>
       <div className="wave-controls">
-        <span className="num" style={{ fontSize: "0.9rem", color: "var(--ink-2)" }}>
+        <span className="num" style={{ fontSize: "0.86rem", color: "var(--ink-3)" }}>
           {formatTime(current)}
         </span>
-        <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           {onPrev && (
             <button type="button" className="icon-btn" aria-label="上一幕" onClick={onPrev}>
-              <SkipBack size={16} weight="fill" />
+              <SkipBack size={15} weight="fill" />
             </button>
           )}
           <button
@@ -234,15 +232,15 @@ export function WaveformPlayer({
             disabled={!src}
             onClick={toggle}
           >
-            {playing ? <Pause size={18} weight="fill" /> : <Play size={18} weight="fill" />}
+            {playing ? <Pause size={17} weight="fill" /> : <Play size={17} weight="fill" />}
           </button>
           {onNext && (
             <button type="button" className="icon-btn" aria-label="下一幕" onClick={onNext}>
-              <SkipForward size={16} weight="fill" />
+              <SkipForward size={15} weight="fill" />
             </button>
           )}
         </div>
-        <span className="num" style={{ fontSize: "0.9rem", color: "var(--ink-2)" }}>
+        <span className="num" style={{ fontSize: "0.86rem", color: "var(--ink-3)" }}>
           {formatTime(duration)}
         </span>
       </div>
@@ -310,7 +308,7 @@ export function ImageComparison({
       <span className="compare-tag right">{rightLabel}</span>
       <div className="compare-divider" style={{ left: `${percent}%` }}>
         <div className="compare-handle">
-          <ArrowsLeftRight size={16} weight="bold" />
+          <ArrowsLeftRight size={15} weight="bold" />
         </div>
       </div>
     </div>
@@ -374,10 +372,10 @@ export function GlassSelect({
             role="listbox"
             aria-label={ariaLabel}
             className={`glass-menu${align === "left" ? " align-left" : ""}`}
-            initial={{ opacity: 0, y: -6, scale: 0.96 }}
+            initial={{ opacity: 0, y: -5, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -4, scale: 0.97 }}
-            transition={{ duration: 0.16, ease: [0.32, 0.72, 0, 1] }}
+            transition={{ duration: 0.15, ease: [0.32, 0.72, 0, 1] }}
           >
             {options.map((opt) => {
               const selected = opt.value === value;
