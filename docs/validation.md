@@ -44,6 +44,20 @@
 - **显存与工程验证**：通过 `VIDEO_REMAKE_MAX_MEMORY="0:10.5GiB,1:9.5GiB"` 与 `VIDEO_REMAKE_NO_MEM_FRACTION=1` 在无空闲整卡的共享环境下纯显存完成 `StoryboardDraft` 推理；本地 Python 测试扩展至 **57 项全部通过**（含跨平台文件锁、`narrate`/`remake` 与多卡显存解析单测）。
 - **详细验收发现**：4 类视觉误差（电子秤 `393.8g → 39.38克`、`clip_0017` 纵轴误判为 `力（N）`、`clip_0022/23` 控制变量混淆、`79.3–89.3s` 无旁白演示漏检）与 2 类分镜/配音优化点均完整记录在 [pilot-2026-11-30/README.md](../examples/nycu-newton/pilot-2026-11-30/README.md)。
 
+## 2026-12-23 质量闭环修复与复测（无旁白覆盖 · 步骤顺序 · 数值/坐标轴复核）
+
+针对验收记录中提出的三大改进点，已完成生产代码闭环并在 279.01s 牛顿实验原片及自动化测试套件上完成复测：
+
+| 改进项 | 实现模块 | 实测 / 复测结果 |
+|---|---|---|
+| 无旁白画面操作候选补充 | `media.py`、`timeline.py`、`pipeline.py` | 捕获牛顿原片 `[79.31s–89.32s]`（变化度 `19.18`）与 `[268.30s–279.01s]`（`11.31`），滤除静态段 `[134.81s–140.83s]`（`6.74`）；覆盖率由 **81.5%（23 段）提升至 88.9%（25 段）** |
+| 前后依赖步骤顺序校验 | `timeline.py`、`prompts.py`、`pipeline.py` | 拦截 `scene_0004 (42.34s)` 倒置于 `scene_0003 (89.63s)` 之后的顺序错误，支持 LLM 自动重试修复与确定性重排；已重渲染顺序正确的 90s `final.mp4` |
+| 数字/单位/坐标轴高分辨复核 | `models.py`、`prompts.py`、`providers.py`、`pipeline.py` | 新增 `DetailVerificationResponse` 二次复核通道（`verify_max_pixels=786432`），在 23 段中命中 16 段、**100% 覆盖全部 4 个历史误读片段（`clip_0012`/`0017`/`0022`/`0023`）** |
+| 公式与单位口语规范化 | `narration.py` | `normalize_spoken_text` 自动将 `M = m1 + m2 + 4.5g` 转为 `M等于m一加m二加4.5克` 送入 CosyVoice3，画面字幕保持标准公式 |
+| 自动化回归测试 | `tests/test_quality_guards.py` 等 | Python 测试扩充至 **63 passed**，Ruff check / format 与 JSON Schema 全部通过 |
+
+结构化复测凭证见 [verification-v2.json](../examples/nycu-newton/pilot-2026-11-30/verification-v2.json)。
+
 ## 重复执行
 
 ```bash

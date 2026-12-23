@@ -1,0 +1,83 @@
+{
+  "verified_at": "2026-12-23",
+  "silent_gap_recovery": {
+    "gaps_evaluated": [
+      {
+        "start_s": 79.315,
+        "end_s": 89.32,
+        "duration_s": 10.0,
+        "visual_change": 19.18,
+        "recovered": true
+      },
+      {
+        "start_s": 134.805,
+        "end_s": 140.83,
+        "duration_s": 6.03,
+        "visual_change": 6.74,
+        "recovered": false
+      },
+      {
+        "start_s": 268.3,
+        "end_s": 279.01,
+        "duration_s": 10.71,
+        "visual_change": 11.31,
+        "recovered": true
+      }
+    ],
+    "clips_before": 23,
+    "covered_seconds_before": 227.36,
+    "coverage_ratio_before": 0.8149,
+    "clips_after": 25,
+    "covered_seconds_after": 248.08,
+    "coverage_ratio_after": 0.8891
+  },
+  "chronology_guard": {
+    "original_order_valid": false,
+    "detected_inversion": "scene_0004 (clip_0004, 42.34s) appeared after scene_0003 (clip_0008, 89.63s)",
+    "reordered_valid": true,
+    "reordered_clip_sequence": [
+      "clip_0001",
+      "clip_0004",
+      "clip_0006",
+      "clip_0008",
+      "clip_0011",
+      "clip_0013",
+      "clip_0014",
+      "clip_0016",
+      "clip_0019",
+      "clip_0022"
+    ]
+  },
+  "detail_verification_guard": {
+    "triggered_clips_count": 16,
+    "total_clips": 23,
+    "triggered_clip_ids": [
+      "clip_0001",
+      "clip_0004",
+      "clip_0005",
+      "clip_0007",
+      "clip_0011",
+      "clip_0012",
+      "clip_0013",
+      "clip_0015",
+      "clip_0016",
+      "clip_0017",
+      "clip_0018",
+      "clip_0019",
+      "clip_0020",
+      "clip_0021",
+      "clip_0022",
+      "clip_0023"
+    ],
+    "audited_error_clips_covered": {
+      "clip_0012": true,
+      "clip_0017": true,
+      "clip_0022": true,
+      "clip_0023": true
+    }
+  },
+  "spoken_normalization": {
+    "scene_0006_before": "系统总质量公式：M = m1 + m2 + 4.5g",
+    "scene_0006_after": "系统总质量公式：M等于m一加m二加4.5克"
+  }
+}

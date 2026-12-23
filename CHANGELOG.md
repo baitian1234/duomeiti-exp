@@ -1,5 +1,12 @@
 # 变更记录
 
+## 0.3.0 — 2026-12-23
+
+- **无旁白操作覆盖修复**：新增 `measure_span_visual_change`、`find_silent_gaps` 与 `merge_visual_gap_clips`，在纯语音预筛后自动检测并补充高视觉变化度的无旁白实操片段（牛顿实验覆盖率由 81.5% 提升至 88.9%，补齐 `79.31s–89.32s` 实操段），同步更新跨语言 `storyboard.schema.json`。
+- **步骤时序顺序校验修复**：在 `build_storyboard` 与 `storyboard_prompt` 中新增 `validate_scene_chronology` 单调时间序校验与 `reorder_scenes_chronologically` 重排工具，自动拦截并修复前置步骤后置问题，并重新渲染顺序正确的 `examples/nycu-newton/pilot-2026-11-30/final.mp4`。
+- **数字/单位/坐标轴高分辨率复核与口语规范化**：新增 `DetailVerificationResponse` 候选帧二次复核通道（`verify_max_pixels=786432`）与 `normalize_spoken_text` 公式口语转换（如 `M = m1 + m2 + 4.5g` → `M等于m一加m二加4.5克`）。
+- **测试与复测凭证**：新增 `tests/test_quality_guards.py`（总计 63 项 Python 测试通过）与真实原片复测凭证 `examples/nycu-newton/pilot-2026-11-30/verification-v2.json`。
+
 ## 0.2.0 — 2026-11-30
 
 - 新增 `video-remake narrate` 与单命令端到端入口 `video-remake remake`，集成 `Fun-CosyVoice3-0.5B-2512` 零样本原讲者音色克隆与帧级时长对齐。

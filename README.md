@@ -19,7 +19,7 @@
   → TTS / 字幕 / Remotion / FFmpeg：成片
 ```
 
-- **通用流水线**：真实视频到 `storyboard.json`，支持本地 Transformers 和兼容 Chat Completions 的 HTTP 模型服务。
+- **通用流水线**：真实视频到 `storyboard.json`，支持本地 Transformers 和兼容 Chat Completions 的 HTTP 模型服务；内置**无旁白画面操作候选补充**、**高分辨率数字/单位/坐标轴候选帧二次复核**、**分镜步骤单调时序校验**以及 **TTS 公式口语化规范**。
 - **默认模型**：ModelScope 上的 `Qwen/Qwen3-VL-8B-Instruct`，分别承担筛选、视觉理解和规划，按阶段加载、释放；不进行微调。
 - **基础渲染器**：根据分镜加载图片、视频、文字和旁白音频。
 - **牛顿实验案例**：已实现带配音的实拍浓缩版和二维卡通动画版。动画由 Codex 根据核对后的分镜编写，含角色动作、装置运动、镜头和示意图；目前不是任意题材的一键动画生成器。

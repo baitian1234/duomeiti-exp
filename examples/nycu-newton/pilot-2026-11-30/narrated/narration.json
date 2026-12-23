@@ -28,12 +28,29 @@
     },
     {
       "scene_id": "scene_0002",
+      "audio": "narration/narration_0004.wav",
+      "narration": "校正轨道水平，确保滑车静止",
+      "spoken": "校正轨道水平，确保滑车静止",
+      "start_s": 9.0,
+      "generated_audio_end_s": 13.84,
+      "scene_end_s": 18.0,
+      "source_clips": [
+        {
+          "start_s": 26.41,
+          "end_s": 58.27,
+          "id": "clip_0004",
+          "source_id": "source_bcaf3b3e4476"
+        }
+      ]
+    },
+    {
+      "scene_id": "scene_0003",
       "audio": "narration/narration_0002.wav",
       "narration": "组装系统：细线、橡皮圈、挂钩与滑轮",
       "spoken": "组装系统：细线、橡皮圈、挂钩与滑轮",
-      "start_s": 9.0,
-      "generated_audio_end_s": 14.84,
-      "scene_end_s": 18.0,
+      "start_s": 18.0,
+      "generated_audio_end_s": 23.84,
+      "scene_end_s": 27.0,
       "source_clips": [
         {
           "start_s": 62.98,
@@ -44,35 +61,18 @@
       ]
     },
     {
-      "scene_id": "scene_0003",
+      "scene_id": "scene_0004",
       "audio": "narration/narration_0003.wav",
       "narration": "细线跨过智能滑轮并调整平行",
       "spoken": "细线跨过智能滑轮并调整平行",
-      "start_s": 18.0,
-      "generated_audio_end_s": 22.68,
-      "scene_end_s": 27.0,
+      "start_s": 27.0,
+      "generated_audio_end_s": 31.68,
+      "scene_end_s": 36.0,
       "source_clips": [
         {
           "start_s": 89.32,
           "end_s": 92.36,
           "id": "clip_0008",
-          "source_id": "source_bcaf3b3e4476"
-        }
-      ]
-    },
-    {
-      "scene_id": "scene_0004",
-      "audio": "narration/narration_0004.wav",
-      "narration": "校正轨道水平，确保滑车静止",
-      "spoken": "校正轨道水平，确保滑车静止",
-      "start_s": 27.0,
-      "generated_audio_end_s": 31.84,
-      "scene_end_s": 36.0,
-      "source_clips": [
-        {
-          "start_s": 26.41,
-          "end_s": 58.27,
-          "id": "clip_0004",
           "source_id": "source_bcaf3b3e4476"
         }
       ]
@@ -98,7 +98,7 @@
       "scene_id": "scene_0006",
       "audio": "narration/narration_0006.wav",
       "narration": "系统总质量公式：M = m1 + m2 + 4.5g",
-      "spoken": "系统总质量公式：M = m1 + m2 + 4.5g",
+      "spoken": "系统总质量公式：M等于m一加m二加4.5克",
       "start_s": 45.0,
       "generated_audio_end_s": 52.12,
       "scene_end_s": 54.0,

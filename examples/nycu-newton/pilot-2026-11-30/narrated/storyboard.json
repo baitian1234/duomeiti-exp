@@ -1382,52 +1382,6 @@
     },
     {
       "id": "scene_0002",
-      "narration": "组装系统：细线、橡皮圈、挂钩与滑轮",
-      "visual_description": "双手系细线于橡皮圈，连接滑车与挂钩",
-      "animation_description": "fade",
-      "asset_ids": [
-        "clip_0006_video",
-        "clip_0006_frame_001",
-        "clip_0006_frame_004",
-        "clip_0006_frame_005",
-        "narration_0002"
-      ],
-      "primary_asset_id": "clip_0006_frame_001",
-      "source_clip_ids": [
-        "clip_0006"
-      ],
-      "duration_s": 9.0,
-      "layout": "image",
-      "animation": "fade",
-      "narration_audio_id": "narration_0002",
-      "start_frame": 270,
-      "duration_frames": 270
-    },
-    {
-      "id": "scene_0003",
-      "narration": "细线跨过智能滑轮并调整平行",
-      "visual_description": "手将细线跨过滑轮，调整滑轮高度使细线平行轨道",
-      "animation_description": "fade",
-      "asset_ids": [
-        "clip_0008_video",
-        "clip_0008_frame_001",
-        "clip_0008_frame_003",
-        "clip_0008_frame_005",
-        "narration_0003"
-      ],
-      "primary_asset_id": "clip_0008_frame_001",
-      "source_clip_ids": [
-        "clip_0008"
-      ],
-      "duration_s": 9.0,
-      "layout": "image",
-      "animation": "fade",
-      "narration_audio_id": "narration_0003",
-      "start_frame": 540,
-      "duration_frames": 270
-    },
-    {
-      "id": "scene_0004",
       "narration": "校正轨道水平，确保滑车静止",
       "visual_description": "手调整轨道螺丝，水平仪气泡居中，滑车静止",
       "animation_description": "fade",
@@ -1446,6 +1400,52 @@
       "layout": "image",
       "animation": "fade",
       "narration_audio_id": "narration_0004",
+      "start_frame": 270,
+      "duration_frames": 270
+    },
+    {
+      "id": "scene_0003",
+      "narration": "组装系统：细线、橡皮圈、挂钩与滑轮",
+      "visual_description": "双手系细线于橡皮圈，连接滑车与挂钩",
+      "animation_description": "fade",
+      "asset_ids": [
+        "clip_0006_video",
+        "clip_0006_frame_001",
+        "clip_0006_frame_004",
+        "clip_0006_frame_005",
+        "narration_0002"
+      ],
+      "primary_asset_id": "clip_0006_frame_001",
+      "source_clip_ids": [
+        "clip_0006"
+      ],
+      "duration_s": 9.0,
+      "layout": "image",
+      "animation": "fade",
+      "narration_audio_id": "narration_0002",
+      "start_frame": 540,
+      "duration_frames": 270
+    },
+    {
+      "id": "scene_0004",
+      "narration": "细线跨过智能滑轮并调整平行",
+      "visual_description": "手将细线跨过滑轮，调整滑轮高度使细线平行轨道",
+      "animation_description": "fade",
+      "asset_ids": [
+        "clip_0008_video",
+        "clip_0008_frame_001",
+        "clip_0008_frame_003",
+        "clip_0008_frame_005",
+        "narration_0003"
+      ],
+      "primary_asset_id": "clip_0008_frame_001",
+      "source_clip_ids": [
+        "clip_0008"
+      ],
+      "duration_s": 9.0,
+      "layout": "image",
+      "animation": "fade",
+      "narration_audio_id": "narration_0003",
       "start_frame": 810,
       "duration_frames": 270
     },
