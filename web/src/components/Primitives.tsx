@@ -1,6 +1,7 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { motion, useSpring, useTransform } from "motion/react";
-import { ArrowsLeftRight } from "@phosphor-icons/react";
+import { ArrowsLeftRight, Pause, Play, SkipBack, SkipForward } from "@phosphor-icons/react";
+import { formatTime } from "../api";
 
 export function SlidingNumber({
   value,
@@ -22,6 +23,66 @@ export function SlidingNumber({
   }, [display]);
 
   return <span className="num">{rendered}</span>;
+}
+
+export function TiltCard({
+  className = "",
+  children,
+  onClick,
+  as = "div",
+}: {
+  className?: string;
+  children: React.ReactNode;
+  onClick?: () => void;
+  as?: "div" | "button";
+}) {
+  const ref = useRef<HTMLElement>(null);
+
+  const handleMove = (e: React.PointerEvent<HTMLElement>) => {
+    const el = ref.current;
+    if (!el || e.pointerType === "touch") return;
+    const rect = el.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width;
+    const py = (e.clientY - rect.top) / rect.height;
+    const rx = (0.5 - py) * 5;
+    const ry = (px - 0.5) * 5;
+    el.style.setProperty("--gx", `${Math.round(px * 100)}%`);
+    el.style.setProperty("--gy", `${Math.round(py * 100)}%`);
+    el.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-2px)`;
+  };
+
+  const handleLeave = () => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.transform = "";
+  };
+
+  if (as === "button") {
+    return (
+      <button
+        ref={ref as React.RefObject<HTMLButtonElement>}
+        type="button"
+        className={`tilt-card ${className}`}
+        onPointerMove={handleMove}
+        onPointerLeave={handleLeave}
+        onClick={onClick}
+      >
+        {children}
+      </button>
+    );
+  }
+
+  return (
+    <div
+      ref={ref as React.RefObject<HTMLDivElement>}
+      className={`tilt-card ${className}`}
+      onPointerMove={handleMove}
+      onPointerLeave={handleLeave}
+      onClick={onClick}
+    >
+      {children}
+    </div>
+  );
 }
 
 export function SegmentedControl<T extends string>({
@@ -52,13 +113,131 @@ export function SegmentedControl<T extends string>({
               <motion.span
                 layoutId={`seg-${groupId}`}
                 className="seg-pill"
-                transition={{ type: "spring", stiffness: 460, damping: 36 }}
+                transition={{ type: "spring", stiffness: 480, damping: 36 }}
               />
             )}
             <span className="seg-label">{opt.label}</span>
           </button>
         );
       })}
+    </div>
+  );
+}
+
+export function WaveformPlayer({
+  src,
+  seed = 1,
+  durationHint = 9,
+  onPrev,
+  onNext,
+}: {
+  src: string | null;
+  seed?: number;
+  durationHint?: number;
+  onPrev?: () => void;
+  onNext?: () => void;
+}) {
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const [playing, setPlaying] = useState(false);
+  const [current, setCurrent] = useState(0);
+  const [duration, setDuration] = useState(durationHint);
+
+  useEffect(() => {
+    setPlaying(false);
+    setCurrent(0);
+    setDuration(durationHint);
+  }, [src, durationHint]);
+
+  const bars = useMemo(() => {
+    const count = 38;
+    return Array.from({ length: count }, (_, i) => {
+      const wave =
+        Math.abs(Math.sin((i + seed * 2.3) * 0.52)) * 0.62 +
+        Math.abs(Math.cos((i + seed) * 1.13)) * 0.38;
+      return Math.max(18, Math.round(wave * 100));
+    });
+  }, [seed]);
+
+  const ratio = duration > 0 ? Math.min(1, current / duration) : 0;
+
+  const toggle = () => {
+    const el = audioRef.current;
+    if (!el || !src) return;
+    if (el.paused) {
+      el.play().catch(() => {});
+    } else {
+      el.pause();
+    }
+  };
+
+  const seekByBar = (index: number) => {
+    const el = audioRef.current;
+    if (!el || !src || !duration) return;
+    const nextTime = ((index + 0.5) / bars.length) * duration;
+    el.currentTime = nextTime;
+    setCurrent(nextTime);
+  };
+
+  return (
+    <div className="wave-card">
+      {src && (
+        <audio
+          key={src}
+          ref={audioRef}
+          src={src}
+          preload="metadata"
+          onPlay={() => setPlaying(true)}
+          onPause={() => setPlaying(false)}
+          onEnded={() => setPlaying(false)}
+          onLoadedMetadata={(e) => {
+            const d = e.currentTarget.duration;
+            if (Number.isFinite(d) && d > 0) setDuration(d);
+          }}
+          onTimeUpdate={(e) => setCurrent(e.currentTarget.currentTime)}
+        />
+      )}
+      <div className="wave-bars" role="group" aria-label="配音波形进度">
+        {bars.map((h, i) => {
+          const played = i / bars.length <= ratio;
+          return (
+            <div
+              key={i}
+              className={`wave-bar${played ? " played" : ""}`}
+              style={{ height: `${h}%` }}
+              onClick={() => seekByBar(i)}
+            />
+          );
+        })}
+      </div>
+      <div className="wave-controls">
+        <span className="num" style={{ fontSize: "0.9rem", color: "var(--ink-2)" }}>
+          {formatTime(current)}
+        </span>
+        <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+          {onPrev && (
+            <button type="button" className="icon-btn" aria-label="上一幕" onClick={onPrev}>
+              <SkipBack size={16} weight="fill" />
+            </button>
+          )}
+          <button
+            type="button"
+            className="wave-play-btn"
+            aria-label={playing ? "暂停配音" : "播放配音"}
+            disabled={!src}
+            onClick={toggle}
+          >
+            {playing ? <Pause size={18} weight="fill" /> : <Play size={18} weight="fill" />}
+          </button>
+          {onNext && (
+            <button type="button" className="icon-btn" aria-label="下一幕" onClick={onNext}>
+              <SkipForward size={16} weight="fill" />
+            </button>
+          )}
+        </div>
+        <span className="num" style={{ fontSize: "0.9rem", color: "var(--ink-2)" }}>
+          {formatTime(duration)}
+        </span>
+      </div>
     </div>
   );
 }
@@ -123,7 +302,7 @@ export function ImageComparison({
       <span className="compare-tag right">{rightLabel}</span>
       <div className="compare-divider" style={{ left: `${percent}%` }}>
         <div className="compare-handle">
-          <ArrowsLeftRight size={15} weight="bold" />
+          <ArrowsLeftRight size={16} weight="bold" />
         </div>
       </div>
     </div>

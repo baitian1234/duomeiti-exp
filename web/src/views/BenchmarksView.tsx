@@ -10,12 +10,12 @@ export function BenchmarksView({
   detail: RunDetail;
 }) {
   return (
-    <div style={{ display: "grid", gap: 16 }}>
+    <div style={{ display: "grid", gap: 20 }}>
       {benchmarks && (
         <section className="panel">
           <div className="panel-head">
             <h2>版本对照</h2>
-            <span className="chip accent">三套产物对比</span>
+            <span className="chip">三套产物</span>
           </div>
           <div style={{ overflowX: "auto" }}>
             <table className="data-table">
@@ -56,13 +56,13 @@ export function BenchmarksView({
       {benchmarks && (
         <section className="panel">
           <div className="panel-head">
-            <h2>评测指标体系</h2>
+            <h2>评测指标</h2>
           </div>
           <table className="data-table">
             <thead>
               <tr>
                 <th>指标</th>
-                <th>适用数据集</th>
+                <th>数据集</th>
                 <th>评估内容</th>
               </tr>
             </thead>
@@ -73,48 +73,42 @@ export function BenchmarksView({
                   <td>
                     <span className="chip">{m.dataset}</span>
                   </td>
-                  <td style={{ color: "var(--muted)" }}>{m.scope}</td>
+                  <td>{m.scope}</td>
                 </tr>
               ))}
             </tbody>
           </table>
-          <div
-            className="panel-body"
-            style={{ borderTop: "1px solid var(--subtle-line)", fontSize: "0.86rem", color: "var(--muted)" }}
-          >
-            {benchmarks.boundary_note}
-          </div>
         </section>
       )}
 
       <section className="panel">
         <div className="panel-head">
-          <h2>交付文件归档</h2>
-          <span className="chip num">{detail.deliverables.length} 项可下载</span>
+          <h2>交付归档</h2>
+          <span className="chip num">{detail.deliverables.length} 项</span>
         </div>
         <table className="data-table">
           <thead>
             <tr>
-              <th>文件项</th>
-              <th>说明</th>
+              <th>文件</th>
+              <th>类型</th>
               <th>体积</th>
-              <th style={{ textAlign: "right" }}>下载</th>
+              <th style={{ textAlign: "right" }}>操作</th>
             </tr>
           </thead>
           <tbody>
             {detail.deliverables.map((item) => (
               <tr key={item.filename}>
                 <td style={{ fontWeight: 650 }}>{item.title}</td>
-                <td style={{ color: "var(--muted)" }}>{item.kind}</td>
-                <td className="mono">{formatBytes(item.size_bytes)}</td>
+                <td>{item.kind}</td>
+                <td className="num">{formatBytes(item.size_bytes)}</td>
                 <td style={{ textAlign: "right" }}>
                   <a
                     href={item.url}
                     download={item.filename}
-                    className="btn"
-                    style={{ textDecoration: "none", minHeight: 30, padding: "4px 10px" }}
+                    className="btn compact"
+                    style={{ textDecoration: "none" }}
                   >
-                    <DownloadSimple size={14} />
+                    <DownloadSimple size={15} />
                     下载
                   </a>
                 </td>

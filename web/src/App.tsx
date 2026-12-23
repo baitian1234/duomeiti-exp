@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { MotionConfig, motion } from "motion/react";
+import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import {
   ChartBar,
   FilmStrip,
@@ -32,11 +32,11 @@ import type {
 
 type PageKey = "theater" | "pipeline" | "lab" | "benchmarks";
 
-const NAV_ITEMS: Array<{ key: PageKey; label: string; kbd: string; icon: typeof FilmStrip }> = [
-  { key: "theater", label: "剧场对比", kbd: "1", icon: FilmStrip },
-  { key: "pipeline", label: "处理链路", kbd: "2", icon: GitBranch },
-  { key: "lab", label: "实时实验", kbd: "3", icon: Flask },
-  { key: "benchmarks", label: "评测归档", kbd: "4", icon: ChartBar },
+const NAV_ITEMS: Array<{ key: PageKey; label: string; icon: typeof FilmStrip }> = [
+  { key: "theater", label: "剧场对比", icon: FilmStrip },
+  { key: "pipeline", label: "处理链路", icon: GitBranch },
+  { key: "lab", label: "实时实验", icon: Flask },
+  { key: "benchmarks", label: "评测归档", icon: ChartBar },
 ];
 
 export default function App() {
@@ -116,13 +116,11 @@ function StudioShell() {
       .catch((err) => pushToast(err instanceof Error ? err.message : "读取详情失败", "error"));
   }, [selectedRunId, pushToast]);
 
-  // Periodically pick up videos uploaded from phone over LAN
   useEffect(() => {
     const timer = window.setInterval(refreshUploads, 6000);
     return () => window.clearInterval(timer);
   }, [refreshUploads]);
 
-  // Keyboard navigation shortcuts for classroom presentation
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
@@ -218,19 +216,22 @@ function StudioShell() {
   };
 
   const isJobRunning = activeJob?.status === "running" || activeJob?.status === "queued";
-  const activeNav = NAV_ITEMS.find((n) => n.key === page)!;
 
   return (
-    <div className="shell">
-      <aside className="sidebar">
-        <div className="brand">
-          <div className="brand-mark">
-            <FilmStrip size={18} weight="fill" />
+    <div className="ambient-stage">
+      <div className="ambient-ribbon" aria-hidden="true" />
+
+      <header className="top-dock-wrap">
+        <div className="brand-cluster">
+          <div className="brand-title">
+            <span className="brand-dot">
+              <FilmStrip size={16} weight="fill" />
+            </span>
+            <span>VideoRemake</span>
           </div>
-          <strong>VideoRemake</strong>
         </div>
 
-        <nav className="nav" aria-label="主导航">
+        <nav className="liquid-dock" aria-label="主导航">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = page === item.key;
@@ -238,99 +239,98 @@ function StudioShell() {
               <button
                 key={item.key}
                 type="button"
-                className="nav-item"
+                className="liquid-tab"
                 aria-current={active ? "page" : undefined}
                 onClick={() => setPage(item.key)}
               >
                 {active && (
                   <motion.span
-                    layoutId="sidebar-active"
-                    className="nav-pill"
-                    transition={{ type: "spring", stiffness: 460, damping: 36 }}
+                    layoutId="liquid-tab-active"
+                    className="liquid-tab-pill"
+                    transition={{ type: "spring", stiffness: 460, damping: 34 }}
                   />
                 )}
-                <span className="nav-item-content">
+                <span className="liquid-tab-label">
                   <Icon size={17} weight={active ? "fill" : "regular"} />
                   <span>{item.label}</span>
-                  <span className="nav-kbd mono">{item.kbd}</span>
                 </span>
               </button>
             );
           })}
         </nav>
 
-        <div className="sidebar-foot">
-          <button type="button" className="sidebar-tool" onClick={() => setQrOpen(true)}>
-            <QrCode size={16} />
-            <span>局域网扫码</span>
+        <div className="dock-right">
+          {runs.length > 0 && (
+            <select
+              className="glass-select"
+              aria-label="切换案例"
+              value={selectedRunId}
+              onChange={(e) => setSelectedRunId(e.target.value)}
+            >
+              {runs.map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.label}
+                </option>
+              ))}
+            </select>
+          )}
+          <button
+            type="button"
+            className="glass-orb"
+            aria-label="局域网扫码"
+            title="局域网扫码"
+            onClick={() => setQrOpen(true)}
+          >
+            <QrCode size={18} />
           </button>
           <button
             type="button"
-            className="sidebar-tool"
+            className="glass-orb"
+            aria-label={scheme === "dark" ? "切换浅色" : "切换暗色"}
+            title={scheme === "dark" ? "切换浅色" : "切换暗色"}
             onClick={() => setScheme((s) => (s === "dark" ? "light" : "dark"))}
           >
-            {scheme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
-            <span>{scheme === "dark" ? "浅色外观" : "暗色外观"}</span>
+            {scheme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
           </button>
-          <div className="system-badge">
-            <span className={`status-dot${isJobRunning ? " busy" : ""}`} />
-            <span>{isJobRunning ? activeJob?.stage : health ? "本地服务在线" : "连接中"}</span>
-          </div>
         </div>
-      </aside>
+      </header>
 
-      <main className="main">
-        <header className="page-header">
-          <h1>{activeNav.label}</h1>
-          <div className="header-controls">
-            {runs.length > 0 && (
-              <select
-                className="select-box"
-                aria-label="切换运行案例"
-                value={selectedRunId}
-                onChange={(e) => setSelectedRunId(e.target.value)}
-              >
-                {runs.map((r) => (
-                  <option key={r.id} value={r.id}>
-                    {r.label}
-                  </option>
-                ))}
-              </select>
-            )}
-            <button type="button" className="btn" onClick={() => setQrOpen(true)}>
-              <QrCode size={15} />
-              局域网
-            </button>
-          </div>
-        </header>
-
+      <main className="canvas-main">
         {detail ? (
-          <>
-            {page === "theater" && <TheaterView detail={detail} onToast={pushToast} />}
-            {page === "pipeline" && <PipelineView detail={detail} />}
-            {page === "lab" && (
-              <LiveLabView
-                detail={detail}
-                health={health}
-                uploads={uploads}
-                activeJob={activeJob}
-                onUploadsChange={refreshUploads}
-                onStartJob={handleStartJob}
-                onCancelJob={handleCancelJob}
-                onOpenRun={(runId) => {
-                  refreshRuns(runId);
-                  setPage("theater");
-                }}
-                onOpenQr={() => setQrOpen(true)}
-                onToast={pushToast}
-              />
-            )}
-            {page === "benchmarks" && <BenchmarksView benchmarks={benchmarks} detail={detail} />}
-          </>
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={page}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.22, ease: [0.32, 0.72, 0, 1] }}
+            >
+              {page === "theater" && <TheaterView detail={detail} onToast={pushToast} />}
+              {page === "pipeline" && <PipelineView detail={detail} />}
+              {page === "lab" && (
+                <LiveLabView
+                  detail={detail}
+                  health={health}
+                  uploads={uploads}
+                  activeJob={activeJob}
+                  onUploadsChange={refreshUploads}
+                  onStartJob={handleStartJob}
+                  onCancelJob={handleCancelJob}
+                  onOpenRun={(runId) => {
+                    refreshRuns(runId);
+                    setPage("theater");
+                  }}
+                  onOpenQr={() => setQrOpen(true)}
+                  onToast={pushToast}
+                />
+              )}
+              {page === "benchmarks" && <BenchmarksView benchmarks={benchmarks} detail={detail} />}
+            </motion.div>
+          </AnimatePresence>
         ) : (
           <div className="panel">
-            <div className="video-empty" style={{ minHeight: 280 }}>
-              <span>正在读取案例数据</span>
+            <div className="video-empty" style={{ minHeight: 320 }}>
+              <span>正在载入案例</span>
             </div>
           </div>
         )}

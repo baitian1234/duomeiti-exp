@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { CheckCircle, FilmStrip, UploadSimple } from "@phosphor-icons/react";
+import { ArrowUp, CheckCircle, FilmStrip, Plus } from "@phosphor-icons/react";
 import { api, formatBytes, formatSeconds, uploadWithProgress } from "../api";
 import type { UploadItem } from "../types";
 
@@ -29,7 +29,7 @@ export function MobileUploadView() {
     setPct(0);
     try {
       const item = await uploadWithProgress(file, setPct);
-      setStatus(`已传至电脑端：${item.original_name}`);
+      setStatus(`已发送至电脑端：${item.original_name}`);
       refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "上传失败");
@@ -40,31 +40,26 @@ export function MobileUploadView() {
   };
 
   return (
-    <main className="mobile-upload-shell">
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <div className="brand-mark">
-            <FilmStrip size={18} weight="fill" />
+    <div className="ambient-stage">
+      <div className="ambient-ribbon" aria-hidden="true" />
+      <main className="mobile-upload-shell" style={{ position: "relative", zIndex: 1 }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+          <div className="brand-title">
+            <span className="brand-dot">
+              <FilmStrip size={16} weight="fill" />
+            </span>
+            <span>上传视频</span>
           </div>
-          <h1 style={{ fontSize: "1.28rem", fontWeight: 740 }}>上传视频</h1>
+          <a href="/" className="btn compact" style={{ textDecoration: "none" }}>
+            完整页面
+          </a>
         </div>
-        <a href="/" className="btn" style={{ textDecoration: "none" }}>
-          完整页面
-        </a>
-      </div>
 
-      <div className="panel">
-        <div className="panel-body speech-stack">
-          <button
-            type="button"
-            className="dropzone"
-            style={{ width: "100%", minHeight: 160 }}
-            onClick={() => inputRef.current?.click()}
-            disabled={pct !== null}
-          >
-            <UploadSimple size={30} />
-            <strong>从手机相册选择视频</strong>
-          </button>
+        <div
+          className="smart-dropzone"
+          onClick={() => pct === null && inputRef.current?.click()}
+        >
+          <div style={{ fontSize: "1.14rem", fontWeight: 650 }}>从手机相册选择视频</div>
           <input
             ref={inputRef}
             type="file"
@@ -74,10 +69,10 @@ export function MobileUploadView() {
           />
 
           {pct !== null && (
-            <div style={{ display: "grid", gap: 6 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.86rem" }}>
+            <div className="stack" style={{ gap: 8 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.9rem" }}>
                 <span>传输中</span>
-                <span className="mono">{pct}%</span>
+                <span className="num">{pct}%</span>
               </div>
               <div className="progress-track">
                 <div className="progress-fill" style={{ width: `${pct}%` }} />
@@ -85,52 +80,61 @@ export function MobileUploadView() {
             </div>
           )}
 
-          {status && (
-            <div
-              className="speech-box"
-              style={{
-                background: "var(--good-bg)",
-                color: "var(--good-ink)",
-                display: "flex",
-                alignItems: "center",
-                gap: 8,
-              }}
-            >
-              <CheckCircle size={18} weight="fill" />
-              <span>{status}</span>
-            </div>
-          )}
-
-          {error && (
-            <div
-              className="speech-box"
-              style={{ background: "var(--danger-bg)", color: "var(--danger-ink)" }}
-            >
-              <span>{error}</span>
-            </div>
-          )}
-        </div>
-      </div>
-
-      {uploads.length > 0 && (
-        <div className="panel">
-          <div className="panel-head">
-            <h2>已上传列表</h2>
-            <span className="chip">{uploads.length}</span>
-          </div>
-          <div className="panel-body chrono-list">
-            {uploads.map((u) => (
-              <div key={u.id} className="speech-box">
-                <strong style={{ overflowWrap: "anywhere" }}>{u.original_name}</strong>
-                <span className="mono" style={{ fontSize: "0.78rem", color: "var(--muted)" }}>
-                  {formatBytes(u.size_bytes)}
-                  {u.duration_s ? ` ${formatSeconds(u.duration_s)}` : ""}
-                </span>
-              </div>
-            ))}
+          <div className="dropzone-foot">
+            <span className="icon-btn" style={{ width: 36, height: 36 }}>
+              <Plus size={16} />
+            </span>
+            <span className="circle-cta">
+              <ArrowUp size={18} weight="bold" />
+            </span>
           </div>
         </div>
-      )}
-    </main>
+
+        {status && (
+          <div
+            className="card-inset"
+            style={{
+              background: "var(--good-bg)",
+              color: "var(--good-ink)",
+              display: "flex",
+              alignItems: "center",
+              gap: 10,
+            }}
+          >
+            <CheckCircle size={18} weight="fill" />
+            <span style={{ fontWeight: 600 }}>{status}</span>
+          </div>
+        )}
+
+        {error && (
+          <div
+            className="card-inset"
+            style={{ background: "var(--danger-bg)", color: "var(--danger-ink)" }}
+          >
+            <span>{error}</span>
+          </div>
+        )}
+
+        {uploads.length > 0 && (
+          <div className="panel">
+            <div className="panel-head">
+              <h2>已上传</h2>
+              <span className="chip num">{uploads.length}</span>
+            </div>
+            <div className="panel-body chrono-list">
+              {uploads.map((u) => (
+                <div key={u.id} className="card-inset">
+                  <strong style={{ overflowWrap: "anywhere" }}>{u.original_name}</strong>
+                  <span className="num" style={{ fontSize: "0.86rem", color: "var(--ink-2)" }}>
+                    {formatBytes(u.size_bytes)}
+                    {u.duration_s ? ` ${formatSeconds(u.duration_s)}` : ""}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </main>
+    </div>
   );
 }

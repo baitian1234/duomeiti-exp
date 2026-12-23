@@ -23,10 +23,10 @@ export function TaskProgressPill({
         <motion.button
           type="button"
           className="task-progress"
-          initial={{ opacity: 0, y: -8 }}
+          initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -8 }}
-          transition={{ duration: 0.18, ease: "easeOut" }}
+          exit={{ opacity: 0, y: 12 }}
+          transition={{ duration: 0.2, ease: [0.32, 0.72, 0, 1] }}
           onClick={onClick}
         >
           <span className="task-spinner" aria-hidden="true" />
@@ -46,10 +46,10 @@ export function NoticeToast({ toast }: { toast: ToastMessage | null }) {
           role="status"
           aria-live="polite"
           className={`notice-toast${toast.tone === "error" ? " error" : ""}`}
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: 8 }}
-          transition={{ duration: 0.2, ease: "easeOut" }}
+          initial={{ opacity: 0, y: 14, scale: 0.96 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: 8, scale: 0.96 }}
+          transition={{ duration: 0.2, ease: [0.32, 0.72, 0, 1] }}
         >
           {toast.text}
         </motion.div>
@@ -96,15 +96,15 @@ export function DetailSheet({
             role="dialog"
             aria-modal="true"
             aria-label={title}
-            initial={{ x: 40, opacity: 0.7 }}
+            initial={{ x: 48, opacity: 0.75 }}
             animate={{ x: 0, opacity: 1 }}
-            exit={{ x: 40, opacity: 0 }}
-            transition={{ duration: 0.24, ease: [0.32, 0.72, 0, 1] }}
+            exit={{ x: 48, opacity: 0 }}
+            transition={{ duration: 0.26, ease: [0.32, 0.72, 0, 1] }}
           >
             <div className="sheet-head">
               <h2>{title}</h2>
               <button type="button" className="icon-btn" aria-label="关闭" onClick={onClose}>
-                <X size={16} />
+                <X size={17} />
               </button>
             </div>
             <div className="sheet-body">{children}</div>
@@ -158,13 +158,13 @@ export function ConfirmDialog({
             className={`modal-dialog${danger ? " danger" : ""}`}
             role="alertdialog"
             aria-modal="true"
-            initial={{ scale: 0.96, opacity: 0 }}
+            initial={{ scale: 0.95, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            exit={{ scale: 0.96, opacity: 0 }}
+            exit={{ scale: 0.95, opacity: 0 }}
             transition={{ duration: 0.18, ease: [0.32, 0.72, 0, 1] }}
           >
             <h2>{title}</h2>
-            <p style={{ color: "var(--muted)", lineHeight: 1.6 }}>{message}</p>
+            <p style={{ color: "var(--ink-2)", lineHeight: 1.6 }}>{message}</p>
             <div className="modal-actions">
               <button type="button" className="btn" onClick={onCancel}>
                 取消
@@ -202,45 +202,45 @@ export function LanQrSheet({
     <DetailSheet open={open} title="局域网连接" onClose={onClose}>
       <div className="qr-card">
         <div className="qr-frame">
-          <QRCodeSVG value={uploadUrl} size={184} level="M" />
+          <QRCodeSVG value={uploadUrl} size={196} level="M" />
         </div>
-        <span className="chip accent">手机扫码传片</span>
-        <div className="mono" style={{ fontSize: "0.86rem", wordBreak: "break-all" }}>
+        <span className="chip solid">手机扫码传片</span>
+        <div className="mono" style={{ fontSize: "0.9rem", wordBreak: "break-all" }}>
           {uploadUrl}
         </div>
         <button type="button" className="btn primary" onClick={() => onCopy(uploadUrl)}>
-          <Copy size={15} />
+          <Copy size={16} />
           复制上传地址
         </button>
       </div>
 
-      <div className="speech-box">
-        <div className="speech-box-head">
+      <div className="card-inset">
+        <div className="card-inset-head">
           <span>局域网主页</span>
-          <button type="button" className="btn" style={{ minHeight: 28 }} onClick={() => onCopy(mainUrl)}>
+          <button type="button" className="btn compact" onClick={() => onCopy(mainUrl)}>
             复制
           </button>
         </div>
-        <div className="mono" style={{ fontSize: "0.86rem", wordBreak: "break-all" }}>
+        <div className="mono" style={{ fontSize: "0.9rem", wordBreak: "break-all" }}>
           {mainUrl}
         </div>
       </div>
 
       {health && health.lan_urls.length > 1 && (
-        <div className="speech-box">
-          <div className="speech-box-head">
-            <span>其他网卡地址</span>
+        <div className="card-inset">
+          <div className="card-inset-head">
+            <span>其他地址</span>
           </div>
-          <div style={{ display: "grid", gap: 6 }}>
+          <div className="stack">
             {health.lan_urls.slice(1).map((url) => (
               <div
                 key={url}
                 style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}
               >
-                <span className="mono" style={{ fontSize: "0.82rem" }}>
+                <span className="mono" style={{ fontSize: "0.88rem" }}>
                   {url}
                 </span>
-                <button type="button" className="btn" style={{ minHeight: 28 }} onClick={() => onCopy(`${url}/upload`)}>
+                <button type="button" className="btn compact" onClick={() => onCopy(`${url}/upload`)}>
                   复制
                 </button>
               </div>
