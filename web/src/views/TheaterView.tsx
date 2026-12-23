@@ -100,7 +100,7 @@ export function TheaterView({
       : activeScene?.remade_frame_url;
 
   return (
-    <div style={{ display: "grid", gap: 20 }}>
+    <div className="page-stack">
       <div className="section-bar">
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <h1>剧场对比</h1>

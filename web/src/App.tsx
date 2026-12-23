@@ -185,7 +185,7 @@ function StudioShell() {
   }, []);
 
   const handleStartJob = async (
-    kind: "demo" | "demo_render" | "pipeline",
+    kind: "demo" | "demo_render" | "quick_condense" | "pipeline",
     uploadId?: string,
     targetSeconds?: number,
   ) => {
@@ -277,35 +277,39 @@ function StudioShell() {
 
           <div className="dock-right">
             {runs.length > 0 && (
-              <GlassSelect
-                ariaLabel="切换案例"
-                value={selectedRunId}
-                onChange={setSelectedRunId}
-                options={runs.map((r) => ({
-                  value: r.id,
-                  label: r.label,
-                  meta: `${r.actual_duration_s.toFixed(0)} 秒`,
-                }))}
-              />
+              <div className="case-picker-wrap">
+                <GlassSelect
+                  ariaLabel="切换案例"
+                  value={selectedRunId}
+                  onChange={setSelectedRunId}
+                  options={runs.map((r) => ({
+                    value: r.id,
+                    label: r.label,
+                    meta: `${r.actual_duration_s.toFixed(0)} 秒`,
+                  }))}
+                />
+              </div>
             )}
-            <button
-              type="button"
-              className="glass-orb"
-              aria-label="局域网扫码"
-              title="局域网扫码"
-              onClick={() => setQrOpen(true)}
-            >
-              <QrCode size={18} />
-            </button>
-            <button
-              type="button"
-              className="glass-orb"
-              aria-label={scheme === "dark" ? "切换浅色" : "切换暗色"}
-              title={scheme === "dark" ? "切换浅色" : "切换暗色"}
-              onClick={() => setScheme((s) => (s === "dark" ? "light" : "dark"))}
-            >
-              {scheme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
-            </button>
+            <div className="dock-actions">
+              <button
+                type="button"
+                className="glass-orb"
+                aria-label="局域网扫码"
+                title="局域网扫码"
+                onClick={() => setQrOpen(true)}
+              >
+                <QrCode size={18} />
+              </button>
+              <button
+                type="button"
+                className="glass-orb"
+                aria-label={scheme === "dark" ? "切换浅色" : "切换暗色"}
+                title={scheme === "dark" ? "切换浅色" : "切换暗色"}
+                onClick={() => setScheme((s) => (s === "dark" ? "light" : "dark"))}
+              >
+                {scheme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
+              </button>
+            </div>
           </div>
         </header>
       </div>

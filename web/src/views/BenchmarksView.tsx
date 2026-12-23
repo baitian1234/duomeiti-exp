@@ -16,10 +16,10 @@ export function BenchmarksView({
   const [subTab, setSubTab] = useState<ArchiveTab>("snapshots");
   const totalTests = benchmarks
     ? benchmarks.tests.reduce((acc, item) => acc + item.count, 0)
-    : 83;
+    : 85;
 
   return (
-    <div style={{ display: "grid", gap: 20 }}>
+    <div className="page-stack">
       <div className="section-bar">
         <h1>评测归档</h1>
         <span className="chip good num">回归测试 {totalTests} 项通过</span>
@@ -60,9 +60,9 @@ export function BenchmarksView({
                     key={bar.label}
                     style={{
                       display: "grid",
-                      gridTemplateColumns: "60px 1fr 104px",
+                      gridTemplateColumns: "52px minmax(0, 1fr) 84px",
                       alignItems: "center",
-                      gap: 12,
+                      gap: 10,
                     }}
                   >
                     <span style={{ color: "var(--ink-2)", fontWeight: 600 }}>{bar.label}</span>
@@ -161,7 +161,7 @@ export function BenchmarksView({
         {subTab === "team" && benchmarks && (
           <div className="panel-body stack">
             <div className="chrono-compare">
-              <div className="card-inset" style={{ padding: 0, overflow: "hidden" }}>
+              <div className="card-inset table-scroll" style={{ padding: 0 }}>
                 <table className="data-table">
                   <thead>
                     <tr>
@@ -172,7 +172,7 @@ export function BenchmarksView({
                   <tbody>
                     {benchmarks.team.map((t) => (
                       <tr key={t.member}>
-                        <td style={{ fontWeight: 650 }}>{t.member}</td>
+                        <td style={{ fontWeight: 650, whiteSpace: "nowrap" }}>{t.member}</td>
                         <td>{t.role}</td>
                       </tr>
                     ))}
@@ -180,7 +180,7 @@ export function BenchmarksView({
                 </table>
               </div>
 
-              <div className="card-inset" style={{ padding: 0, overflow: "hidden" }}>
+              <div className="card-inset table-scroll" style={{ padding: 0 }}>
                 <table className="data-table">
                   <thead>
                     <tr>
@@ -202,7 +202,7 @@ export function BenchmarksView({
               </div>
             </div>
 
-            <div className="card-inset" style={{ padding: 0, overflow: "hidden" }}>
+            <div className="card-inset table-scroll" style={{ padding: 0 }}>
               <table className="data-table">
                 <thead>
                   <tr>
@@ -230,36 +230,40 @@ export function BenchmarksView({
         )}
 
         {subTab === "files" && (
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>文件</th>
-                <th>类型</th>
-                <th>体积</th>
-                <th style={{ textAlign: "right" }}>操作</th>
-              </tr>
-            </thead>
-            <tbody>
-              {detail.deliverables.map((item) => (
-                <tr key={item.filename}>
-                  <td style={{ fontWeight: 650 }}>{item.title}</td>
-                  <td style={{ color: "var(--ink-2)" }}>{item.kind}</td>
-                  <td className="num">{formatBytes(item.size_bytes)}</td>
-                  <td style={{ textAlign: "right" }}>
-                    <a
-                      href={item.url}
-                      download={item.filename}
-                      className="btn compact"
-                      style={{ textDecoration: "none" }}
-                    >
-                      <DownloadSimple size={14} />
-                      下载
-                    </a>
-                  </td>
+          <div className="table-scroll">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>文件</th>
+                  <th>类型</th>
+                  <th>体积</th>
+                  <th style={{ textAlign: "right" }}>操作</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {detail.deliverables.map((item) => (
+                  <tr key={item.filename}>
+                    <td style={{ fontWeight: 650 }}>{item.title}</td>
+                    <td style={{ color: "var(--ink-2)", whiteSpace: "nowrap" }}>{item.kind}</td>
+                    <td className="num" style={{ whiteSpace: "nowrap" }}>
+                      {formatBytes(item.size_bytes)}
+                    </td>
+                    <td style={{ textAlign: "right" }}>
+                      <a
+                        href={item.url}
+                        download={item.filename}
+                        className="btn compact"
+                        style={{ textDecoration: "none" }}
+                      >
+                        <DownloadSimple size={14} />
+                        下载
+                      </a>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </section>
     </div>

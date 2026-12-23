@@ -7,6 +7,8 @@ import re
 import shutil
 import socket
 import struct
+import threading
+import time
 import wave
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -228,9 +230,7 @@ def discover_runs(ctx: WebContext) -> list[RunDescriptor]:
             except (KeyError, IndexError, OSError, ValueError):
                 pass
             roots = [
-                p.resolve()
-                for p in [child / "narrated", child / "visual", child]
-                if p.is_dir()
+                p.resolve() for p in [child / "narrated", child / "visual", child] if p.is_dir()
             ]
             runs.append(
                 RunDescriptor(
@@ -557,7 +557,36 @@ def build_run_detail(desc: RunDescriptor) -> dict[str, Any]:
     }
 
 
+_LAN_CACHE_LOCK = threading.Lock()
+_LAN_CACHE: dict[int, tuple[float, list[str]]] = {}
+_DETAIL_CACHE_LOCK = threading.Lock()
+_DETAIL_CACHE: dict[tuple[str, float], dict[str, Any]] = {}
+
+
+def cached_run_detail(desc: RunDescriptor) -> dict[str, Any]:
+    try:
+        mtime = desc.storyboard_path.stat().st_mtime
+    except OSError:
+        mtime = 0.0
+    key = (str(desc.storyboard_path), mtime)
+    with _DETAIL_CACHE_LOCK:
+        hit = _DETAIL_CACHE.get(key)
+        if hit is not None:
+            return hit
+    built = build_run_detail(desc)
+    with _DETAIL_CACHE_LOCK:
+        if len(_DETAIL_CACHE) > 32:
+            _DETAIL_CACHE.clear()
+        _DETAIL_CACHE[key] = built
+    return built
+
+
 def detect_lan_urls(port: int) -> list[str]:
+    now = time.monotonic()
+    with _LAN_CACHE_LOCK:
+        cached = _LAN_CACHE.get(port)
+        if cached is not None and now - cached[0] < 30.0:
+            return list(cached[1])
     tun_benchmark = ipaddress.ip_network("198.18.0.0/15")
     cgnat = ipaddress.ip_network("100.64.0.0/10")
     ips: list[str] = []
@@ -607,6 +636,8 @@ def detect_lan_urls(port: int) -> list[str]:
     for _, url in scored:
         if url not in urls:
             urls.append(url)
+    with _LAN_CACHE_LOCK:
+        _LAN_CACHE[port] = (now, list(urls))
     return urls
 
 

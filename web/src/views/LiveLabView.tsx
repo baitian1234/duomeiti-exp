@@ -2,9 +2,11 @@ import { useEffect, useRef, useState } from "react";
 import {
   ArrowDown,
   ArrowUp,
+  DownloadSimple,
   Play,
   Plus,
   QrCode,
+  Scissors,
   Shuffle,
   Stop,
   Trash,
@@ -56,7 +58,7 @@ export function LiveLabView({
   onModeChange?: (mode: LabMode) => void;
   onUploadsChange: () => void;
   onStartJob: (
-    kind: "demo" | "demo_render" | "pipeline",
+    kind: "demo" | "demo_render" | "quick_condense" | "pipeline",
     uploadId?: string,
     targetSeconds?: number,
   ) => void;
@@ -213,10 +215,19 @@ export function LiveLabView({
   const isJobRunning = activeJob?.status === "running" || activeJob?.status === "queued";
 
   return (
-    <div style={{ display: "grid", gap: 20 }}>
+    <div className="page-stack">
       <div className="section-bar">
         <h1>实时实验</h1>
-        <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 10,
+            flexWrap: "wrap",
+            maxWidth: "100%",
+            minWidth: 0,
+          }}
+        >
           <SegmentedControl
             ariaLabel="实验工具"
             value={labMode}
@@ -429,32 +440,34 @@ export function LiveLabView({
                 </div>
 
                 {gapRes && (
-                  <table className="data-table">
-                    <thead>
-                      <tr>
-                        <th>区间</th>
-                        <th>变化度</th>
-                        <th>结果</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {gapRes.gaps.map((g, i) => (
-                        <tr key={i}>
-                          <td className="num">
-                            {formatTime(g.start_s)} 至 {formatTime(g.end_s)}
-                          </td>
-                          <td className="num" style={{ fontWeight: 700 }}>
-                            {g.visual_change.toFixed(2)}
-                          </td>
-                          <td>
-                            <span className={`chip ${g.recovered ? "good" : ""}`}>
-                              {g.recovered ? "补回候选" : "过滤"}
-                            </span>
-                          </td>
+                  <div className="table-scroll">
+                    <table className="data-table">
+                      <thead>
+                        <tr>
+                          <th>区间</th>
+                          <th>变化度</th>
+                          <th>结果</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                      </thead>
+                      <tbody>
+                        {gapRes.gaps.map((g, i) => (
+                          <tr key={i}>
+                            <td className="num">
+                              {formatTime(g.start_s)} 至 {formatTime(g.end_s)}
+                            </td>
+                            <td className="num" style={{ fontWeight: 700 }}>
+                              {g.visual_change.toFixed(2)}
+                            </td>
+                            <td>
+                              <span className={`chip ${g.recovered ? "good" : ""}`}>
+                                {g.recovered ? "补回候选" : "过滤"}
+                              </span>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 )}
               </div>
             </div>
@@ -594,7 +607,7 @@ export function LiveLabView({
                         type="number"
                         className="input-box num"
                         style={{ width: 84 }}
-                        min={15}
+                        min={5}
                         max={300}
                         value={targetSeconds}
                         onChange={(e) => setTargetSeconds(Number(e.target.value))}
@@ -602,11 +615,20 @@ export function LiveLabView({
                     </label>
                     <button
                       type="button"
+                      className="btn primary"
+                      disabled={isJobRunning || !selectedUpload}
+                      onClick={() => onStartJob("quick_condense", selectedUpload, targetSeconds)}
+                    >
+                      <Scissors size={14} weight="bold" />
+                      快速浓缩选中视频
+                    </button>
+                    <button
+                      type="button"
                       className="btn"
                       disabled={isJobRunning || !selectedUpload || health?.mode !== "full"}
                       onClick={() => onStartJob("pipeline", selectedUpload, targetSeconds)}
                     >
-                      运行选中视频
+                      完整模型重制
                     </button>
                   </div>
                 </div>
@@ -632,10 +654,12 @@ export function LiveLabView({
                             : ""
                     }`}
                   >
-                    {activeJob.stage}
+                    {activeJob.status === "queued" && activeJob.queue_position
+                      ? `排队第 ${activeJob.queue_position} 位`
+                      : activeJob.stage}
                   </span>
                 </div>
-                <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
                   {isJobRunning && (
                     <button
                       type="button"
@@ -645,6 +669,17 @@ export function LiveLabView({
                       <Stop size={14} weight="fill" />
                       中止
                     </button>
+                  )}
+                  {activeJob.status === "completed" && activeJob.preview_video_url && (
+                    <a
+                      href={`${activeJob.preview_video_url}?download=1`}
+                      download
+                      className="btn compact"
+                      style={{ textDecoration: "none" }}
+                    >
+                      <DownloadSimple size={14} />
+                      下载成片
+                    </a>
                   )}
                   {activeJob.status === "completed" && activeJob.output_run_id && (
                     <button

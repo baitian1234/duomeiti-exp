@@ -37,7 +37,7 @@ export const api = {
     }),
   jobs: () => requestJson<{ jobs: JobItem[] }>("/api/jobs"),
   createJob: (payload: {
-    kind: "demo" | "demo_render" | "pipeline";
+    kind: "demo" | "demo_render" | "quick_condense" | "pipeline";
     upload_id?: string;
     target_seconds?: number;
   }) =>

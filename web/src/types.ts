@@ -10,6 +10,12 @@ export interface HealthInfo {
   lan_urls: string[];
   upload_urls: string[];
   uploads_count: number;
+  queue?: {
+    running: number;
+    queued: number;
+    max_workers: number;
+    max_pending: number;
+  };
 }
 
 export interface RunSummary {
@@ -246,9 +252,12 @@ export interface JobItem {
   label: string;
   status: "queued" | "running" | "completed" | "failed" | "cancelled";
   stage: string;
+  queue_position?: number;
   created_at: number;
   finished_at: number | null;
   output_run_id: string | null;
+  preview_video_url?: string | null;
+  result_summary?: Record<string, unknown> | null;
   error: string | null;
   logs: string[];
 }

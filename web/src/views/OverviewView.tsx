@@ -192,9 +192,9 @@ export function OverviewView({
             <div className="hub-kv-row">
               <span className="hub-kv-label">
                 工程回归测试
-                <InfoTip text="64 项核心流水线测试、4 项 Web 接口测试与 15 项 Remotion 渲染契约测试全部通过。" />
+                <InfoTip text="64 项核心流水线测试、6 项 Web 接口与百人并发压测、15 项 Remotion 渲染契约测试全部通过。" />
               </span>
-              <span className="hub-kv-val num">83 项通过</span>
+              <span className="hub-kv-val num">85 项通过</span>
             </div>
           </div>
 

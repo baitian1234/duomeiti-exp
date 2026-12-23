@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import shutil
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
@@ -8,6 +10,7 @@ import pytest
 fastapi = pytest.importorskip("fastapi")
 from fastapi.testclient import TestClient  # noqa: E402
 
+from videoremake.media import run_media  # noqa: E402
 from videoremake.web import WebContext, create_app  # noqa: E402
 
 
@@ -122,3 +125,94 @@ def test_upload_lifecycle_and_demo_job(tmp_path: Path):
             break
         time.sleep(0.2)
     assert status == "completed"
+
+
+@pytest.mark.skipif(not shutil.which("ffmpeg"), reason="ffmpeg not available")
+def test_quick_condense_uploaded_video(tmp_path: Path):
+    client = make_client(tmp_path)
+    sample = tmp_path / "mobile_clip.mp4"
+    run_media(
+        [
+            "ffmpeg",
+            "-v",
+            "error",
+            "-y",
+            "-f",
+            "lavfi",
+            "-i",
+            "testsrc=size=320x180:rate=15:duration=10",
+            "-f",
+            "lavfi",
+            "-i",
+            "sine=frequency=440:duration=10",
+            "-c:v",
+            "libx264",
+            "-pix_fmt",
+            "yuv420p",
+            "-c:a",
+            "aac",
+            str(sample),
+        ],
+        timeout=30,
+    )
+    uploaded = client.post(
+        "/api/uploads",
+        files={"file": ("mobile_clip.mp4", sample.read_bytes(), "video/mp4")},
+    )
+    assert uploaded.status_code == 200
+    up = uploaded.json()
+    assert up["duration_s"] >= 9.0
+
+    job = client.post(
+        "/api/jobs",
+        json={"kind": "quick_condense", "upload_id": up["id"], "target_seconds": 6},
+    )
+    assert job.status_code == 200
+    job_id = job.json()["id"]
+    deadline = time.time() + 45
+    snap = None
+    while time.time() < deadline:
+        snap = client.get(f"/api/jobs/{job_id}").json()
+        if snap["status"] in {"completed", "failed", "cancelled"}:
+            break
+        time.sleep(0.2)
+    assert snap is not None
+    assert snap["status"] == "completed", snap
+    assert snap["output_run_id"]
+    assert snap["preview_video_url"]
+    stream = client.get(snap["preview_video_url"], headers={"Range": "bytes=0-255"})
+    assert stream.status_code == 206
+    assert len(stream.content) == 256
+
+
+def test_100_concurrent_classroom_users(tmp_path: Path):
+    repo_root = Path(__file__).resolve().parents[1]
+    ctx = WebContext.from_defaults(repo_root=repo_root, runs_dir=tmp_path / "runs")
+    app = create_app(ctx)
+
+    with TestClient(app) as client:
+
+        def worker(idx: int) -> int:
+            mod = idx % 5
+            if mod == 0:
+                return client.get("/api/health").status_code
+            if mod == 1:
+                return client.get("/api/runs").status_code
+            if mod == 2:
+                return client.get("/api/runs/nycu-newton-v2").status_code
+            if mod == 3:
+                return client.get("/api/benchmarks").status_code
+            return client.post(
+                "/api/lab/spoken",
+                json={"text": f"M = m1 + m2 + {idx}.5g"},
+            ).status_code
+
+        with ThreadPoolExecutor(max_workers=100) as pool:
+            statuses = list(pool.map(worker, range(100)))
+
+        assert len(statuses) == 100
+        assert all(code == 200 for code in statuses)
+
+        health = client.get("/api/health").json()
+        assert health["queue"]["max_workers"] >= 1
+        assert health["queue"]["max_pending"] >= 100

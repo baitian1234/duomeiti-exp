@@ -116,7 +116,7 @@ export function PipelineView({
   const activeAudioScene = scenes[audioSceneIdx] || scenes[0];
 
   return (
-    <div style={{ display: "grid", gap: 20 }}>
+    <div className="page-stack">
       {/* Clean Single Header + Segmented Stage Selector */}
       <div className="section-bar">
         <h1>处理链路</h1>
@@ -215,38 +215,42 @@ export function PipelineView({
                 )}
 
                 {evaluatedGaps.length > 0 && (
-                  <table className="data-table">
-                    <thead>
-                      <tr>
-                        <th>区间</th>
-                        <th>时长</th>
-                        <th>视觉变化度</th>
-                        <th>阈值</th>
-                        <th>结果</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {evaluatedGaps.map((gap, idx) => (
-                        <tr key={idx}>
-                          <td className="num" style={{ fontWeight: 600 }}>
-                            {formatTime(gap.start_s)} 至 {formatTime(gap.end_s)}
-                          </td>
-                          <td className="num">{formatSeconds(gap.duration_s)}</td>
-                          <td className="num" style={{ fontWeight: 700 }}>
-                            {gap.visual_change.toFixed(2)}
-                          </td>
-                          <td className="num" style={{ color: "var(--ink-3)" }}>
-                            8.00
-                          </td>
-                          <td>
-                            <span className={`chip ${gap.recovered ? "good" : ""}`}>
-                              {gap.recovered ? "补回区间" : "过滤"}
-                            </span>
-                          </td>
+                  <div className="table-scroll">
+                    <table className="data-table">
+                      <thead>
+                        <tr>
+                          <th>区间</th>
+                          <th>时长</th>
+                          <th>视觉变化度</th>
+                          <th>阈值</th>
+                          <th>结果</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                      </thead>
+                      <tbody>
+                        {evaluatedGaps.map((gap, idx) => (
+                          <tr key={idx}>
+                            <td className="num" style={{ fontWeight: 600, whiteSpace: "nowrap" }}>
+                              {formatTime(gap.start_s)} 至 {formatTime(gap.end_s)}
+                            </td>
+                            <td className="num" style={{ whiteSpace: "nowrap" }}>
+                              {formatSeconds(gap.duration_s)}
+                            </td>
+                            <td className="num" style={{ fontWeight: 700 }}>
+                              {gap.visual_change.toFixed(2)}
+                            </td>
+                            <td className="num" style={{ color: "var(--ink-3)" }}>
+                              8.00
+                            </td>
+                            <td>
+                              <span className={`chip ${gap.recovered ? "good" : ""}`}>
+                                {gap.recovered ? "补回区间" : "过滤"}
+                              </span>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 )}
               </div>
             </div>
@@ -420,7 +424,7 @@ export function PipelineView({
             <div className="panel-head">
               <h2>语音转写</h2>
               {transcript && (
-                <div style={{ position: "relative", width: 250 }}>
+                <div style={{ position: "relative", width: "100%", maxWidth: 250 }}>
                   <MagnifyingGlass
                     size={15}
                     style={{
@@ -442,7 +446,7 @@ export function PipelineView({
               )}
             </div>
             {transcript ? (
-              <div style={{ maxHeight: 540, overflow: "auto" }}>
+              <div className="table-scroll" style={{ maxHeight: 540, overflow: "auto" }}>
                 <table className="data-table">
                   <thead>
                     <tr>

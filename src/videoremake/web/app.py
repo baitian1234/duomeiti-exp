@@ -1,24 +1,35 @@
 from __future__ import annotations
 
+from contextlib import asynccontextmanager
 import mimetypes
 import re
 import shutil
+import threading
 import time
 import uuid
 from pathlib import Path
 from typing import Any, Literal
 
+from anyio import to_thread
 from fastapi import FastAPI, File, HTTPException, Query, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from ..io import atomic_json, contained_path, read_json
-from ..media import MediaError, measure_span_visual_change, probe_video, run_media
-from ..models import Storyboard
+from ..media import (
+    MediaError,
+    cut_clip,
+    extract_frames,
+    measure_span_visual_change,
+    probe_video,
+    run_media,
+)
+from ..models import Asset, Clip, Scene, Storyboard
 from ..narration import normalize_spoken_text
 from ..timeline import (
     MAX_SPEECH_UNITS_PER_SECOND,
+    allocate_frames,
     find_silent_gaps,
     reorder_scenes_chronologically,
     scene_time_span,
@@ -28,8 +39,8 @@ from ..timeline import (
 from .catalog import (
     VIDEO_EXTS,
     WebContext,
-    build_run_detail,
     build_run_summary,
+    cached_run_detail,
     discover_runs,
     get_run_descriptor,
     list_uploads,
@@ -39,6 +50,8 @@ from .catalog import (
 from .jobs import JobManager, python_cli_cmd
 
 MAX_UPLOAD_BYTES = 2 * 1024 * 1024 * 1024  # 2 GB
+_FRAME_LOCKS_GUARD = threading.Lock()
+_FRAME_LOCKS: dict[str, threading.Lock] = {}
 
 
 class ChronologyRequest(BaseModel):
@@ -59,7 +72,7 @@ class SilentGapRequest(BaseModel):
 
 
 class JobCreateRequest(BaseModel):
-    kind: Literal["demo", "demo_render", "pipeline"]
+    kind: Literal["demo", "demo_render", "quick_condense", "pipeline"]
     upload_id: str | None = None
     target_seconds: float = Field(default=60.0, ge=5.0, le=600.0)
     config_path: str | None = None
@@ -120,6 +133,17 @@ def _range_response(
     return StreamingResponse(iterator(), status_code=206, media_type=content_type, headers=headers)
 
 
+def _frame_lock(key: str) -> threading.Lock:
+    with _FRAME_LOCKS_GUARD:
+        lock = _FRAME_LOCKS.get(key)
+        if lock is None:
+            if len(_FRAME_LOCKS) > 512:
+                _FRAME_LOCKS.clear()
+            lock = threading.Lock()
+            _FRAME_LOCKS[key] = lock
+        return lock
+
+
 def _extract_cached_frame(ctx: WebContext, cache_key: str, video: Path, timestamp_s: float) -> Path:
     frame_dir = ctx.cache_dir / "frames"
     frame_dir.mkdir(parents=True, exist_ok=True)
@@ -127,45 +151,257 @@ def _extract_cached_frame(ctx: WebContext, cache_key: str, video: Path, timestam
     target = frame_dir / f"{safe_key}.jpg"
     if target.is_file() and target.stat().st_size > 0:
         return target
-    run_media(
-        [
-            "ffmpeg",
-            "-v",
-            "error",
-            "-nostdin",
-            "-y",
-            "-ss",
-            f"{max(0.0, timestamp_s):.3f}",
-            "-i",
-            str(video.resolve()),
-            "-frames:v",
-            "1",
-            "-vf",
-            "scale=960:-2",
-            "-q:v",
-            "3",
-            "-update",
-            "1",
-            str(target.resolve()),
-        ],
-        timeout=30,
-    )
-    if not target.is_file():
-        raise HTTPException(status_code=500, detail="关键帧抽取失败")
+    with _frame_lock(safe_key):
+        if target.is_file() and target.stat().st_size > 0:
+            return target
+        tmp = frame_dir / f".{safe_key}.{uuid.uuid4().hex[:6]}.jpg"
+        try:
+            run_media(
+                [
+                    "ffmpeg",
+                    "-v",
+                    "error",
+                    "-nostdin",
+                    "-y",
+                    "-ss",
+                    f"{max(0.0, timestamp_s):.3f}",
+                    "-i",
+                    str(video.resolve()),
+                    "-frames:v",
+                    "1",
+                    "-vf",
+                    "scale=960:-2",
+                    "-q:v",
+                    "3",
+                    "-update",
+                    "1",
+                    str(tmp.resolve()),
+                ],
+                timeout=30,
+            )
+            if not tmp.is_file() or tmp.stat().st_size == 0:
+                raise HTTPException(status_code=500, detail="关键帧抽取失败")
+            tmp.replace(target)
+        finally:
+            tmp.unlink(missing_ok=True)
     return target
+
+
+def _run_quick_condense(
+    ctx: WebContext,
+    video_path: Path,
+    original_name: str,
+    target_seconds: float,
+    out_dir: Path,
+    run_id: str,
+    set_stage,
+    log,
+    is_cancelled,
+) -> dict[str, Any]:
+    set_stage("解析视频参数")
+    log(f"开始分析上传视频：{original_name}")
+    source = probe_video(video_path)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    atomic_json(out_dir / "source.json", source)
+    actual_target = round(min(max(2.0, target_seconds), source.duration_s), 2)
+    log(f"原片 {source.duration_s:.1f} 秒，目标浓缩至 {actual_target:.1f} 秒")
+
+    set_stage("视觉变化扫描")
+    seg_count = max(2, min(8, int(round(source.duration_s / max(4.0, actual_target / 4.0)))))
+    win_len = source.duration_s / seg_count
+    scored: list[tuple[float, float, float]] = []
+    for idx in range(seg_count):
+        if is_cancelled():
+            return {}
+        start_s = round(idx * win_len, 3)
+        end_s = round(min(source.duration_s, (idx + 1) * win_len), 3)
+        if end_s - start_s < 0.5:
+            continue
+        score = measure_span_visual_change(video_path, start_s, end_s, sample_count=3)
+        scored.append((start_s, end_s, score))
+        log(f"窗口 {idx + 1}/{seg_count}（{start_s:.1f}–{end_s:.1f}s）视觉变化度 {score:.2f}")
+
+    # Pick highest-change windows up to target duration, then restore chronological order
+    pick_count = max(1, min(len(scored), max(2, int(round(actual_target / max(3.0, win_len))))))
+    chosen = sorted(
+        sorted(scored, key=lambda x: (-x[2], x[0]))[:pick_count],
+        key=lambda x: x[0],
+    )
+    per_dur = actual_target / len(chosen)
+
+    set_stage("裁剪高变化片段")
+    clips: list[Clip] = []
+    assets: list[Asset] = []
+    concat_inputs: list[Path] = []
+    for idx, (raw_s, raw_e, score) in enumerate(chosen, 1):
+        if is_cancelled():
+            return {}
+        span = min(raw_e - raw_s, per_dur)
+        mid = (raw_s + raw_e) / 2.0
+        c_start = round(max(0.0, mid - span / 2.0), 3)
+        c_end = round(min(source.duration_s, c_start + span), 3)
+        if c_end <= c_start + 0.2:
+            c_start, c_end = raw_s, raw_e
+        cid = f"clip_{idx:04d}"
+        rel_video = f"clips/{cid}.mp4"
+        clip_file = out_dir / rel_video
+        cut_clip(video_path, clip_file, c_start, c_end)
+        concat_inputs.append(clip_file)
+        clips.append(
+            Clip(
+                id=cid,
+                source_id=source.id,
+                start_s=c_start,
+                end_s=c_end,
+                sentence_ids=[],
+                transcript=f"高变化画面段 {idx}",
+                reason=f"视觉变化度 {score:.1f}",
+                importance=round(min(0.95, 0.55 + score / 100.0), 2),
+                video_path=rel_video,
+            )
+        )
+        frames = extract_frames(clip_file, out_dir, cid, c_start, 1)
+        assets.append(
+            Asset(
+                id=f"{cid}_video",
+                type="video",
+                path=rel_video,
+                source_id=source.id,
+                source_clip_id=cid,
+                source_start_s=c_start,
+                source_end_s=c_end,
+                duration_s=round(c_end - c_start, 3),
+            )
+        )
+        for kf in frames:
+            assets.append(
+                Asset(
+                    id=kf.id,
+                    type="image",
+                    path=kf.path,
+                    source_id=source.id,
+                    source_clip_id=cid,
+                    source_start_s=kf.source_time_s,
+                )
+            )
+    atomic_json(out_dir / "clips.json", [c.model_dump() for c in clips])
+
+    set_stage("合成浓缩成片")
+    concat_list = out_dir / ".concat.txt"
+    concat_lines = [
+        "file '" + str(p.resolve()).replace("\\", "/").replace("'", "'\\''") + "'"
+        for p in concat_inputs
+    ]
+    concat_list.write_text("\n".join(concat_lines) + "\n", encoding="utf-8")
+    final_mp4 = out_dir / "final.mp4"
+    concat_cmd = [
+        "ffmpeg",
+        "-v",
+        "error",
+        "-nostdin",
+        "-y",
+        "-f",
+        "concat",
+        "-safe",
+        "0",
+        "-i",
+        str(concat_list.resolve()),
+        "-vf",
+        "scale=trunc(iw/2)*2:trunc(ih/2)*2",
+        "-c:v",
+        "libx264",
+        "-preset",
+        "veryfast",
+        "-crf",
+        "23",
+        "-pix_fmt",
+        "yuv420p",
+    ]
+    if source.has_audio:
+        concat_cmd.extend(["-c:a", "aac"])
+    else:
+        concat_cmd.append("-an")
+    concat_cmd.extend(["-movflags", "+faststart", str(final_mp4.resolve())])
+    run_media(concat_cmd, timeout=180)
+    concat_list.unlink(missing_ok=True)
+
+    set_stage("生成可追溯分镜")
+    fps = 30
+    frame_counts = allocate_frames(
+        [max(0.5, c.end_s - c.start_s) for c in clips], actual_target, fps
+    )
+    scenes: list[Scene] = []
+    cursor = 0
+    for idx, (clip, count) in enumerate(zip(clips, frame_counts), 1):
+        dur_s = count / fps
+        scenes.append(
+            Scene(
+                id=f"scene_{idx:04d}",
+                narration=f"第 {idx} 段（原片 {clip.start_s:.1f} 至 {clip.end_s:.1f} 秒）",
+                visual_description=clip.reason,
+                animation_description="按原片顺序顺叙衔接",
+                asset_ids=[f"{clip.id}_frame_001", f"{clip.id}_video"],
+                primary_asset_id=f"{clip.id}_frame_001",
+                source_clip_ids=[clip.id],
+                duration_s=dur_s,
+                start_frame=cursor,
+                duration_frames=count,
+                layout="video",
+                animation="fade",
+            )
+        )
+        cursor += count
+
+    board = Storyboard(
+        title=Path(original_name).stem or "上传视频快速浓缩",
+        target_duration_s=actual_target,
+        actual_duration_s=cursor / fps,
+        fps=fps,
+        width=source.width,
+        height=source.height,
+        provenance="fixture",
+        sources=[source],
+        clips=clips,
+        assets=assets,
+        scenes=scenes,
+    )
+    validate_scene_chronology(board.scenes, board.clips, board.assets)
+    atomic_json(out_dir / "storyboard.json", board)
+    log(f"浓缩成片已生成：{len(scenes)} 幕，{board.actual_duration_s:.1f} 秒")
+    return {
+        "output_run_id": run_id,
+        "preview_video_url": f"/api/runs/{run_id}/media/remade",
+        "source_duration_s": round(source.duration_s, 2),
+        "actual_duration_s": round(board.actual_duration_s, 2),
+        "scene_count": len(scenes),
+    }
 
 
 def create_app(ctx: WebContext | None = None) -> FastAPI:
     context = ctx or WebContext.from_defaults()
     jobs = JobManager(context)
 
-    app = FastAPI(title="VideoRemake", docs_url="/api/docs", openapi_url="/api/openapi.json")
+    @asynccontextmanager
+    async def lifespan(_app: FastAPI):
+        limiter = to_thread.current_default_thread_limiter()
+        if limiter.total_tokens < 120:
+            limiter.total_tokens = 120
+        yield
+
+    app = FastAPI(
+        title="VideoRemake",
+        docs_url="/api/docs",
+        openapi_url="/api/openapi.json",
+        lifespan=lifespan,
+    )
     app.state.context = context
     app.state.jobs = jobs
 
     @app.get("/api/health")
     def health() -> dict[str, Any]:
-        return system_capabilities(context)
+        info = system_capabilities(context)
+        info["queue"] = jobs.stats()
+        return info
 
     @app.get("/api/runs")
     def runs_list() -> dict[str, Any]:
@@ -177,7 +413,7 @@ def create_app(ctx: WebContext | None = None) -> FastAPI:
         desc = get_run_descriptor(context, run_id)
         if desc is None:
             raise HTTPException(status_code=404, detail="未找到运行记录")
-        return build_run_detail(desc)
+        return cached_run_detail(desc)
 
     @app.get("/api/runs/{run_id}/media/{kind}")
     def run_media_stream(
@@ -305,9 +541,21 @@ def create_app(ctx: WebContext | None = None) -> FastAPI:
                 },
             ],
             "tests": [
-                {"scope": "核心流水线与质量门禁", "count": 64, "note": "含报告 0.3.0 基线 63 项及 demo 时序回归 1 项"},
-                {"scope": "Web 后端与流媒体接口", "count": 4, "note": "目录、Range 播放、实时沙盒与上传任务"},
-                {"scope": "Remotion 渲染与契约", "count": 15, "note": "整数帧舍入、时间轴连续性与输出保护"},
+                {
+                    "scope": "核心流水线与质量门禁",
+                    "count": 64,
+                    "note": "含报告 0.3.0 基线 63 项及 demo 时序回归 1 项",
+                },
+                {
+                    "scope": "Web 后端、流媒体与百人并发",
+                    "count": 6,
+                    "note": "目录、Range 播放、快速浓缩与 100 并发压测",
+                },
+                {
+                    "scope": "Remotion 渲染与契约",
+                    "count": 15,
+                    "note": "整数帧舍入、时间轴连续性与输出保护",
+                },
             ],
             "team": [
                 {"member": "穆宣言", "role": "片段筛选、处理数据复核与指标整理"},
@@ -316,10 +564,26 @@ def create_app(ctx: WebContext | None = None) -> FastAPI:
                 {"member": "惠泽鹏", "role": "配音与画面调整、视频制作和现场展示"},
             ],
             "boundaries": [
-                {"component": "FunClip / FunASR", "category": "语音识别", "boundary": "生成转写与识别时间，组内完成分块偏移统一与契约校验"},
-                {"component": "Qwen3-VL-8B-Instruct", "category": "多模态推理", "boundary": "提供语义理解，组内编写多帧输入组织、集合校验与高分复核分支"},
-                {"component": "Fun-CosyVoice3-0.5B-2512", "category": "语音合成", "boundary": "生成声音，组内编写公式口语化、缓存指纹与采样级时间对齐"},
-                {"component": "Remotion / FFmpeg", "category": "渲染与编解码", "boundary": "基础合成与编码，组内编写素材打包、整数帧编排与字幕分页"},
+                {
+                    "component": "FunClip / FunASR",
+                    "category": "语音识别",
+                    "boundary": "生成转写与识别时间，组内完成分块偏移统一与契约校验",
+                },
+                {
+                    "component": "Qwen3-VL-8B-Instruct",
+                    "category": "多模态推理",
+                    "boundary": "提供语义理解，组内编写多帧输入组织、集合校验与高分复核分支",
+                },
+                {
+                    "component": "Fun-CosyVoice3-0.5B-2512",
+                    "category": "语音合成",
+                    "boundary": "生成声音，组内编写公式口语化、缓存指纹与采样级时间对齐",
+                },
+                {
+                    "component": "Remotion / FFmpeg",
+                    "category": "渲染与编解码",
+                    "boundary": "基础合成与编码，组内编写素材打包、整数帧编排与字幕分页",
+                },
             ],
         }
 
@@ -534,7 +798,7 @@ def create_app(ctx: WebContext | None = None) -> FastAPI:
             "has_audio": None,
         }
         try:
-            probed = probe_video(target)
+            probed = await to_thread.run_sync(probe_video, target)
             meta.update(
                 duration_s=round(probed.duration_s, 2),
                 width=probed.width,
@@ -544,7 +808,7 @@ def create_app(ctx: WebContext | None = None) -> FastAPI:
             )
         except (MediaError, ValueError):
             pass
-        atomic_json(folder / "meta.json", meta)
+        await to_thread.run_sync(atomic_json, folder / "meta.json", meta)
         meta["video_url"] = f"/api/uploads/{upload_id}/video"
         return meta
 
@@ -576,7 +840,7 @@ def create_app(ctx: WebContext | None = None) -> FastAPI:
     def create_job(payload: JobCreateRequest) -> dict[str, Any]:
         stamp = time.strftime("%H%M%S")
         if payload.kind == "demo":
-            run_name = f"demo-{stamp}"
+            run_name = f"demo-{stamp}-{uuid.uuid4().hex[:4]}"
             out_dir = context.runs_dir / run_name
             commands = [
                 ("生成示例分镜", python_cli_cmd("demo", "--output", str(out_dir)), None),
@@ -586,15 +850,18 @@ def create_app(ctx: WebContext | None = None) -> FastAPI:
                     None,
                 ),
             ]
-            return jobs.start_job(
-                kind="demo",
-                label="离线快速验证",
-                commands=commands,
-                output_run_id=f"local-{run_name}",
-            )
+            try:
+                return jobs.start_job(
+                    kind="demo",
+                    label="离线快速验证",
+                    commands=commands,
+                    output_run_id=f"local-{run_name}",
+                )
+            except RuntimeError as exc:
+                raise HTTPException(status_code=429, detail=str(exc)) from exc
 
         if payload.kind == "demo_render":
-            run_name = f"demo-render-{stamp}"
+            run_name = f"demo-render-{stamp}-{uuid.uuid4().hex[:4]}"
             out_dir = context.runs_dir / run_name
             commands: list[tuple[str, list[str], Path | None]] = [
                 ("生成示例分镜", python_cli_cmd("demo", "--output", str(out_dir)), None),
@@ -618,12 +885,48 @@ def create_app(ctx: WebContext | None = None) -> FastAPI:
                         None,
                     )
                 )
-            return jobs.start_job(
-                kind="demo_render",
-                label="完整校验与渲染准备",
-                commands=commands,
-                output_run_id=f"local-{run_name}",
+            try:
+                return jobs.start_job(
+                    kind="demo_render",
+                    label="完整校验与渲染准备",
+                    commands=commands,
+                    output_run_id=f"local-{run_name}",
+                )
+            except RuntimeError as exc:
+                raise HTTPException(status_code=429, detail=str(exc)) from exc
+
+        if payload.kind == "quick_condense":
+            if not payload.upload_id:
+                raise HTTPException(status_code=400, detail="请先选择已上传的视频")
+            uploads = {u["id"]: u for u in list_uploads(context)}
+            item = uploads.get(payload.upload_id)
+            if item is None:
+                raise HTTPException(status_code=404, detail="未找到上传视频")
+            video_path = contained_path(
+                context.uploads_dir / payload.upload_id, item["filename"], must_exist=True
             )
+            run_name = f"quick-{stamp}-{uuid.uuid4().hex[:4]}"
+            out_dir = context.runs_dir / run_name
+            run_id = f"local-{run_name}"
+            try:
+                return jobs.start_python_job(
+                    kind="quick_condense",
+                    label=f"快速浓缩 {item['original_name']}",
+                    output_run_id=run_id,
+                    fn=lambda set_stage, log, is_cancelled: _run_quick_condense(
+                        context,
+                        video_path,
+                        item["original_name"],
+                        payload.target_seconds,
+                        out_dir,
+                        run_id,
+                        set_stage,
+                        log,
+                        is_cancelled,
+                    ),
+                )
+            except RuntimeError as exc:
+                raise HTTPException(status_code=429, detail=str(exc)) from exc
 
         # Full pipeline on an uploaded video
         if not payload.upload_id:
@@ -650,12 +953,15 @@ def create_app(ctx: WebContext | None = None) -> FastAPI:
             if not cfg.is_relative_to(context.repo_root) or not cfg.is_file():
                 raise HTTPException(status_code=400, detail="配置文件无效")
             cmd.extend(["--config", str(cfg)])
-        return jobs.start_job(
-            kind="pipeline",
-            label=f"处理视频 {item['original_name']}",
-            commands=[("端到端重制流水线", cmd, None)],
-            output_run_id=f"local-{run_name}",
-        )
+        try:
+            return jobs.start_job(
+                kind="pipeline",
+                label=f"处理视频 {item['original_name']}",
+                commands=[("端到端重制流水线", cmd, None)],
+                output_run_id=f"local-{run_name}",
+            )
+        except RuntimeError as exc:
+            raise HTTPException(status_code=429, detail=str(exc)) from exc
 
     @app.get("/api/jobs/{job_id}")
     def job_detail(job_id: str) -> dict[str, Any]:

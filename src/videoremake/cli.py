@@ -218,7 +218,15 @@ def main(argv=None):
                 import webbrowser
 
                 threading.Timer(0.8, webbrowser.open, args=(local_url,)).start()
-            uvicorn.run(create_app(ctx), host=args.host, port=args.port, log_level="info")
+            uvicorn.run(
+                create_app(ctx),
+                host=args.host,
+                port=args.port,
+                log_level="info",
+                limit_concurrency=256,
+                backlog=2048,
+                timeout_keep_alive=15,
+            )
         return 0
     except (ValueError, RuntimeError, OSError) as exc:
         print(f"失败：{exc}", file=sys.stderr)
