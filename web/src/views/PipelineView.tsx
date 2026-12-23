@@ -102,7 +102,12 @@ export function PipelineView({ detail }: { detail: RunDetail }) {
   const activeAudioScene = scenes[audioSceneIdx] || scenes[0];
 
   return (
-    <div style={{ display: "grid", gap: 20 }}>
+    <div style={{ display: "grid", gap: 22 }}>
+      <div className="section-bar">
+        <h1>处理链路</h1>
+        <span className="chip num">{stages.length} 个阶段</span>
+      </div>
+
       <div className="stage-tabs" role="group" aria-label="流水线阶段">
         {stages.map((item) => (
           <button

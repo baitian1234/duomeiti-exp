@@ -1,6 +1,14 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { motion, useSpring, useTransform } from "motion/react";
-import { ArrowsLeftRight, Pause, Play, SkipBack, SkipForward } from "@phosphor-icons/react";
+import { AnimatePresence, motion, useSpring, useTransform } from "motion/react";
+import {
+  ArrowsLeftRight,
+  CaretDown,
+  Check,
+  Pause,
+  Play,
+  SkipBack,
+  SkipForward,
+} from "@phosphor-icons/react";
 import { formatTime } from "../api";
 
 export function SlidingNumber({
@@ -305,6 +313,99 @@ export function ImageComparison({
           <ArrowsLeftRight size={16} weight="bold" />
         </div>
       </div>
+    </div>
+  );
+}
+
+export function GlassSelect({
+  options,
+  value,
+  onChange,
+  ariaLabel,
+  align = "right",
+  compact = false,
+}: {
+  options: Array<{ value: string; label: string; meta?: string }>;
+  value: string;
+  onChange: (next: string) => void;
+  ariaLabel: string;
+  align?: "left" | "right";
+  compact?: boolean;
+}) {
+  const [open, setOpen] = useState(false);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const current = options.find((o) => o.value === value) || options[0];
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  return (
+    <div ref={wrapRef} className="glass-select-wrap">
+      <button
+        type="button"
+        className={`glass-select-trigger${compact ? " compact" : ""}`}
+        aria-label={ariaLabel}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+      >
+        <span className="glass-select-text">{current?.label ?? ""}</span>
+        <CaretDown size={14} weight="bold" className={`glass-select-caret${open ? " open" : ""}`} />
+      </button>
+
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            role="listbox"
+            aria-label={ariaLabel}
+            className={`glass-menu${align === "left" ? " align-left" : ""}`}
+            initial={{ opacity: 0, y: -6, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -4, scale: 0.97 }}
+            transition={{ duration: 0.16, ease: [0.32, 0.72, 0, 1] }}
+          >
+            {options.map((opt) => {
+              const selected = opt.value === value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  role="option"
+                  aria-selected={selected}
+                  className="glass-option"
+                  onClick={() => {
+                    onChange(opt.value);
+                    setOpen(false);
+                  }}
+                >
+                  <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                    {opt.label}
+                  </span>
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: 8, flex: "none" }}>
+                    {opt.meta && <span className="glass-option-meta num">{opt.meta}</span>}
+                    {selected && <Check size={15} weight="bold" />}
+                  </span>
+                </button>
+              );
+            })}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

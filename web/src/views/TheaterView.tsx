@@ -108,7 +108,12 @@ export function TheaterView({
       : activeScene?.remade_frame_url;
 
   return (
-    <div style={{ display: "grid", gap: 22 }}>
+    <div style={{ display: "grid", gap: 24 }}>
+      <div className="section-bar">
+        <h1>{summary.title}</h1>
+        <span className="chip num">原片 {formatTime(summary.source_duration_s)}</span>
+      </div>
+
       <section className="kpi-grid" aria-label="核心指标">
         <TiltCard className="kpi-card">
           <div className="kpi-top">

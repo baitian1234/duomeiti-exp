@@ -18,7 +18,7 @@ import {
   humanSceneLabel,
   uploadWithProgress,
 } from "../api";
-import { BorderTrailBox, SegmentedControl } from "../components/Primitives";
+import { BorderTrailBox, GlassSelect, SegmentedControl } from "../components/Primitives";
 import { ConfirmDialog } from "../components/Overlays";
 import type {
   ChronologyResult,
@@ -189,7 +189,15 @@ export function LiveLabView({
   const isJobRunning = activeJob?.status === "running" || activeJob?.status === "queued";
 
   return (
-    <div className="lab-layout">
+    <div style={{ display: "grid", gap: 22 }}>
+      <div className="section-bar">
+        <h1>实时实验</h1>
+        <span className={`chip ${health?.mode === "full" ? "good" : ""}`}>
+          {health?.mode === "full" ? "模型已就绪" : "CPU 演示"}
+        </span>
+      </div>
+
+      <div className="lab-layout">
       <div className="stack">
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
           <SegmentedControl
@@ -360,19 +368,20 @@ export function LiveLabView({
               </div>
               <div className="panel-body stack">
                 <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
-                  <select
-                    className="input-box"
-                    style={{ width: "auto", minWidth: 200 }}
+                  <GlassSelect
+                    ariaLabel="选择扫描视频"
+                    align="left"
+                    compact
                     value={gapTarget}
-                    onChange={(e) => setGapTarget(e.target.value)}
-                  >
-                    <option value="pilot">{detail.summary.label}</option>
-                    {uploads.map((u) => (
-                      <option key={u.id} value={u.id}>
-                        {u.original_name}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={setGapTarget}
+                    options={[
+                      { value: "pilot", label: detail.summary.label },
+                      ...uploads.map((u) => ({
+                        value: u.id,
+                        label: u.original_name,
+                      })),
+                    ]}
+                  />
                   <label style={{ display: "flex", alignItems: "center", gap: 10 }}>
                     <span>阈值</span>
                     <input
@@ -660,6 +669,7 @@ export function LiveLabView({
           if (activeJob) onCancelJob(activeJob.id);
         }}
       />
+      </div>
     </div>
   );
 }

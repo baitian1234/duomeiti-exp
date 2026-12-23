@@ -10,7 +10,12 @@ export function BenchmarksView({
   detail: RunDetail;
 }) {
   return (
-    <div style={{ display: "grid", gap: 20 }}>
+    <div style={{ display: "grid", gap: 22 }}>
+      <div className="section-bar">
+        <h1>评测归档</h1>
+        <span className="chip num">{detail.deliverables.length} 项交付物</span>
+      </div>
+
       {benchmarks && (
         <section className="panel">
           <div className="panel-head">

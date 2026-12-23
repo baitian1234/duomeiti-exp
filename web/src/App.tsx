@@ -10,6 +10,7 @@ import {
   Sun,
 } from "@phosphor-icons/react";
 import { api } from "./api";
+import { GlassSelect } from "./components/Primitives";
 import {
   LanQrSheet,
   NoticeToast,
@@ -261,18 +262,16 @@ function StudioShell() {
 
         <div className="dock-right">
           {runs.length > 0 && (
-            <select
-              className="glass-select"
-              aria-label="切换案例"
+            <GlassSelect
+              ariaLabel="切换案例"
               value={selectedRunId}
-              onChange={(e) => setSelectedRunId(e.target.value)}
-            >
-              {runs.map((r) => (
-                <option key={r.id} value={r.id}>
-                  {r.label}
-                </option>
-              ))}
-            </select>
+              onChange={setSelectedRunId}
+              options={runs.map((r) => ({
+                value: r.id,
+                label: r.label,
+                meta: `${r.actual_duration_s.toFixed(0)} 秒`,
+              }))}
+            />
           )}
           <button
             type="button"
