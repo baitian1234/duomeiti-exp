@@ -654,8 +654,8 @@ export function LiveLabView({
                             : ""
                     }`}
                   >
-                    {activeJob.status === "queued" && activeJob.queue_position
-                      ? `排队第 ${activeJob.queue_position} 位`
+                    {activeJob.status === "queued" && (activeJob.ahead_count ?? 0) > 0
+                      ? `前面还有 ${activeJob.ahead_count} 个任务`
                       : activeJob.stage}
                   </span>
                 </div>

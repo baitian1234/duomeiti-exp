@@ -16,6 +16,11 @@ import type { HealthInfo, JobItem, SilentGapResult, UploadItem } from "../types"
 
 const TARGET_PRESETS = [15, 30, 60, 90];
 
+function formatClock(ts: number): string {
+  const d = new Date(ts * 1000);
+  return d.toLocaleTimeString("zh-CN", { hour12: false });
+}
+
 export function MobileUploadView() {
   const [health, setHealth] = useState<HealthInfo | null>(null);
   const [uploads, setUploads] = useState<UploadItem[]>([]);
@@ -353,8 +358,8 @@ export function MobileUploadView() {
                             : ""
                     }`}
                   >
-                    {activeJob.status === "queued" && activeJob.queue_position
-                      ? `排队第 ${activeJob.queue_position} 位`
+                    {activeJob.status === "queued" && (activeJob.ahead_count ?? 0) > 0
+                      ? `前面还有 ${activeJob.ahead_count} 个任务`
                       : activeJob.stage}
                   </span>
                 </div>
@@ -451,8 +456,9 @@ export function MobileUploadView() {
               <span className="chip num">{uploads.length}</span>
             </div>
             <div className="panel-body chrono-list">
-              {uploads.map((u) => {
+              {uploads.map((u, idx) => {
                 const selected = u.id === selectedId;
+                const orderNum = uploads.length - idx;
                 return (
                   <button
                     key={u.id}
@@ -466,13 +472,17 @@ export function MobileUploadView() {
                   >
                     <div className="card-inset-head">
                       <strong style={{ color: "var(--ink)", overflowWrap: "anywhere" }}>
-                        {u.original_name}
+                        #{orderNum} {u.original_name}
                       </strong>
-                      {selected && <span className="chip solid">已选</span>}
+                      {selected ? (
+                        <span className="chip solid">已选</span>
+                      ) : (
+                        <span className="num">{formatClock(u.uploaded_at)}</span>
+                      )}
                     </div>
                     <span className="num" style={{ fontSize: "0.84rem", color: "var(--ink-2)" }}>
                       {formatBytes(u.size_bytes)}
-                      {u.duration_s ? ` ${formatSeconds(u.duration_s)}` : ""}
+                      {u.duration_s ? ` ${formatSeconds(u.duration_s)}` : ""} {formatClock(u.uploaded_at)}
                     </span>
                   </button>
                 );

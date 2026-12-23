@@ -31,6 +31,8 @@ class JobRecord:
     status: str = "queued"  # queued | running | completed | failed | cancelled
     stage: str = "排队等待"
     queue_position: int = 0
+    ahead_count: int = 0
+    running_count: int = 0
     created_at: float = field(default_factory=time.time)
     finished_at: float | None = None
     output_run_id: str | None = None
@@ -49,6 +51,8 @@ class JobRecord:
             "status": self.status,
             "stage": self.stage,
             "queue_position": self.queue_position,
+            "ahead_count": self.ahead_count,
+            "running_count": self.running_count,
             "created_at": self.created_at,
             "finished_at": self.finished_at,
             "output_run_id": self.output_run_id,
@@ -72,13 +76,19 @@ class JobManager:
         self._lock = threading.Lock()
 
     def _refresh_queue_positions_locked(self) -> None:
+        running = sum(1 for r in self._jobs.values() if r.status == "running")
         pos = 1
         alive: list[str] = []
         for jid in self._pending_order:
             rec = self._jobs.get(jid)
             if rec is not None and rec.status == "queued" and not rec._cancel_requested:
                 rec.queue_position = pos
-                rec.stage = f"排队中（第 {pos} 位）" if pos > 1 else "准备执行"
+                rec.running_count = running
+                rec.ahead_count = running + (pos - 1)
+                if rec.ahead_count > 0:
+                    rec.stage = f"前面还有 {rec.ahead_count} 个任务"
+                else:
+                    rec.stage = "即将开始"
                 alive.append(jid)
                 pos += 1
         self._pending_order = alive
@@ -199,6 +209,7 @@ class JobManager:
                 return
             rec.status = "running"
             rec.queue_position = 0
+            rec.ahead_count = 0
             rec.stage = "开始执行"
             self._refresh_queue_positions_locked()
         try:
@@ -209,6 +220,7 @@ class JobManager:
                     rec.stage = "全部完成"
                     rec.finished_at = time.time()
                     rec.logs.append("全部步骤执行完成")
+                self._refresh_queue_positions_locked()
         except Exception as exc:
             with self._lock:
                 if not rec._cancel_requested:
@@ -217,6 +229,7 @@ class JobManager:
                     rec.error = str(exc)
                     rec.finished_at = time.time()
                     rec.logs.append(f"错误：{exc}")
+                self._refresh_queue_positions_locked()
 
     def cancel_job(self, job_id: str) -> dict[str, Any] | None:
         with self._lock:
@@ -321,6 +334,8 @@ class JobManager:
                     "status": snapshot["status"],
                     "stage": snapshot["stage"],
                     "queue_position": snapshot["queue_position"],
+                    "ahead_count": snapshot["ahead_count"],
+                    "running_count": snapshot["running_count"],
                     "output_run_id": snapshot["output_run_id"],
                     "preview_video_url": snapshot["preview_video_url"],
                     "result_summary": snapshot["result_summary"],

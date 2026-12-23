@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import importlib.util
 import ipaddress
 import math
 import os
@@ -672,14 +673,19 @@ def system_capabilities(ctx: WebContext) -> dict[str, Any]:
         has_cuda = bool(torch.cuda.is_available())
     except Exception:
         has_cuda = False
+    has_funclip = (ctx.repo_root / "third_party" / "FunClip").is_dir()
+    has_funasr = importlib.util.find_spec("funasr") is not None
+    has_model_stack = has_funclip and has_funasr
     lan_urls = detect_lan_urls(ctx.port)
-    mode = "full" if (has_cuda or has_http_vlm) else "cpu"
+    mode = "full" if (has_model_stack and (has_cuda or has_http_vlm)) else "cpu"
     return {
         "status": "ok",
         "mode": mode,
         "tools": tools,
         "has_cuda": has_cuda,
         "has_http_vlm": has_http_vlm,
+        "has_funclip": has_funclip,
+        "has_funasr": has_funasr,
         "host": ctx.host,
         "port": ctx.port,
         "local_url": f"http://127.0.0.1:{ctx.port}",

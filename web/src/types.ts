@@ -253,6 +253,8 @@ export interface JobItem {
   status: "queued" | "running" | "completed" | "failed" | "cancelled";
   stage: string;
   queue_position?: number;
+  ahead_count?: number;
+  running_count?: number;
   created_at: number;
   finished_at: number | null;
   output_run_id: string | null;
