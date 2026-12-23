@@ -42,7 +42,15 @@ class JSONModelClient:
     def generate(self, prompt: str, images=()) -> str:
         raise NotImplementedError
 
-    def request(self, response_type: type[BaseModel], prompt: str, images=(), validate=None):
+    def request(
+        self,
+        response_type: type[BaseModel],
+        prompt: str,
+        images=(),
+        validate=None,
+        *,
+        max_pixels: int | None = None,
+    ):
         schema = json.dumps(response_type.model_json_schema(), ensure_ascii=False)
         base = (
             prompt + "\n仅输出符合以下 JSON Schema 的 JSON 对象，不要 Markdown 或解释：\n" + schema
@@ -59,7 +67,10 @@ class JSONModelClient:
                 flush=True,
             )
             try:
-                raw = self.generate(request, images)
+                if max_pixels is not None and isinstance(self, TransformersModelClient):
+                    raw = self.generate(request, images, max_pixels=max_pixels)
+                else:
+                    raw = self.generate(request, images)
                 value = response_type.model_validate(parse_json_response(raw))
                 if validate:
                     validate(value)
@@ -208,7 +219,7 @@ class TransformersModelClient(JSONModelClient):
                 "longest_edge": self.config.max_pixels,
             }
 
-    def generate(self, prompt: str, images=()) -> str:
+    def generate(self, prompt: str, images=(), *, max_pixels: int | None = None) -> str:
         import torch
         from PIL import Image
 
@@ -216,11 +227,17 @@ class TransformersModelClient(JSONModelClient):
         if images and not self.is_vision:
             raise ModelOutputError("当前模型不支持图片；vision 配置必须使用 Qwen-VL")
         if self.is_vision:
+            pixel_budget = max_pixels or self.config.max_pixels
+            if hasattr(self.processor.image_processor, "size"):
+                self.processor.image_processor.size = {
+                    "shortest_edge": 4096,
+                    "longest_edge": pixel_budget,
+                }
             content = []
             for image_index, path in enumerate(images, 1):
                 with Image.open(path) as source:
                     picture = source.convert("RGB")
-                    edge = int(self.config.max_pixels**0.5)
+                    edge = int(pixel_budget**0.5)
                     picture.thumbnail((edge, edge))
                     content.append({"type": "text", "text": f"候选图片 {image_index}："})
                     content.append({"type": "image", "image": picture})

@@ -76,7 +76,7 @@ class SelectionResponse(Record):
 class Clip(Span):
     id: str
     source_id: str
-    sentence_ids: list[str] = Field(min_length=1)
+    sentence_ids: list[str] = Field(default_factory=list)
     transcript: str = Field(min_length=1)
     reason: str
     importance: float = Field(ge=0, le=1)
@@ -102,12 +102,29 @@ class AnalysisResponse(Record):
     key_frame_ids: list[str] = Field(min_length=1, max_length=3)
 
 
+class VerifiedDetail(Record):
+    readings: list[str] = Field(default_factory=list)
+    axes: list[str] = Field(default_factory=list)
+    variables: list[str] = Field(default_factory=list)
+    corrections: list[str] = Field(default_factory=list)
+
+
+class DetailVerificationResponse(Record):
+    readings: list[str] = Field(default_factory=list)
+    axes: list[str] = Field(default_factory=list)
+    variables: list[str] = Field(default_factory=list)
+    corrections: list[str] = Field(default_factory=list)
+    corrected_summary: str = Field(min_length=1)
+    corrected_visual_description: str = Field(min_length=1)
+
+
 class ClipAnalysis(Record):
     clip_id: str
     summary: str
     visual_description: str
     topics: list[str]
     keyframes: list[Keyframe] = Field(min_length=1)
+    verified_details: VerifiedDetail | None = None
 
 
 class Asset(Record):

@@ -12,21 +12,36 @@ else:
 from .asr import FunClipASR, transcript_srt
 from .config import PipelineConfig
 from .io import atomic_json, contained_path, fingerprint, read_json, sha256_file
-from .media import cut_clip, extract_frames, probe_video
+from .media import cut_clip, extract_frames, measure_span_visual_change, probe_video
 from .models import (
     AnalysisResponse,
     Asset,
     Clip,
     ClipAnalysis,
+    DetailVerificationResponse,
     Scene,
     SelectionResponse,
     Storyboard,
     StoryboardDraft,
     Transcript,
+    VerifiedDetail,
 )
-from .prompts import analysis_prompt, selection_prompt, storyboard_prompt
+from .prompts import (
+    analysis_prompt,
+    detail_verification_prompt,
+    needs_detail_verification,
+    selection_prompt,
+    storyboard_prompt,
+)
 from .providers import make_client
-from .timeline import allocate_frames, select_clips, validate_speech_budget
+from .timeline import (
+    allocate_frames,
+    find_silent_gaps,
+    merge_visual_gap_clips,
+    select_clips,
+    validate_scene_chronology,
+    validate_speech_budget,
+)
 
 
 class RunStore:
@@ -161,6 +176,10 @@ def build_storyboard(draft, source, clips, assets, target, config, provenance):
             raise ValueError(
                 f"{item.id} 的 primary_asset_id={item.primary_asset_id} 未包含在 asset_ids={item.asset_ids}；请将完全相同的主画面 ID 加入 asset_ids"
             )
+    if config.enforce_chronological_order:
+        validate_scene_chronology(
+            draft.scenes, clips, assets, tolerance_s=config.chronology_tolerance_seconds
+        )
     frames = allocate_frames([s.duration_s for s in draft.scenes], target, config.fps)
     scenes, cursor = [], 0
     for item, count in zip(draft.scenes, frames):
@@ -282,6 +301,27 @@ def run_pipeline(
             max_clip_s=config.max_clip_seconds,
             padding_s=config.clip_padding_seconds,
         )
+        if config.detect_silent_gaps and config.max_silent_gap_clips > 0:
+            candidate_gaps = find_silent_gaps(
+                clips, source.duration_s, config.min_silent_gap_seconds
+            )
+            scored_gaps: list[tuple[float, float, float]] = []
+            for gap_start, gap_end in candidate_gaps:
+                change = measure_span_visual_change(video, gap_start, gap_end)
+                if change >= config.silent_gap_change_threshold:
+                    scored_gaps.append((gap_start, gap_end, change))
+            if scored_gaps:
+                clips = merge_visual_gap_clips(
+                    clips,
+                    scored_gaps,
+                    source.id,
+                    max_clip_s=config.max_clip_seconds,
+                    max_added=config.max_silent_gap_clips,
+                )
+                print(
+                    f"[clips] 补充 {min(len(scored_gaps), config.max_silent_gap_clips)} 个无旁白画面操作候选片段",
+                    flush=True,
+                )
         clip_key = fingerprint([c.model_dump() for c in clips])
         if not store.valid("clips", clip_key):
             for clip in clips:
@@ -329,12 +369,34 @@ def run_pipeline(
                     {fid: allowed[fid] for fid in response.key_frame_ids}.values(),
                     key=lambda f: f.clip_time_s,
                 )
+                summary = response.summary
+                visual_description = response.visual_description
+                verified_details = None
+                if config.verify_numeric_and_axes and needs_detail_verification(
+                    clip, summary, visual_description
+                ):
+                    print(f"[verify:{clip.id}] 复核数字、单位、坐标轴与控制变量", flush=True)
+                    verification = vision.request(
+                        DetailVerificationResponse,
+                        detail_verification_prompt(clip, selected, summary, visual_description),
+                        images=[root / f.path for f in selected],
+                        max_pixels=config.verify_max_pixels,
+                    )
+                    summary = verification.corrected_summary
+                    visual_description = verification.corrected_visual_description
+                    verified_details = VerifiedDetail(
+                        readings=verification.readings,
+                        axes=verification.axes,
+                        variables=verification.variables,
+                        corrections=verification.corrections,
+                    )
                 analysis = ClipAnalysis(
                     clip_id=clip.id,
-                    summary=response.summary,
-                    visual_description=response.visual_description,
+                    summary=summary,
+                    visual_description=visual_description,
                     topics=response.topics,
                     keyframes=selected,
+                    verified_details=verified_details,
                 )
                 atomic_json(contained_path(root, analysis_path, must_exist=False), analysis)
                 store.commit(name, dependency, [analysis_path] + [f.path for f in frames])

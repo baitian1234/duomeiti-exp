@@ -42,6 +42,14 @@ class PipelineConfig(Record):
     max_clip_seconds: float = Field(default=45, ge=1, le=120)
     clip_padding_seconds: float = Field(default=0.15, ge=0, le=3)
     frames_per_clip: int = Field(default=5, ge=2, le=16)
+    detect_silent_gaps: bool = True
+    min_silent_gap_seconds: float = Field(default=6.0, ge=1.0, le=120.0)
+    silent_gap_change_threshold: float = Field(default=8.0, ge=0.0, le=255.0)
+    max_silent_gap_clips: int = Field(default=6, ge=0, le=50)
+    enforce_chronological_order: bool = True
+    chronology_tolerance_seconds: float = Field(default=1.0, ge=0.0, le=30.0)
+    verify_numeric_and_axes: bool = True
+    verify_max_pixels: int = Field(default=786432, ge=4096)
 
 
 def load_config(path: Path | None) -> PipelineConfig:

@@ -3,6 +3,7 @@
 import json
 import math
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -25,6 +26,33 @@ WORKER = Path(__file__).with_name("cosyvoice_worker.py")
 class SceneText(Record):
     narration: str | None = Field(default=None, min_length=1)
     spoken: str | None = Field(default=None, min_length=1)
+
+
+def normalize_spoken_text(text: str) -> str:
+    """Convert raw scientific symbols and units into natural spoken Chinese for TTS."""
+    spoken = text.strip()
+    replacements = [
+        (r"\bv\s*[-–—]\s*t\b", "速度与时间"),
+        (r"\ba\s*[-–—]\s*F\b", "加速度与外力"),
+        (r"\ba\s*[-–—]\s*[Mm]\b", "加速度与质量"),
+        (r"\bm_eff\b", "有效质量"),
+        (r"\bm1\b", "m一"),
+        (r"\bm2\b", "m二"),
+        (r"(\d+(?:\.\d+)?)\s*m/s²", r"\1米每二次方秒"),
+        (r"(\d+(?:\.\d+)?)\s*m/s", r"\1米每秒"),
+        (r"(\d+(?:\.\d+)?)\s*kg\b", r"\1千克"),
+        (r"(\d+(?:\.\d+)?)\s*mg\b", r"\1毫克"),
+        (r"(\d+(?:\.\d+)?)\s*g\b", r"\1克"),
+        (r"(\d+(?:\.\d+)?)\s*cm\b", r"\1厘米"),
+        (r"(\d+(?:\.\d+)?)\s*mm\b", r"\1毫米"),
+        (r"(\d+(?:\.\d+)?)\s*N\b", r"\1牛"),
+        (r"\s*=\s*", "等于"),
+        (r"\s*\+\s*", "加"),
+        (r"\s*×\s*", "乘"),
+    ]
+    for pattern, repl in replacements:
+        spoken = re.sub(pattern, repl, spoken)
+    return re.sub(r"\s{2,}", " ", spoken).strip()
 
 
 def synthesize(jobs, reference, reference_text, python, cosyvoice_root, model_dir):
@@ -144,7 +172,7 @@ def narrate(args):
     for scene in scenes:
         override = overrides.get(scene["id"], SceneText())
         scene["narration"] = (override.narration or scene["narration"]).strip()
-        spoken = (override.spoken or scene["narration"]).strip()
+        spoken = (override.spoken or normalize_spoken_text(scene["narration"])).strip()
         if not scene["narration"] or not spoken:
             raise ValueError(f"讲稿不能为空：{scene['id']}")
         spoken_lines.append(spoken)

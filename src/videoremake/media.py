@@ -2,8 +2,11 @@ import json
 import math
 import shutil
 import subprocess
+import tempfile
 from fractions import Fraction
 from pathlib import Path
+
+from PIL import Image
 
 from .io import contained_path, sha256_file
 from .models import Keyframe, SourceVideo
@@ -176,3 +179,53 @@ def extract_frames(
             )
         )
     return frames
+
+
+def measure_span_visual_change(
+    source: Path, start_s: float, end_s: float, sample_count: int = 4
+) -> float:
+    """Measure max mean L1 luminance change (0..255) across sampled frames in a video span."""
+    if end_s <= start_s or sample_count < 2:
+        return 0.0
+    duration = end_s - start_s
+    vectors: list[bytes] = []
+    with tempfile.TemporaryDirectory(prefix="videoremake-gap-") as tmp:
+        tmp_dir = Path(tmp)
+        for index in range(sample_count):
+            t_s = start_s + (index + 0.5) * duration / sample_count
+            frame_path = tmp_dir / f"s_{index:02d}.jpg"
+            run_media(
+                [
+                    "ffmpeg",
+                    "-v",
+                    "error",
+                    "-nostdin",
+                    "-y",
+                    "-ss",
+                    f"{t_s:.6f}",
+                    "-i",
+                    str(source.resolve()),
+                    "-frames:v",
+                    "1",
+                    "-vf",
+                    "scale=160:90",
+                    "-q:v",
+                    "4",
+                    "-update",
+                    "1",
+                    str(frame_path),
+                ],
+                timeout=60,
+            )
+            if not frame_path.is_file() or not frame_path.stat().st_size:
+                continue
+            with Image.open(frame_path) as img:
+                vectors.append(img.convert("L").resize((160, 90)).tobytes())
+    if len(vectors) < 2:
+        return 0.0
+
+    def mean_l1(a: bytes, b: bytes) -> float:
+        return sum(abs(x - y) for x, y in zip(a, b, strict=True)) / len(a)
+
+    pairs = list(zip(vectors, vectors[1:])) + [(vectors[0], vectors[-1])]
+    return round(max(mean_l1(a, b) for a, b in pairs), 2)

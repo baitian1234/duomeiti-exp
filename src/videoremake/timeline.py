@@ -154,3 +154,147 @@ def validate_speech_budget(
 ):
     if speech_units(text) > duration_s * max_units_per_second:
         raise ValueError(f"旁白 narration 过长：{duration_s:.2f} 秒无法容纳当前文本，请精简讲稿")
+
+
+def find_silent_gaps(
+    clips: list[Clip], total_duration_s: float, min_gap_s: float = 6.0
+) -> list[tuple[float, float]]:
+    """Return uncovered time intervals >= min_gap_s where no speech-selected clip exists."""
+    if total_duration_s <= 0 or min_gap_s <= 0:
+        return []
+    ordered = sorted(clips, key=lambda c: (c.start_s, c.end_s))
+    gaps: list[tuple[float, float]] = []
+    cursor = 0.0
+    for clip in ordered:
+        if clip.start_s - cursor >= min_gap_s:
+            gaps.append((round(cursor, 3), round(clip.start_s, 3)))
+        cursor = max(cursor, clip.end_s)
+    if total_duration_s - cursor >= min_gap_s:
+        gaps.append((round(cursor, 3), round(total_duration_s, 3)))
+    return gaps
+
+
+def merge_visual_gap_clips(
+    clips: list[Clip],
+    scored_gaps: list[tuple[float, float, float]],
+    source_id: str,
+    *,
+    max_clip_s: float = 45.0,
+    max_added: int = 6,
+) -> list[Clip]:
+    """Insert top-changing silent visual-action gaps chronologically and renumber clip IDs."""
+    if not scored_gaps or max_added <= 0:
+        return clips
+    chosen = sorted(scored_gaps, key=lambda item: (-item[2], item[0]))[:max_added]
+    combined: list[tuple[float, float, dict]] = [
+        (
+            clip.start_s,
+            clip.end_s,
+            {
+                "sentence_ids": clip.sentence_ids,
+                "transcript": clip.transcript,
+                "reason": clip.reason,
+                "importance": clip.importance,
+            },
+        )
+        for clip in clips
+    ]
+    for start_s, end_s, score in chosen:
+        clipped_end = min(end_s, start_s + max_clip_s)
+        if clipped_end <= start_s:
+            continue
+        combined.append(
+            (
+                round(start_s, 3),
+                round(clipped_end, 3),
+                {
+                    "sentence_ids": [],
+                    "transcript": "（无旁白画面操作）",
+                    "reason": f"无旁白画面动作补充（视觉变化度 {score:.1f}）",
+                    "importance": round(min(0.85, 0.55 + score / 100.0), 2),
+                },
+            )
+        )
+    combined.sort(key=lambda item: (item[0], item[1]))
+    return [
+        Clip(
+            id=f"clip_{index:04d}",
+            source_id=source_id,
+            start_s=start_s,
+            end_s=end_s,
+            sentence_ids=meta["sentence_ids"],
+            transcript=meta["transcript"],
+            reason=meta["reason"],
+            importance=meta["importance"],
+            video_path=f"clips/clip_{index:04d}.mp4",
+        )
+        for index, (start_s, end_s, meta) in enumerate(combined, 1)
+    ]
+
+
+def scene_anchor_time(scene, clips_by_id: dict, assets_by_id: dict) -> float:
+    """Resolve a scene's primary anchor timestamp (seconds) in the original source video."""
+    primary_id = (
+        scene.primary_asset_id if hasattr(scene, "primary_asset_id") else scene["primary_asset_id"]
+    )
+    primary = assets_by_id.get(primary_id)
+    if primary is not None:
+        return float(
+            primary.source_start_s
+            if hasattr(primary, "source_start_s")
+            else primary["source_start_s"]
+        )
+    clip_ids = (
+        scene.source_clip_ids if hasattr(scene, "source_clip_ids") else scene["source_clip_ids"]
+    )
+    starts = [
+        float(
+            clips_by_id[cid].start_s
+            if hasattr(clips_by_id[cid], "start_s")
+            else clips_by_id[cid]["start_s"]
+        )
+        for cid in clip_ids
+        if cid in clips_by_id
+    ]
+    return min(starts) if starts else 0.0
+
+
+def validate_scene_chronology(
+    scenes: list, clips: list, assets: list, tolerance_s: float = 1.0
+) -> None:
+    """Reject storyboards that reverse dependent procedural steps relative to source timestamps."""
+    clips_by_id = {(c.id if hasattr(c, "id") else c["id"]): c for c in clips}
+    assets_by_id = {(a.id if hasattr(a, "id") else a["id"]): a for a in assets}
+    prev_id: str | None = None
+    prev_time: float | None = None
+    for scene in scenes:
+        sid = scene.id if hasattr(scene, "id") else scene["id"]
+        anchor = scene_anchor_time(scene, clips_by_id, assets_by_id)
+        if prev_time is not None and anchor + tolerance_s < prev_time:
+            raise ValueError(
+                f"分镜步骤顺序倒置：{sid}（原视频 {anchor:.2f}s）排在 {prev_id}（原视频 {prev_time:.2f}s）之后；"
+                "具有前后依赖的操作必须按原视频时间先后排列"
+            )
+        prev_id, prev_time = sid, anchor
+
+
+def reorder_scenes_chronologically(scenes: list, clips: list, assets: list, fps: int) -> list:
+    """Return scenes sorted monotonically by source video timestamp with recomputed start_frame."""
+    clips_by_id = {(c.id if hasattr(c, "id") else c["id"]): c for c in clips}
+    assets_by_id = {(a.id if hasattr(a, "id") else a["id"]): a for a in assets}
+    ordered = sorted(
+        enumerate(scenes),
+        key=lambda item: (scene_anchor_time(item[1], clips_by_id, assets_by_id), item[0]),
+    )
+    rebuilt = []
+    cursor = 0
+    for _, scene in ordered:
+        if hasattr(scene, "model_copy"):
+            rebuilt.append(scene.model_copy(update={"start_frame": cursor}))
+            cursor += scene.duration_frames
+        else:
+            copied = dict(scene)
+            copied["start_frame"] = cursor
+            rebuilt.append(copied)
+            cursor += int(copied["duration_frames"])
+    return rebuilt
