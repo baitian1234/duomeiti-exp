@@ -12,7 +12,7 @@
 |---|---|
 | 片段如何取舍，静态画面中的讲解会不会被漏掉 | [算法与自主实现核对表](docs/implementation.md) · [时间区间实现](src/videoremake/timeline.py) |
 | 声音和画面如何对齐 | [配音时长分配](src/videoremake/narration.py#L112-L120) · [配音回归测试](tests/test_narration.py) |
-| 如何按时间回查原片 | [牛顿与绳波实验预标注](datasets/README.md) · [复核工具](scripts/review_segments.py) |
+| 如何按时间回查原片 | [96 个窗口的剪辑建议与原片定位](datasets/README.md#逐窗剪辑建议) · [预标注与复核工具](scripts/review_segments.py) |
 | 如何复现实验并区分模型输出、编辑稿和测试 | [运行说明](docs/usage.md) · [验证记录](docs/validation.md) |
 
 **一个容易误删讲解的例子**　牛顿实验 135–140 秒的语句没有被语义筛选选中，但仍有两句转写。时间轴模块合并所有转写和入选区间，再寻找值得补看的画面。用 `python -m pytest -q tests/test_quality_guards.py -k newton_gap` 即可从归档数据复核。
@@ -133,7 +133,7 @@ video-remake web --host 0.0.0.0 --port 8000 --extra-runs-dir runs
 ## 代码结构
 
 ```text
-datasets/                   两部实验原片的信号预标注、来源清单和复核规范
+datasets/                   两部实验原片的来源清单、信号预标注、剪辑建议和复核规范
 src/videoremake/             Python 流水线、模型接入、CosyVoice3 配音、Web 后端与数据契约
 web/                        React + TypeScript 交互展示与实时校验前端（`web/dist/` 为构建产物）
 scripts/                    安装、部署、案例重建、配音、双卡分片与动画准备入口

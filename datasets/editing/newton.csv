@@ -1,0 +1,57 @@
+start_s,end_s,剪辑建议,原片画面与声音,理由与剪法,source_id,原片定位
+0.0,5.0,压缩,黑底白字显示一维运动学实验名称，旁白报出牛顿第二运动实验。,保留实验名，缩短黑场和标题停留，让观众尽快看到实验对象。,source_bcaf3b3e4476,https://www.youtube.com/watch?v=gBmomABLBMc&t=0s
+5.0,10.0,压缩,片名转到仪器介绍，镜头展示长 1.6 米的铝制轨道。,用轨道全景配长度标注，合并单独的仪器标题。,source_bcaf3b3e4476,https://www.youtube.com/watch?v=gBmomABLBMc&t=5s
+10.0,15.0,压缩,从轨道切到蓝白滑车，旁白报出滑车名称后停顿。,滑车在校正时还会出现，留一段能辨认车体的特写即可。,source_bcaf3b3e4476,https://www.youtube.com/watch?v=gBmomABLBMc&t=10s
+15.0,20.0,保留,智能滑轮特写中，图上用指示线标出光电闸。,保留标注出现的过程，后面接线时要能分辨滑轮和检测部件。,source_bcaf3b3e4476,https://www.youtube.com/watch?v=gBmomABLBMc&t=15s
+20.0,25.0,压缩,画面先给出 SW750 接口盒正面，随后切到砝码等配件。,保留接口盒型号和端口位置，砝码介绍并到下一幅配件图。,source_bcaf3b3e4476,https://www.youtube.com/watch?v=gBmomABLBMc&t=20s
+25.0,30.0,压缩,配件平铺，旁白依次点到挂钩、细线和橡皮圈。,用同一张有名称的近景讲清连接材料，省去逐件报名前后的停顿。,source_bcaf3b3e4476,https://www.youtube.com/watch?v=gBmomABLBMc&t=25s
+30.0,35.0,压缩,旁白提到水平仪，接着出现电子秤的正面。,水平仪和秤稍后都有实操，保留辨认外形的画面后接校正。,source_bcaf3b3e4476,https://www.youtube.com/watch?v=gBmomABLBMc&t=30s
+35.0,40.0,压缩,实验前校正的标题转入轨道近景，画面出现水平仪小窗。,缩短章节标题，从放置水平仪的说明接入调平动作。,source_bcaf3b3e4476,https://www.youtube.com/watch?v=gBmomABLBMc&t=35s
+40.0,45.0,保留,手在轨道下方转动螺丝，小窗同步显示水平仪气泡。,操作和读数同时出现，观众可看出如何根据气泡位置调整轨道。,source_bcaf3b3e4476,https://www.youtube.com/watch?v=gBmomABLBMc&t=40s
+45.0,50.0,保留,调平后把滑车放上轨道，旁白开始说明怎样检查。,保留从看气泡到放车验证的衔接，让下一段静止画面有明确目的。,source_bcaf3b3e4476,https://www.youtube.com/watch?v=gBmomABLBMc&t=45s
+50.0,55.0,保留,松手观察滑车是否向一侧滑动，旁白说明偏滑时要重新调平。,必须留出观察时间，才能判断松手后车体有没有自行移动。,source_bcaf3b3e4476,https://www.youtube.com/watch?v=gBmomABLBMc&t=50s
+55.0,60.0,压缩,滑车继续静止，旁白补充反复调整到滑车不动为止。,保留“滑车不动”这个合格条件，缩短已经稳定后的等待。,source_bcaf3b3e4476,https://www.youtube.com/watch?v=gBmomABLBMc&t=55s
+60.0,65.0,压缩,静止的滑车镜头切到手持细线，旁白开始说明取线。,删去校正结束的过渡语，从展示所取细线处进入连接步骤。,source_bcaf3b3e4476,https://www.youtube.com/watch?v=gBmomABLBMc&t=60s
+65.0,70.0,保留,示范者展开细线两端，说明两端分别系上橡皮圈。,橡皮圈很小，需让观众看清两个端头，为分别连接车和挂钩做准备。,source_bcaf3b3e4476,https://www.youtube.com/watch?v=gBmomABLBMc&t=65s
+70.0,75.0,保留,手把一端的橡皮圈套在滑车上方的立柱上并固定。,保留套入和固定后的画面，明确细线在车上的着力位置。,source_bcaf3b3e4476,https://www.youtube.com/watch?v=gBmomABLBMc&t=70s
+75.0,80.0,压缩,示范者拿起挂钩和另一端细线，旁白交代另一端的连接对象。,剪短拿取和找线的过程，保留挂钩朝向和接下来的套接动作。,source_bcaf3b3e4476,https://www.youtube.com/watch?v=gBmomABLBMc&t=75s
+80.0,85.0,压缩,没有解说，手指仍在把细线端头套到挂钩上。,保留线端扣入挂钩的近景，剪短手指反复整理细线的部分。,source_bcaf3b3e4476,https://www.youtube.com/watch?v=gBmomABLBMc&t=80s
+85.0,90.0,压缩,示范者继续整理已接上的挂钩，末尾开始讲下一步。,只留接好后的状态，把末尾起句连到跨过滑轮的动作上。,source_bcaf3b3e4476,https://www.youtube.com/watch?v=gBmomABLBMc&t=85s
+90.0,95.0,保留,细线跨过智能滑轮，手开始调整滑轮高低。,走线方向和高度调整是两个连续动作，都得看清才能复现装置。,source_bcaf3b3e4476,https://www.youtube.com/watch?v=gBmomABLBMc&t=90s
+95.0,100.0,保留,侧面特写标出细线位置，解说要求细线与轨道面平行。,保留侧面视角和完整的平行条件，便于判断滑轮高度是否合适。,source_bcaf3b3e4476,https://www.youtube.com/watch?v=gBmomABLBMc&t=95s
+100.0,105.0,保留,平行要求讲完后出现 B 段标题，固定作用力 F，改变总质量 M。,这是第一组实验的控制条件，保留两个量及各自是否变化。,source_bcaf3b3e4476,https://www.youtube.com/watch?v=gBmomABLBMc&t=100s
+105.0,110.0,压缩,B 段标题淡出，电子秤读数为零，开始介绍挂钩和砝码的称量。,接完总质量 M 的读音，保留归零画面，缩短放物前的空镜。,source_bcaf3b3e4476,https://www.youtube.com/watch?v=gBmomABLBMc&t=105s
+110.0,115.0,保留,挂钩和砝码放到秤上，读数为 35.2 g，旁白将其记为 m₂。,保留称量对象、稳定读数和符号，避免把 m₂ 当成单个砝码的质量。,source_bcaf3b3e4476,https://www.youtube.com/watch?v=gBmomABLBMc&t=110s
+115.0,120.0,压缩,秤盘腾空，滑车和车上的砝码一起放上电子秤。,缩短空秤等待，留下整车一起称重的动作，接到下一窗的读数。,source_bcaf3b3e4476,https://www.youtube.com/watch?v=gBmomABLBMc&t=115s
+120.0,125.0,保留,秤上显示 393.8 g，旁白定义 m₁，随后出现总质量公式。,让读数与车侧质量对应，再展示 M = m₁ + m₂ + m_eff。,source_bcaf3b3e4476,https://www.youtube.com/watch?v=gBmomABLBMc&t=120s
+125.0,130.0,压缩,总质量公式停留，旁白依次读出 m₁ 和 m₂ 等项。,把逐项念式并入同一幅公式画面，给下一段有效质量的数值留时间。,source_bcaf3b3e4476,https://www.youtube.com/watch?v=gBmomABLBMc&t=125s
+130.0,135.0,保留,公式仍在，旁白补充 m_eff 的取值为 4.5 g。,保留对公式中额外一项的口头解释，漏加 4.5 g 会改变总质量的计算结果。,source_bcaf3b3e4476,https://www.youtube.com/watch?v=gBmomABLBMc&t=130s
+135.0,140.0,保留,示范者把滑车放在轨道上，用手轻压车体。,保留如何暂时固定滑车的动作，区分准备状态与后面的自由释放。,source_bcaf3b3e4476,https://www.youtube.com/watch?v=gBmomABLBMc&t=135s
+140.0,145.0,保留,镜头转到设备接线，旁白说明光电闸、SW750 和电脑之间的连接。,保留接线位置和设备顺序，便于理解测速信号如何进入电脑。,source_bcaf3b3e4476,https://www.youtube.com/watch?v=gBmomABLBMc&t=140s
+145.0,150.0,压缩,画面转到电脑桌面，旁白要求开启 SW750 接口盒电源。,保留先开电源的提示，缩短桌面等待，接软件启动。,source_bcaf3b3e4476,https://www.youtube.com/watch?v=gBmomABLBMc&t=145s
+150.0,155.0,压缩,启动 DataStudio，软件显示 SW750 接口盒示意图。,保留软件名和设备识别结果，略去启动画面的停留。,source_bcaf3b3e4476,https://www.youtube.com/watch?v=gBmomABLBMc&t=150s
+155.0,160.0,保留,指针移向接口盒示意图中的 1 号数字接点，旁白指明编号。,保留点选位置，后面的速度通道要与该接点对应。,source_bcaf3b3e4476,https://www.youtube.com/watch?v=gBmomABLBMc&t=155s
+160.0,165.0,压缩,弹出传感器列表，示范者选中智能滑轮。,跳过在列表中查找的时间，停在可读出传感器名称的位置。,source_bcaf3b3e4476,https://www.youtube.com/watch?v=gBmomABLBMc&t=160s
+165.0,170.0,压缩,确认传感器后，界面切换到测量项目设置。,保留确认结果和测量页入口，剪去窗口切换的等待。,source_bcaf3b3e4476,https://www.youtube.com/watch?v=gBmomABLBMc&t=165s
+170.0,175.0,保留,在测量页勾选通道 1 的速度，再点左下角图表图标。,保留选择的物理量和作图入口，以免误把其他通道的数据用于分析。,source_bcaf3b3e4476,https://www.youtube.com/watch?v=gBmomABLBMc&t=170s
+175.0,180.0,压缩,图表打开并放大，画面暂时只有空坐标轴。,缩短窗口放大过程，让横纵轴名称与下一段解说一起出现。,source_bcaf3b3e4476,https://www.youtube.com/watch?v=gBmomABLBMc&t=175s
+180.0,185.0,保留,旁白说明速度与时间关系图，随后提示按启动键开始采集。,保留先启动采集、再等待释放的顺序，交代曲线起始段的来历。,source_bcaf3b3e4476,https://www.youtube.com/watch?v=gBmomABLBMc&t=180s
+185.0,190.0,保留,计时开始，右上小窗中手松开滑车，绿色曲线随之上升。,保留释放动作和曲线响应的同步关系，标清加速段从哪里开始。,source_bcaf3b3e4476,https://www.youtube.com/watch?v=gBmomABLBMc&t=185s
+190.0,195.0,保留,滑车碰到缓冲架，曲线在峰值后回落，解说提示停止采集。,碰撞改变运动状态，需看清为何后续拟合只选碰撞前的数据。,source_bcaf3b3e4476,https://www.youtube.com/watch?v=gBmomABLBMc&t=190s
+195.0,200.0,压缩,停止采集后绿色曲线停在屏幕上，末尾开始讲选取数据。,压短停止后的空等，保留选取数据的起句并接到框选动作。,source_bcaf3b3e4476,https://www.youtube.com/watch?v=gBmomABLBMc&t=195s
+200.0,205.0,保留,用方框选中曲线上升段，选中的数据点变黄。,保留框选范围，让观众看出拟合排除了起始等待和碰撞后的回落。,source_bcaf3b3e4476,https://www.youtube.com/watch?v=gBmomABLBMc&t=200s
+205.0,210.0,压缩,图表放大到选中的上升段，散点近似排列成直线。,保留放大后的点列，剪短界面缩放过程，接着演示线性拟合。,source_bcaf3b3e4476,https://www.youtube.com/watch?v=gBmomABLBMc&t=205s
+210.0,215.0,压缩,示范者在上方工具栏打开适配菜单。,保留菜单入口，把寻找选项的时间并到下一步选择线性适配。,source_bcaf3b3e4476,https://www.youtube.com/watch?v=gBmomABLBMc&t=210s
+215.0,220.0,保留,选择线性适配后出现拟合线和参数框，斜率读数为 0.719 m/s²。,保留拟合方式和参数框，让观众能从实际结果中找到斜率。,source_bcaf3b3e4476,https://www.youtube.com/watch?v=gBmomABLBMc&t=215s
+220.0,225.0,保留,旁白说明速度对时间图的斜率 m 就是加速度，随后引出改变车侧质量。,这是从图表得到实验量的关键解释，保留斜率与加速度的对应关系。,source_bcaf3b3e4476,https://www.youtube.com/watch?v=gBmomABLBMc&t=220s
+225.0,230.0,保留,手在滑车上增加砝码，解说说明改变车侧总质量 m₁。,明确这一组只改变车侧配重，与下一组在两侧转移砝码的操作区分开。,source_bcaf3b3e4476,https://www.youtube.com/watch?v=gBmomABLBMc&t=225s
+230.0,235.0,保留,旁白要求共做五次，画面展示 1/a 对 M 的五个数据点。,保留重复次数和两轴变量，解释第一组测得的加速度如何整理成图。,source_bcaf3b3e4476,https://www.youtube.com/watch?v=gBmomABLBMc&t=230s
+235.0,240.0,保留,C 段标题改为固定系统总质量 M，改变作用力 F。,保留第二组的控制条件，明确与上一组实验改变的量不同。,source_bcaf3b3e4476,https://www.youtube.com/watch?v=gBmomABLBMc&t=235s
+240.0,245.0,压缩,标题读完后滑车和挂钩同时入镜，手准备移动砝码。,压短重复报题，保留转移前两侧的配重状态供前后对照。,source_bcaf3b3e4476,https://www.youtube.com/watch?v=gBmomABLBMc&t=240s
+245.0,250.0,保留,把滑车上的一块砝码移到挂钩上，挂钩侧质量 m₂ 改变。,保留同一块砝码从车到钩的全过程，直观说明总质量为何能保持不变。,source_bcaf3b3e4476,https://www.youtube.com/watch?v=gBmomABLBMc&t=245s
+250.0,255.0,保留,转移完成，解说交代共做五次，画面给出 a 对 m₂ 的关系图。,保留第二组结果图和坐标轴，避免与前一组的 1/a 对 M 混淆。,source_bcaf3b3e4476,https://www.youtube.com/watch?v=gBmomABLBMc&t=250s
+255.0,260.0,压缩,开头仍有 a 对 m₂ 的图和解说尾音，随后淡出并进入片尾音乐。,让图和最后一个字完整结束，约 256 秒后切走，署名集中放入片尾。,source_bcaf3b3e4476,https://www.youtube.com/watch?v=gBmomABLBMc&t=255s
+260.0,265.0,删除,黑底滚动致谢列出院系和教师，背景有音乐。,实验说明已结束，可从教学段去掉滚动镜头，将来源和致谢汇入署名页。,source_bcaf3b3e4476,https://www.youtube.com/watch?v=gBmomABLBMc&t=260s
+265.0,270.0,删除,片尾继续列出指导与协助操作人员，只有配乐。,没有新增操作示范，人员信息随完整署名保留，无需逐行滚动。,source_bcaf3b3e4476,https://www.youtube.com/watch?v=gBmomABLBMc&t=265s
+270.0,275.0,删除,协助人员和后期制作单位的名单上移，音乐延续。,将制作单位并入统一片尾，省去名单滚动的时长。,source_bcaf3b3e4476,https://www.youtube.com/watch?v=gBmomABLBMc&t=270s
+275.0,279.010978,删除,最后的后期制作字幕移出，画面趋黑，音乐收尾。,署名另行保留后，可截去余下黑场和音乐尾音。,source_bcaf3b3e4476,https://www.youtube.com/watch?v=gBmomABLBMc&t=275s

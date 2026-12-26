@@ -1,4 +1,5 @@
 import csv
+import json
 from pathlib import Path
 
 import pytest
@@ -26,6 +27,24 @@ def test_public_review_manifest_is_traceable_and_not_ground_truth():
     assert all(r["reviewed"] == 0 for r in report)
     with pytest.raises(ValueError, match="待复核"):
         check(manifest, require_reviewed=True)
+
+
+def test_editing_suggestions_cover_each_source_window_once():
+    root = Path(__file__).parents[1] / "datasets"
+    for record in json.loads((root / "manifest.json").read_text(encoding="utf-8")):
+        original = root / record["annotations"]
+        suggestions = root / "editing" / original.name
+        with original.open(encoding="utf-8", newline="") as src:
+            windows = list(csv.DictReader(src))
+        with suggestions.open(encoding="utf-8", newline="") as edits:
+            rows = csv.DictReader(edits)
+            assert {"review_status", "decision", "reviewer", "note"}.isdisjoint(rows.fieldnames)
+            for window, row in zip(windows, rows, strict=True):
+                for key in ("source_id", "start_s", "end_s"):
+                    assert row[key] == window[key]
+                assert row["剪辑建议"] in {"保留", "压缩", "删除"}
+                assert row["原片画面与声音"].strip() and row["理由与剪法"].strip()
+                assert row["原片定位"] == f"{record['url']}&t={float(window['start_s']):g}s"
 
 
 def test_short_time_energy_does_not_turn_a_click_into_continuous_activity():
