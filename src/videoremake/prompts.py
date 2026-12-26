@@ -9,7 +9,15 @@ DETAIL_VERIFICATION_PATTERN = re.compile(
 
 def needs_detail_verification(clip, summary: str, visual_description: str) -> bool:
     """Detect clips with numbers, units, axes, formulas, or controlled variables needing verification."""
-    # 项目实现 V2：按单位、坐标轴和实验变量触发再次读图，命中规则只说明需要复核。
+    # 【自主实现核对 V2】数字与实验细节的复核触发规则
+    # 输入与输出  片段转写、初次摘要、画面描述 → 是否建议再次读图的布尔值。
+    # 原理  拼接非空文本，匹配“数值 + 单位”或坐标轴、刻度、控制变量等关键词。
+    #       任一来源命中即返回 True，纯数字本身不构成数值与单位的组合。
+    # 设计  同时检查三个来源，避免摘要省略了转写中的量纲时跳过复核。
+    # 边界  此处只筛出疑点。复核开关开启时，由流水线再调用视觉模型核对读数。
+    #       触发次数不能当作纠错次数，若三段文本都缺线索也可能漏检。
+    # 复杂度  拼接总长为 n 的文本占 O(n) 空间。常规匹配近似线性，长数字串缺少单位时，
+    #         正则可能从多个起点重复回溯，最坏耗时可达 O(n²)。
     combined = " ".join(
         part for part in (getattr(clip, "transcript", ""), summary, visual_description) if part
     )

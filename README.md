@@ -11,7 +11,7 @@
 | 想检查什么 | 查看哪里 |
 |---|---|
 | 片段如何取舍，静态画面中的讲解会不会被漏掉 | [算法与自主实现核对表](docs/implementation.md) · [时间区间实现](src/videoremake/timeline.py) |
-| 声音和画面如何对齐 | [配音时长分配](src/videoremake/narration.py#L104) · [配音回归测试](tests/test_narration.py) |
+| 声音和画面如何对齐 | [配音时长分配](src/videoremake/narration.py#L112-L120) · [配音回归测试](tests/test_narration.py) |
 | 如何按时间回查原片 | [牛顿与绳波实验预标注](datasets/README.md) · [复核工具](scripts/review_segments.py) |
 | 如何复现实验并区分模型输出、编辑稿和测试 | [运行说明](docs/usage.md) · [验证记录](docs/validation.md) |
 

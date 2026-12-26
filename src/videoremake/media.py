@@ -185,6 +185,14 @@ def measure_span_visual_change(
     source: Path, start_s: float, end_s: float, sample_count: int = 4
 ) -> float:
     """Measure max mean L1 luminance change (0..255) across sampled frames in a video span."""
+    # 【自主实现核对 V1】用多帧灰度差衡量画面变化
+    # 输入与输出  原视频、起止秒数、采样数 k → 0 到 255 的变化分，保留两位小数。
+    # 原理  在 k 个等分区间中点各取一帧。对 P 个像素计算 D = Σ|Aᵢ − Bᵢ| / P，
+    #       返回相邻帧对与首尾帧对中最大的 D，不足两帧时返回 0。
+    # 设计  相邻帧对反映局部动作，首尾对补充缓慢累积的变化。稀疏取样可能漏掉短动作。
+    # 边界  FFmpeg 定位并抽帧，Pillow 转为 160 × 90 灰度图。本函数负责比较，
+    #       主流程另按阈值决定是否补选。高分也可能来自闪光或转场。
+    # 复杂度  不计视频定位和解码，逐像素比较耗时 O(kP)，缓存灰度帧占用 O(kP) 空间。
     if end_s <= start_s or sample_count < 2:
         return 0.0
     duration = end_s - start_s
@@ -224,7 +232,6 @@ def measure_span_visual_change(
     if len(vectors) < 2:
         return 0.0
 
-    # 项目实现 V1：取帧与灰度化后，逐像素计算绝对差。首尾对补充缓慢变化。
     def mean_l1(a: bytes, b: bytes) -> float:
         return sum(abs(x - y) for x, y in zip(a, b, strict=True)) / len(a)
 

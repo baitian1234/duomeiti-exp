@@ -82,13 +82,21 @@ def timed_captions(
     Punctuation is recovered from the actual narration, not synthesized from
     recognition. Missing words or speech past the scene boundary are errors.
     """
+    # 【自主实现核对 A3】把变速后的词时间映射到字幕帧
+    # 输入与输出  词级时间戳、原稿、帧率、变速倍率、前导时长和幕长 → 分组字幕及帧区间。
+    # 原理  从游标处顺序匹配原稿，恢复词间标点并按标点和容量分组。时间戳 t 的单位为
+    #       100 纳秒，帧位置为 (t / 10⁷ / speed + lead_s) × fps，起点取最近整数，语音终点向上取整。
+    # 设计  结尾最多延长 3 帧，受本幕终点和下条字幕起点限制。词文不符、语音越界或
+    #       字幕不足一帧时报告错误，避免悄悄丢词或造成字幕重叠。
+    # 边界  Edge TTS 提供词时间，FFmpeg 负责音频变速。这里将同一时间变换应用到字幕。
+    # 复杂度  w 个词、原稿长 n。逐词重复转换整篇大小写并搜索，最坏耗时 O(wn)，
+    #         分组时重复统计组长的开销受单条字幕容量限制。
     if not words or speed <= 0 or fps <= 0 or lead_s < 0 or scene_frames <= 0 or capacity < 1:
         raise ValueError("无效的字幕输入")
 
     def meaningful(value):
         return re.sub(r"[\s，。！？；：、,.!?;:—–\-‘’“”\"'（）()]", "", value).casefold()
 
-    # 项目实现 A3：按原稿定位词边界并补回标点，对词时间和声音应用相同变速。
     located, cursor, previous_end = [], 0, 0
     for word in words:
         token = word["text"]

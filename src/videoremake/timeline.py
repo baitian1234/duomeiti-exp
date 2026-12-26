@@ -54,7 +54,15 @@ def select_clips(
     max_clip_s: float = 45,
     padding_s: float = 0.15,
 ) -> list[Clip]:
-    # 项目实现 T1：模型给出句子 ID 和分数。按原片时间戳取完整句，预算不足时跳过整句。
+    # 【自主实现核对 T1】完整句筛选与相邻片段合并
+    # 输入与输出  转写、候选句 ID 与分数、秒数预算 → 按原片时间排序的 Clip 列表。
+    # 原理  每句只保留最高分，按分数降序、起点升序贪心选取。剩余预算不足时
+    #       先撤掉两侧缓冲，仍放不下就跳过整句，避免视频截断而转写保留全文。
+    # 合并  相隔至多 0.25 秒且不超过单段上限时，计算 Δ = 合并跨度 − 两段时长之和。
+    #       Δ 为正代表补入间隙，为负代表消除重叠。更新总时长前再核对预算。
+    # 边界  模型提供候选与评分，本函数决定取舍和边界。贪心策略不保证总分最优。
+    # 复杂度  n 条转写、r 次引用、k 个去重候选，建表与排序为 O(n + r + k log k)。
+    #         连续合并时反复复制并去重 ID 和理由，最坏另需 O(k²) 时间。
     if budget_s <= 0 or max_clip_s <= 0 or padding_s < 0:
         raise ValueError("片段预算、长度和缓冲无效")
     sentences = {s.id: s for s in transcript.sentences}
@@ -130,7 +138,13 @@ def select_clips(
 
 
 def allocate_frames(weights: list[float], target_duration_s: float, fps: int) -> list[int]:
-    # 项目实现 T2：每幕预留一帧，剩余帧按最大余数法分配，舍入不会改变总帧数。
+    # 【自主实现核对 T2】按最大余数法分配整数帧
+    # 输入与输出  n 个正权重、目标秒数和帧率 → 每幕帧数，总和为 F = round(秒数 × fps)。
+    # 原理  先给每幕 1 帧，再按 qᵢ = (F − n) × wᵢ / Σw 分剩余帧。先取整数部分，
+    #       缺额按小数部分从大到小逐帧补齐，余数相同时优先较早的幕。
+    # 设计  对总时长只舍入一次，避免逐幕取整造成片长漂移。F < n 时拒绝分配。
+    # 边界  调用方提供权重，本函数分配帧数。渲染器按结果安排各幕起止时间。
+    # 复杂度  当前推导式为每个权重重算一次总和，耗时 O(n²)，余数排序耗时 O(n log n)。
     total = round(target_duration_s * fps)
     if not weights or total < len(weights) or any(not math.isfinite(w) or w <= 0 for w in weights):
         raise ValueError("分镜数量、时长权重或目标帧数无效")
@@ -167,10 +181,16 @@ def find_silent_gaps(
     sentences: Sequence[Sentence] = (),
 ) -> list[tuple[float, float]]:
     """Return gaps outside selected clips and known ASR spans, not acoustic silence."""
+    # 【自主实现核对 T3】用完整转写排除含讲解的选段空档
+    # 输入与输出  入选片段 C、转写区间 S、片长 T 和最短时长 → 原片空档的起止秒数。
+    # 原理  求 [0,T) 内 C ∪ S 的补集。按起点排序，游标记录已覆盖的最远终点，
+    #       遇到下一段先检查间隙，再推进游标。循环结束后单独检查片尾。
+    # 设计  先扣除全部已识别语句，再逐段检查最短时长。牛顿实验 134.805–140.830 秒
+    #       有两句未入选讲解，扣除后没有连续 6 秒的空档。
+    # 边界  ASR 提供时间戳。缺失转写时仅能找到选段空档，无法据此断言音轨静音。
+    # 复杂度  n 为片段与语句总数，排序 O(n log n)，扫描 O(n)，额外空间 O(n)。
     if total_duration_s <= 0 or min_gap_s <= 0:
         return []
-    # 项目实现 T3：先合并入选片段与全部转写，再对补集执行最短时长过滤。
-    # 被语义筛选淘汰的句子仍占用原片时间。没有转写时只能得到选段空档。
     covered = sorted((s.start_s, s.end_s) for s in (*clips, *sentences))
     gaps: list[tuple[float, float]] = []
     cursor = 0.0
@@ -295,9 +315,17 @@ def validate_scene_chronology(
     scenes: list, clips: list, assets: list, tolerance_s: float = 1.0
 ) -> None:
     """Reject storyboards that reverse dependent procedural steps relative to source timestamps."""
+    # 【自主实现核对 T4】按原片区间校验分镜顺序
+    # 输入与输出  分镜、片段、素材和容差 → 顺序可接受时正常返回，倒置时报告两幕及时间。
+    # 原理  优先取主素材的原片区间，缺失时用来源片段的包围区间。维护已见的最大起点 M，
+    #       当本幕终点 + 容差 < M 时，说明整幕都退到了先前步骤之前。
+    # 设计  比较区间而非只比较起点，允许同一操作的局部关键帧后接覆盖它的全段视频。
+    # 边界  这里只校验来源顺序。显式调用 reorder_scenes_chronologically 才按起点
+    #       稳定重排并累计每幕帧数，重建成片时间轴。时间戳本身不能证明语义依赖。
+    # 复杂度  p 个片段和素材、n 幕、r 次备用片段引用，校验平均 O(p + n + r)，
+    #         单独重排另有 O(n log n) 的排序开销。
     clips_by_id = {(c.id if hasattr(c, "id") else c["id"]): c for c in clips}
     assets_by_id = {(a.id if hasattr(a, "id") else a["id"]): a for a in assets}
-    # 项目实现 T4：比较区间边界，允许同一操作的关键帧和全段镜头重叠。
     prev_id: str | None = None
     prev_start: float | None = None
     for scene in scenes:

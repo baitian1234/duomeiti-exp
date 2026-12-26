@@ -58,9 +58,16 @@ class ReviewRow(Span):
 
 def activity_ratio(pcm: bytes) -> float | None:
     """Share of samples in active 20 ms blocks of mono 16-bit little-endian PCM."""
+    # 【自主实现核对 D1】基于短时均方能量的音频活跃比例
+    # 输入与输出  16 kHz、16 位小端单声道 PCM → 活跃采样点占比，范围 0 到 1。
+    # 原理  每 320 个采样点组成 20 毫秒块。对实际长度 m 的块，若 Σxᵢ² / m 达到
+    #       32768² × 10^(−40/10)，则记为活跃。用平方和比较即可，无需逐块计算对数。
+    # 设计  按实际块长加权，末尾短块不会被当成完整块。每个采样点固定占两字节，
+    #       所以活跃字节数之比等于活跃采样点数之比。空输入返回 None，全零音轨返回 0。
+    # 边界  FFmpeg 负责解码，程序测量能量。环境噪声同样可能越过阈值，结果仅供人工复核。
+    # 复杂度  n 个采样点只遍历一次，耗时 O(n)，固定块长下额外空间为 O(1)。
     if not pcm:
         return None
-    # 项目实现 D1：将 dBFS 换算为均方阈值，按实际采样数加权，保留最后一个短块。
     threshold = 32768**2 * 10 ** (ACTIVE_DBFS / 10)
     active = 0
     for pos in range(0, len(pcm), 2 * BLOCK):
@@ -73,9 +80,16 @@ def activity_ratio(pcm: bytes) -> float | None:
 
 def frame_change(a: bytes, b: bytes) -> tuple[float, float]:
     """Mean absolute channel difference and total variation of 64-bin RGB histograms."""
+    # 【自主实现核对 D2】联合像素差与颜色直方图定位候选切点
+    # 输入与输出  两帧等尺寸 RGB 数据 → 平均绝对差 MAD（0 到 255）和直方图距离（0 到 1）。
+    # 原理  P 个像素共有 3P 个通道值，MAD = Σ|aᵢ − bᵢ| / (3P)。各通道取最高两位，
+    #       共 4³ = 64 个颜色桶。按桶计数计算 Σ|H₁(k) − H₂(k)| / (2P)。
+    # 设计  交换黑白像素的位置会增大 MAD，却不改变直方图。调用方要求同一帧对的
+    #       MAD ≥ 24 且距离 ≥ 0.45，避免把不同帧对的两个峰值拼成一次切换。
+    # 边界  FFmpeg 提供采样帧，Counter 统计桶频数。预标注只产生候选，不能替代人工边界。
+    # 复杂度  平均耗时 O(P + B)，额外空间 O(B)，其中桶数 B 固定为 64。
     if not a or len(a) != len(b) or len(a) % 3:
         raise ValueError("RGB 帧尺寸不一致或数据不完整")
-    # 项目实现 D2：逐通道平均绝对差保留空间信息，联合直方图忽略同色像素的位置变化。
     mad = sum(abs(x - y) for x, y in zip(a, b, strict=True)) / len(a)
 
     def bins(frame):

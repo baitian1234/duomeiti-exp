@@ -6,21 +6,21 @@
 
 ## 如何核对代码
 
-源码用“项目实现 + 编号”标出可检查的处理逻辑。表中区分项目代码、模型推理和信号处理工具。编号描述代码职责，不证明个人作者身份。本分支的代码整理、改动、测试和自动预标注有编程助手参与。课程所要求的学生自主实现范围应按实际开发记录和现场讲解确认。
+源码用“自主实现核对 + 编号”标出可检查的处理逻辑。点击函数名可直接查看对应的多行注释。表中区分项目代码、模型推理和信号处理工具。编号描述代码职责，不证明个人作者身份。本分支的代码整理、改动、测试和自动预标注有编程助手参与。课程所要求的学生自主实现范围应按实际开发记录和现场讲解确认。
 
 | 编号 | 函数 | 代码实际做出的决定 | 验证 |
 |---|---|---|---|
-| T1 | [select_clips](../src/videoremake/timeline.py#L50) | 按重要度去重和排序，预算不足时优先去缓冲，再决定是否跳过整句。重排并合并邻近片段。 | [选段与预算](../tests/test_timeline.py) |
-| T2 | [allocate_frames](../src/videoremake/timeline.py#L132) | 每幕至少一帧，按权重与最大余数分配剩余帧，避免逐幕舍入造成片长漂移。 | [帧数守恒](../tests/test_timeline.py) |
-| T3 | [find_silent_gaps](../src/videoremake/timeline.py#L162) | 合并所有已知语句与已选区间，从原片时间轴取补集，按最短时长过滤。 | [流水线](../tests/test_pipeline.py) · [网页实时扫描](../tests/test_web_api.py) |
-| T4 | [validate_scene_chronology](../src/videoremake/timeline.py#L294) | 按来源时间识别步骤倒置。允许同一操作的关键帧和视频重叠，另提供确定性重排函数。 | [步骤倒置与重叠](../tests/test_quality_guards.py) |
-| V1 | [measure_span_visual_change](../src/videoremake/media.py#L184) | 比较相邻采样帧和首尾帧的灰度差，决定是否补充操作候选。 | [静态与运动样例](../tests/test_quality_guards.py) |
-| V2 | [needs_detail_verification](../src/videoremake/prompts.py#L10) | 发现实验读数、单位、坐标轴等线索后触发高分辨率复读。命中只表示触发，复读仍可能出错。 | [历史误读回归](../tests/test_quality_guards.py) |
-| A1 | [normalize_spoken_text](../src/videoremake/narration.py#L31) | 显示稿保留公式，朗读稿展开符号、单位和变量。 | [公式口语化](../tests/test_quality_guards.py) |
-| A2 | [align_frames](../src/videoremake/narration.py#L104) | 从音频采样数、字幕阅读时间计算下界，在分镜间重新分配余量。 | [音画同步与恢复](../tests/test_narration.py) |
-| A3 | [timed_captions](../src/videoremake/production.py#L71) | 旧制作流程按原稿恢复标点，并在变速后重新计算词边界和字幕帧。 | [时间戳与采样数](../tests/test_production.py) |
-| D1 | [activity_ratio](../src/videoremake/annotation.py#L59) | 从 PCM 计算短时均方能量，保留窗口内活跃采样点占比。 | [短脉冲、尾块与无音轨](../tests/test_annotation.py) |
-| D2 | [frame_change](../src/videoremake/annotation.py#L74) | 同时核对空间变化和颜色分布变化，输出待查切点。 | [颜色重排与跨窗口切换](../tests/test_annotation.py) |
+| T1 | [select_clips](../src/videoremake/timeline.py#L57-L65) | 按重要度去重和排序，预算不足时优先去缓冲，再决定是否跳过整句。重排并合并邻近片段。 | [选段与预算](../tests/test_timeline.py) |
+| T2 | [allocate_frames](../src/videoremake/timeline.py#L141-L147) | 每幕至少一帧，按权重与最大余数分配剩余帧，避免逐幕舍入造成片长漂移。 | [帧数守恒](../tests/test_timeline.py) |
+| T3 | [find_silent_gaps](../src/videoremake/timeline.py#L184-L191) | 合并所有已知语句与已选区间，从原片时间轴取补集，按最短时长过滤。 | [流水线](../tests/test_pipeline.py) · [网页实时扫描](../tests/test_web_api.py) |
+| T4 | [validate_scene_chronology](../src/videoremake/timeline.py#L318-L326) | 按来源时间识别步骤倒置。允许同一操作的关键帧和视频重叠，另提供确定性重排函数。 | [步骤倒置与重叠](../tests/test_quality_guards.py) |
+| V1 | [measure_span_visual_change](../src/videoremake/media.py#L188-L195) | 比较相邻采样帧和首尾帧的灰度差，决定是否补充操作候选。 | [静态与运动样例](../tests/test_quality_guards.py) |
+| V2 | [needs_detail_verification](../src/videoremake/prompts.py#L12-L20) | 发现实验读数、单位、坐标轴等线索后触发高分辨率复读。命中只表示触发，复读仍可能出错。 | [历史误读回归](../tests/test_quality_guards.py) |
+| A1 | [normalize_spoken_text](../src/videoremake/narration.py#L33-L40) | 显示稿保留公式，朗读稿展开符号、单位和变量。 | [公式口语化](../tests/test_quality_guards.py) |
+| A2 | [align_frames](../src/videoremake/narration.py#L112-L120) | 从音频采样数、字幕阅读时间计算下界，在分镜间重新分配余量。 | [音画同步与恢复](../tests/test_narration.py) |
+| A3 | [timed_captions](../src/videoremake/production.py#L85-L93) | 旧制作流程按原稿恢复标点，并在变速后重新计算词边界和字幕帧。 | [时间戳与采样数](../tests/test_production.py) |
+| D1 | [activity_ratio](../src/videoremake/annotation.py#L61-L68) | 从 PCM 计算短时均方能量，保留窗口内活跃采样点占比。 | [短脉冲、尾块与无音轨](../tests/test_annotation.py) |
+| D2 | [frame_change](../src/videoremake/annotation.py#L83-L90) | 同时核对空间变化和颜色分布变化，输出待查切点。 | [颜色重排与跨窗口切换](../tests/test_annotation.py) |
 
 ## 为什么帧差和音频要分开看
 
