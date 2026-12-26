@@ -41,7 +41,9 @@ def prepare_narration_audio(
     # loudnorm may change the sample rate and timestamp origin. Set both before
     # padding, and trim by sample count rather than inherited packet timestamps.
     filters = (
-        f"atempo={speed:.9f},loudnorm=I=-16:TP=-1.5:LRA=7,aresample=48000,asetpts=N/SR/TB,"
+        f"atempo={speed:.9f},loudnorm=I=-16:TP=-1.5:LRA=7,aresample=48000,"
+        # FFmpeg 4.4 needs the mono layout before asetpts, even with output -ac 1.
+        "aformat=channel_layouts=mono,asetpts=N/SR/TB,"
         f"adelay={round(lead_s * 1000)}:all=1,apad,atrim=end_sample={samples},asetpts=N/SR/TB"
     )
     run_media(
@@ -86,6 +88,7 @@ def timed_captions(
     def meaningful(value):
         return re.sub(r"[\s，。！？；：、,.!?;:—–\-‘’“”\"'（）()]", "", value).casefold()
 
+    # 项目实现 A3：按原稿定位词边界并补回标点，对词时间和声音应用相同变速。
     located, cursor, previous_end = [], 0, 0
     for word in words:
         token = word["text"]

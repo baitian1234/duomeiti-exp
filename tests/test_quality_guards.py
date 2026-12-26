@@ -1,5 +1,6 @@
 import json
 import subprocess
+from pathlib import Path
 
 import pytest
 
@@ -18,6 +19,26 @@ from videoremake.timeline import (
     reorder_scenes_chronologically,
     validate_scene_chronology,
 )
+
+
+def test_newton_gap_with_two_unselected_sentences_is_not_silent():
+    pilot = Path(__file__).parents[1] / "examples/nycu-newton/pilot-2026-11-30/visual"
+    transcript = Transcript.model_validate_json((pilot / "transcript.json").read_bytes())
+    clips = [Clip.model_validate(c) for c in json.loads((pilot / "clips.json").read_bytes())]
+    assert (134.805, 140.83) in find_silent_gaps(clips, transcript.duration_s)
+    assert find_silent_gaps(clips, transcript.duration_s, sentences=transcript.sentences) == [
+        (79.315, 89.32),
+        (268.3, 279.01),
+    ]
+
+
+def test_unselected_speech_splits_gap_before_minimum_length_filter():
+    speech = [
+        Sentence(id="b", start_s=12, end_s=14, text="补充"),
+        Sentence(id="a", start_s=6, end_s=13, text="讲解"),
+    ]
+    assert find_silent_gaps([], 20, sentences=speech) == [(0, 6), (14, 20)]
+    assert find_silent_gaps([], 19.9, sentences=speech) == [(0, 6)]
 
 
 def test_silent_gap_detection_distinguishes_active_operation_from_static_screen(tmp_path):

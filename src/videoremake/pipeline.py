@@ -303,7 +303,10 @@ def run_pipeline(
         )
         if config.detect_silent_gaps and config.max_silent_gap_clips > 0:
             candidate_gaps = find_silent_gaps(
-                clips, source.duration_s, config.min_silent_gap_seconds
+                clips,
+                source.duration_s,
+                config.min_silent_gap_seconds,
+                sentences=transcript.sentences,
             )
             scored_gaps: list[tuple[float, float, float]] = []
             for gap_start, gap_end in candidate_gaps:

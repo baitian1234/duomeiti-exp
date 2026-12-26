@@ -6,21 +6,32 @@
 
 ![牛顿实验二维卡通动画示例](docs/assets/newton-cartoon.jpg)
 
+## 从原片到成片，如何检查处理过程
+
+| 想检查什么 | 查看哪里 |
+|---|---|
+| 片段如何取舍，静态画面中的讲解会不会被漏掉 | [算法与自主实现核对表](docs/implementation.md) · [时间区间实现](src/videoremake/timeline.py) |
+| 声音和画面如何对齐 | [配音时长分配](src/videoremake/narration.py#L104) · [配音回归测试](tests/test_narration.py) |
+| 如何按时间回查原片 | [牛顿与绳波实验预标注](datasets/README.md) · [复核工具](scripts/review_segments.py) |
+| 如何复现实验并区分模型输出、编辑稿和测试 | [运行说明](docs/usage.md) · [验证记录](docs/validation.md) |
+
+**一个容易误删讲解的例子**　牛顿实验 135–140 秒的语句没有被语义筛选选中，但仍有两句转写。时间轴模块合并所有转写和入选区间，再寻找值得补看的画面。用 `python -m pytest -q tests/test_quality_guards.py -k newton_gap` 即可从归档数据复核。
+
 ## 技术路线与实现边界
 
 ```text
 原始视频
-  → FunClip / FunASR：语音识别与时间戳
-  → LLM：重要语句筛选
-  → FFmpeg：裁剪片段与提取候选帧
-  → Qwen-VL：多帧理解、图文摘要与关键帧选择
-  → LLM：读取全部摘要，生成讲稿与分镜 JSON
-  → 审稿与动画分镜细化
-  → TTS / 字幕 / Remotion / FFmpeg：成片
+  → 分块转写，统一原片时间坐标
+  → 语句评分、完整句预算选择、邻近片段合并
+  → 核查未覆盖区间，以灰度帧差补选画面操作
+  → 多帧理解和关键帧选择，复核实验数字和坐标轴
+  → 讲稿与分镜生成，校验来源顺序并分配整数帧
+  → 朗读文本规范化、语音合成、采样点与画面对齐
+  → 准备渲染素材，合成有声视频
 ```
 
 - **通用流水线**：真实视频到 `storyboard.json`，支持本地 Transformers 和兼容 Chat Completions 的 HTTP 模型服务；内置**无旁白画面操作候选补充**、**高分辨率数字/单位/坐标轴候选帧二次复核**、**分镜步骤单调时序校验**以及 **TTS 公式口语化规范**。
-- **默认模型**：ModelScope 上的 `Qwen/Qwen3-VL-8B-Instruct`，分别承担筛选、视觉理解和规划，按阶段加载、释放；不进行微调。
+- **外部组件**。FunClip / FunASR 提供带时间戳的语音识别。默认使用未经微调的 `Qwen/Qwen3-VL-8B-Instruct` 完成语句评分、视觉理解和讲稿分镜规划。原讲者合成使用 CosyVoice3，解码和渲染使用 FFmpeg 与 Remotion。详见[依赖和素材来源](THIRD_PARTY_NOTICES.md)。
 - **基础渲染器**：根据分镜加载图片、视频、文字和旁白音频。
 - **牛顿实验案例**：已实现带配音的实拍浓缩版和二维卡通动画版。动画由 Codex 根据核对后的分镜编写，含角色动作、装置运动、镜头和示意图；目前不是任意题材的一键动画生成器。
 - **结果边界**：模型原稿与后期编辑稿分别保存。示例素材重建复用已保存的模型结果，不冒充新一次模型推理。
@@ -30,7 +41,7 @@
 支持 macOS / Linux。需要 Python 3.11+、Node.js 22+、FFmpeg/ffprobe 和 Git；本地渲染需要 Chrome 或 Remotion 管理的浏览器。GPU 环境建议 Python 3.11。
 
 ```bash
-git clone https://github.com/baitian1234/duomeiti-exp.git
+git clone --branch course/implementation-audit https://github.com/baitian1234/duomeiti-exp.git
 cd duomeiti-exp
 python3 -m venv .venv
 source .venv/bin/activate
@@ -67,7 +78,7 @@ python -m videoremake.gpu_scheduler --status runs/gpu-queue.json -- \
 
 `configs/lab-gpu.yaml` 是本地 CUDA 推理示例，不包含连接信息。HTTP 服务配置见 `configs/http.example.yaml`。输入、配置或目标时长改变时使用新输出目录。
 
-若需要**一键完成视觉理解 + 原讲者音色克隆配音**（Fun-CosyVoice3-0.5B-2512），可使用统一的 `remake` 入口（支持共享多卡环境下的 `VIDEO_REMAKE_MAX_MEMORY` 纯显存限额分片，详见 `configs/rtx4090-split.example.yaml` 与 `scripts/run_pilot_split.example.sh`）：
+若需要**串联视觉理解与原讲者音色克隆配音**（Fun-CosyVoice3-0.5B-2512），可使用统一的 `remake` 入口（支持共享多卡环境下的 `VIDEO_REMAKE_MAX_MEMORY` 纯显存限额分片，详见 `configs/rtx4090-split.example.yaml` 与 `scripts/run_pilot_split.example.sh`）：
 
 ```bash
 video-remake remake /path/to/input.mp4 \
@@ -83,7 +94,7 @@ video-remake remake /path/to/input.mp4 \
 
 ### 3. 复现牛顿案例与二维动画
 
-仓库保存了经脱敏的原始模型结果和后期制作计划；原视频、模型权重、音频和 MP4 不随代码分发。
+仓库保存了经脱敏的原始模型结果和后期制作计划；原视频、模型权重和独立配音文件需另行准备。仓库已附一份牛顿实验实测 MP4。
 
 ```bash
 # 下载约 21 MB 的公开原视频并检查 SHA256，重建已有案例素材；不调用模型
@@ -122,6 +133,7 @@ video-remake web --host 0.0.0.0 --port 8000 --extra-runs-dir runs
 ## 代码结构
 
 ```text
+datasets/                   两部实验原片的信号预标注、来源清单和复核规范
 src/videoremake/             Python 流水线、模型接入、CosyVoice3 配音、Web 后端与数据契约
 web/                        React + TypeScript 交互展示与实时校验前端（`web/dist/` 为构建产物）
 scripts/                    安装、部署、案例重建、配音、双卡分片与动画准备入口

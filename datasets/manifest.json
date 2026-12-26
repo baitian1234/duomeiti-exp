@@ -1,0 +1,22 @@
+[
+  {
+    "id": "newton",
+    "title": "牛顿第二运动定律实验",
+    "source": "NYCU OCW · 電子物理系普物教學小組",
+    "url": "https://www.youtube.com/watch?v=gBmomABLBMc",
+    "license": "CC BY-NC-SA 3.0",
+    "sha256": "bcaf3b3e4476e9f507f3ec8d5400a139c3e7bdb549c57c15717affafd6c2e2e3",
+    "duration_s": 279.010978,
+    "annotations": "annotations/newton.csv"
+  },
+  {
+    "id": "wave",
+    "title": "绳波实验",
+    "source": "NYCU OCW · 電子物理系普物教學小組",
+    "url": "https://www.youtube.com/watch?v=A0i-ZfN-d2k",
+    "license": "CC BY-NC-SA 3.0",
+    "sha256": "85786849e29e69b7951eb7475456c578f614dace551f8012efa997b2f83b99eb",
+    "duration_s": 195.35,
+    "annotations": "annotations/wave.csv"
+  }
+]

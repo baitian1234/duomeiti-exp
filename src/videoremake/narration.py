@@ -30,6 +30,7 @@ class SceneText(Record):
 
 def normalize_spoken_text(text: str) -> str:
     """Convert raw scientific symbols and units into natural spoken Chinese for TTS."""
+    # 项目实现 A1：只处理朗读稿，字幕原文仍保留单位与公式。
     spoken = text.strip()
     replacements = [
         (r"\bv\s*[-–—]\s*t\b", "速度与时间"),
@@ -101,8 +102,7 @@ def pcm_frames(path: Path) -> int:
 
 
 def align_frames(scenes, sample_counts, fps):
-    # Keep current scene boundaries if possible. Otherwise borrow from scenes that
-    # have space, leaving every line intact and keeping the original total frames.
+    # 项目实现 A2：语音采样数和字幕阅读时间分别给出下界。优先从余量最大的幕借帧。
     minimum = [
         max(
             1,

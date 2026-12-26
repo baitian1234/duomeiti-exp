@@ -8,6 +8,30 @@ from videoremake.models import Storyboard
 from videoremake.pipeline import run_pipeline
 
 
+def test_unselected_sentence_does_not_trigger_visual_recovery(inputs, tmp_path, monkeypatch):
+    video, transcript, config = inputs
+    data = json.loads(transcript.read_text())
+    data["sentences"].append(
+        {"id": "s000003", "start_s": 3, "end_s": 4, "text": "未被选中的讲解。"}
+    )
+    transcript.write_text(json.dumps(data))
+    config.min_silent_gap_seconds = 1
+    monkeypatch.setattr(
+        "videoremake.pipeline.measure_span_visual_change",
+        lambda *_: pytest.fail("不应扫描有讲解的空档"),
+    )
+    board = run_pipeline(
+        video,
+        tmp_path / "run",
+        2,
+        config,
+        transcript_path=transcript,
+        client_factory=Answers,
+        provenance="fixture",
+    )
+    assert len(board.clips) == 1
+
+
 def test_pipeline_produces_real_media_grounded_storyboard_and_resume(inputs, tmp_path):
     video, transcript, config = inputs
     root = tmp_path / "run"

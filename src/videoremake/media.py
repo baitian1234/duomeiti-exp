@@ -224,6 +224,7 @@ def measure_span_visual_change(
     if len(vectors) < 2:
         return 0.0
 
+    # 项目实现 V1：取帧与灰度化后，逐像素计算绝对差。首尾对补充缓慢变化。
     def mean_l1(a: bytes, b: bytes) -> float:
         return sum(abs(x - y) for x, y in zip(a, b, strict=True)) / len(a)
 

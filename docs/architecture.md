@@ -9,6 +9,7 @@
 | 媒体探测 | `media.py` | 文件 SHA256、时长、分辨率、帧率 |
 | 识别 | `asr.py` → 官方 FunClip `VideoClipper.recog()` | `Transcript`、SRT |
 | 筛选 | `prompts.py`、`providers.py`、`timeline.py` | 真实句子 ID、重要性和 `Clip` |
+| 画面补选 | `timeline.py`、`media.py`、`pipeline.py` | 在完整转写和入选片段都未覆盖的区间中筛出高变化候选 |
 | 裁剪与候选帧 | FFmpeg / `media.py` | MP4、带原片时间的 JPG |
 | 图文理解 | Qwen-VL 多帧输入 | 摘要、画面描述、选中关键帧 |
 | 讲稿与分镜 | 全部已选摘要直接进入 LLM | `Storyboard`、讲稿 |
@@ -37,6 +38,10 @@
 `CartoonVideo.tsx` 编排章时间轴、字幕和音效。`cartoon/art/` 管理可复用绘图，`cartoon/scenes/` 管理章内动作，`motion.ts` 管理物理示意及时间规则。原片资产在动画制作数据中作为来源引用保留，卡通组合不会显示它们。
 
 ## 后期与案例重建
+
+`remake` 将通用流水线的 `visual/storyboard.json` 交给 `narration.py`，调用独立的 CosyVoice3 环境合成声音，按实际采样数调整分镜时长，写入 `narrated/`。渲染仍需单独执行。只需已有分镜配音时可直接使用 `narrate`。
+
+`scripts/review_segments.py` 从独立的原片路径计算复核表，不调用模型，不修改生产选段。信号计算与在线补选的差异见[实现索引](implementation.md)。
 
 `build_newton_production.py` 读取审阅后的 `production-plan.json`，生成 TTS 和词级时间边界。音频变速与字幕使用同一映射，48 kHz 采样数保证音频与幕长对齐。`prepare_newton_cartoon.py` 复制已验证的旁白，再添加原创提示音和动画计划。
 

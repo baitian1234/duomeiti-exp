@@ -9,6 +9,7 @@ DETAIL_VERIFICATION_PATTERN = re.compile(
 
 def needs_detail_verification(clip, summary: str, visual_description: str) -> bool:
     """Detect clips with numbers, units, axes, formulas, or controlled variables needing verification."""
+    # 项目实现 V2：按单位、坐标轴和实验变量触发再次读图，命中规则只说明需要复核。
     combined = " ".join(
         part for part in (getattr(clip, "transcript", ""), summary, visual_description) if part
     )

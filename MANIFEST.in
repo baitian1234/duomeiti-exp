@@ -3,6 +3,8 @@ include pyproject.toml requirements-gpu.txt third_party.lock.json
 recursive-include scripts *.py
 recursive-include configs *.yaml
 recursive-include examples *.json *.md *.srt
+include datasets/README.md datasets/manifest.json
+include datasets/annotations/newton.csv datasets/annotations/wave.csv
 recursive-include docs *.md *.json *.jpg
 recursive-include tests *.py
 include remotion/package.json remotion/package-lock.json remotion/tsconfig.json remotion/.prettierrc.json

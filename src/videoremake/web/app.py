@@ -25,7 +25,7 @@ from ..media import (
     probe_video,
     run_media,
 )
-from ..models import Asset, Clip, Scene, Storyboard
+from ..models import Asset, Clip, Scene, Storyboard, Transcript
 from ..narration import normalize_spoken_text
 from ..timeline import (
     MAX_SPEECH_UNITS_PER_SECOND,
@@ -704,7 +704,22 @@ def create_app(ctx: WebContext | None = None) -> FastAPI:
         source = board.sources[0]
         if desc.source_video is not None and desc.source_video.is_file():
             speech_clips = [c for c in board.clips if c.sentence_ids]
-            raw_gaps = find_silent_gaps(speech_clips, source.duration_s, payload.min_gap_s)
+            transcript_path = desc.visual_root / "transcript.json" if desc.visual_root else None
+            sentences = []
+            if transcript_path and transcript_path.is_file():
+                try:
+                    transcript = Transcript.model_validate(read_json(transcript_path))
+                except (ValueError, OSError) as exc:
+                    raise HTTPException(status_code=422, detail="无法读取有效的转写文件") from exc
+                if (
+                    transcript.source_id != source.id
+                    or abs(transcript.duration_s - source.duration_s) > 0.1
+                ):
+                    raise HTTPException(status_code=422, detail="转写与分镜的原片不匹配")
+                sentences = transcript.sentences
+            raw_gaps = find_silent_gaps(
+                speech_clips, source.duration_s, payload.min_gap_s, sentences=sentences
+            )
             evaluated = []
             for start_s, end_s in raw_gaps:
                 change = measure_span_visual_change(desc.source_video, start_s, end_s)
@@ -722,6 +737,7 @@ def create_app(ctx: WebContext | None = None) -> FastAPI:
                 "duration_s": round(source.duration_s, 2),
                 "threshold": payload.threshold,
                 "live_computed": True,
+                "basis": "transcript_and_clips" if sentences else "clips_only",
                 "gaps": evaluated,
             }
 

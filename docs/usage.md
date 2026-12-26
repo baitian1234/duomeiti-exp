@@ -14,6 +14,10 @@
 | `vision.model` / `model_path` | ModelScope 模型 ID 或已下载 Qwen-VL 目录 |
 | `selection_multiplier` | 入选素材时长预算相对成片目标的倍数 |
 | `max_clip_seconds` | 单段素材上限，默认 45 秒 |
+| `detect_silent_gaps` | 默认开启。根据完整 ASR 句子和选段找未覆盖区间，无法排除语音漏识别 |
+| `min_silent_gap_seconds` | 对扣除所有转写区间后的每个连续空档单独计时，默认 6 秒 |
+| `silent_gap_change_threshold` | 默认灰度变化阈值 8.0，与离线复核表的 RGB 指标分别计算 |
+| `max_silent_gap_clips` | 最多补选 6 段，按视觉变化得分排序 |
 | `frames_per_clip` | 每段候选图片数，默认 5 |
 | `max_context_chars` | 文本上下文预算，超过时报错 |
 | `max_new_tokens` | 单次输出上限，截断时明确提示 |
@@ -53,6 +57,8 @@ Python `models.py` 为类型来源，`video-remake schema` 导出 `remotion/sche
 `run --transcript path.json` 可以跳过 ASR。转写必须符合 `Transcript` 类型，`source_id` 和 `duration_s` 与 `probe_video` 输出一致；句子有唯一 ID、真实秒级时间戳和原文。导入只改变识别来源，不自动代表通过真实 ASR 验收。
 
 ## 错误与恢复
+
+比较新旧规则时使用不同的输出目录，保留原始模型稿。网页实时扫描在能找到匹配转写时采用相同的排除逻辑，结果的 `basis` 为 `transcript_and_clips`。缺少转写的旧案例以 `clips_only` 表示选段空档。未挂载原片时 `live_computed=false` 表示历史记录。上传文件的快速扫描只测固定窗口的画面变化。详见[预标注工具使用方法](../datasets/README.md)。
 
 错误阶段和原因保存在 `state.json`。修复环境或服务后使用完全相同的命令加 `--resume`。产物缺失或哈希不符会重建相关阶段；上游内容变化后依赖它的下游阶段重新计算。
 

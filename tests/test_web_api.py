@@ -42,6 +42,31 @@ def test_health_and_runs_catalog(tmp_path: Path):
     assert body["media"]["remade_video_url"] == "/api/runs/nycu-newton-v2/media/remade"
 
 
+def test_live_scan_respects_unselected_transcript(tmp_path, monkeypatch):
+    folder = tmp_path / "runs/nycu-newton-input"
+    folder.mkdir(parents=True)
+    (folder / "input.mp4").touch()
+    monkeypatch.setattr("videoremake.web.app.measure_span_visual_change", lambda *args: 11.0)
+    res = make_client(tmp_path).post("/api/lab/silent-gaps", json={"run_id": "nycu-newton-v2"})
+    assert res.status_code == 200
+    assert res.json()["live_computed"]
+    assert res.json()["basis"] == "transcript_and_clips"
+    assert [g["end_s"] for g in res.json()["gaps"]] == [89.32, 279.01]
+
+
+def test_live_scan_rejects_unreadable_transcript(tmp_path, monkeypatch):
+    from videoremake.web import app as web_app
+
+    desc = web_app.get_run_descriptor(WebContext.from_defaults(runs_dir=tmp_path), "nycu-newton-v2")
+    desc.source_video = tmp_path / "input.mp4"
+    desc.source_video.touch()
+    desc.visual_root = tmp_path
+    (tmp_path / "transcript.json").write_text("{}")
+    monkeypatch.setattr(web_app, "get_run_descriptor", lambda *args: desc)
+    res = make_client(tmp_path).post("/api/lab/silent-gaps", json={"run_id": "nycu-newton-v2"})
+    assert res.status_code == 422
+
+
 def test_media_range_streaming_and_asset_containment(tmp_path: Path):
     client = make_client(tmp_path)
     resp = client.get("/api/runs/nycu-newton-v2/media/remade", headers={"Range": "bytes=0-1023"})

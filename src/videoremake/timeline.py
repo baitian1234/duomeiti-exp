@@ -1,5 +1,6 @@
 import math
 import re
+from collections.abc import Sequence
 
 from .models import Clip, SelectionItem, Sentence, Transcript
 
@@ -53,6 +54,7 @@ def select_clips(
     max_clip_s: float = 45,
     padding_s: float = 0.15,
 ) -> list[Clip]:
+    # 项目实现 T1：模型给出句子 ID 和分数。按原片时间戳取完整句，预算不足时跳过整句。
     if budget_s <= 0 or max_clip_s <= 0 or padding_s < 0:
         raise ValueError("片段预算、长度和缓冲无效")
     sentences = {s.id: s for s in transcript.sentences}
@@ -128,6 +130,7 @@ def select_clips(
 
 
 def allocate_frames(weights: list[float], target_duration_s: float, fps: int) -> list[int]:
+    # 项目实现 T2：每幕预留一帧，剩余帧按最大余数法分配，舍入不会改变总帧数。
     total = round(target_duration_s * fps)
     if not weights or total < len(weights) or any(not math.isfinite(w) or w <= 0 for w in weights):
         raise ValueError("分镜数量、时长权重或目标帧数无效")
@@ -157,18 +160,26 @@ def validate_speech_budget(
 
 
 def find_silent_gaps(
-    clips: list[Clip], total_duration_s: float, min_gap_s: float = 6.0
+    clips: list[Clip],
+    total_duration_s: float,
+    min_gap_s: float = 6.0,
+    *,
+    sentences: Sequence[Sentence] = (),
 ) -> list[tuple[float, float]]:
-    """Return uncovered time intervals >= min_gap_s where no speech-selected clip exists."""
+    """Return gaps outside selected clips and known ASR spans, not acoustic silence."""
     if total_duration_s <= 0 or min_gap_s <= 0:
         return []
-    ordered = sorted(clips, key=lambda c: (c.start_s, c.end_s))
+    # 项目实现 T3：先合并入选片段与全部转写，再对补集执行最短时长过滤。
+    # 被语义筛选淘汰的句子仍占用原片时间。没有转写时只能得到选段空档。
+    covered = sorted((s.start_s, s.end_s) for s in (*clips, *sentences))
     gaps: list[tuple[float, float]] = []
     cursor = 0.0
-    for clip in ordered:
-        if clip.start_s - cursor >= min_gap_s:
-            gaps.append((round(cursor, 3), round(clip.start_s, 3)))
-        cursor = max(cursor, clip.end_s)
+    for start, end in covered:
+        if start >= total_duration_s:
+            break
+        if start - cursor >= min_gap_s:
+            gaps.append((round(cursor, 3), round(start, 3)))
+        cursor = max(cursor, end)
     if total_duration_s - cursor >= min_gap_s:
         gaps.append((round(cursor, 3), round(total_duration_s, 3)))
     return gaps
@@ -286,6 +297,7 @@ def validate_scene_chronology(
     """Reject storyboards that reverse dependent procedural steps relative to source timestamps."""
     clips_by_id = {(c.id if hasattr(c, "id") else c["id"]): c for c in clips}
     assets_by_id = {(a.id if hasattr(a, "id") else a["id"]): a for a in assets}
+    # 项目实现 T4：比较区间边界，允许同一操作的关键帧和全段镜头重叠。
     prev_id: str | None = None
     prev_start: float | None = None
     for scene in scenes:
