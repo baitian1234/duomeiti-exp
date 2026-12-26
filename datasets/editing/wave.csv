@@ -1,4 +1,4 @@
-start_s,end_s,剪辑建议,原片画面与声音,理由与剪法,source_id,原片定位
+start_s,end_s,人工核对结果,原片画面与声音,理由与剪法,source_id,原片定位
 0.0,5.0,删除,仪器画面配合彩色图形转场，只有片头音乐。,这段没有出现绳波实验的题目或操作，教学版可直接从本实验标题开始。,source_85786849e29e,https://www.youtube.com/watch?v=A0i-ZfN-d2k&t=0s
 5.0,10.0,删除,红色背景上显示普通物理实验系列标题，音乐继续。,系列名可随来源一并注明，跳过通用片头能更快进入实验五。,source_85786849e29e,https://www.youtube.com/watch?v=A0i-ZfN-d2k&t=5s
 10.0,15.0,压缩,转场后出现实验五「绳波」的标题，旁白报出实验名。,保留口播和清晰的题名，缩短标题出现前的图形过渡。,source_85786849e29e,https://www.youtube.com/watch?v=A0i-ZfN-d2k&t=10s

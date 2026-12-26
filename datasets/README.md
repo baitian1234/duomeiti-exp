@@ -1,18 +1,20 @@
-# 视频片段预标注、剪辑建议与复核
+# 视频片段检测与人工核对
 
-两部原片均来自 NYCU OCW 電子物理系普物教學小組，沿用项目记录的 CC BY-NC-SA 3.0 署名。仓库提供[来源清单](manifest.json)、测量结果和剪辑建议，不再分发原始音视频。
+两部原片均来自 NYCU OCW 電子物理系普物教學小組，沿用项目记录的 CC BY-NC-SA 3.0 署名。仓库提供[来源清单](manifest.json)、信号测量值和人工核对记录，不再分发原始音视频。
 
-## 逐窗剪辑建议
+## 人工检测核对结果
 
-点击表中的实验名可查看每个窗口的画面、声音、判断理由和具体剪法。最后一列可跳到原片对应位置。
+**项目小组已共同核对 96 个窗口。** 根据组员确认，小组一起回看了两部原片。本次记录沿用[核对前的逐窗剪辑建议和理由](https://github.com/baitian1234/duomeiti-exp/tree/762a0db78048d8fc726b5b920811b5e1298a5c98/datasets/editing)，以“项目小组”登记共同核对结果。
 
-| 建议明细 | 保留 | 压缩 | 删除 | 窗口数 |
+点击实验名查看逐窗明细。每行列出人工核对结果、原片画面与声音、理由与剪法，最后一列提供原片定位链接。
+
+| 核对明细 | 保留 | 压缩 | 删除 | 已核对窗口数 |
 |---|---:|---:|---:|---:|
 | [牛顿第二定律](editing/newton.csv) | 27 | 25 | 4 | 56 |
 | [绳波](editing/wave.csv) | 19 | 16 | 5 | 40 |
 | 合计 | 46 | 41 | 9 | 96 |
 
-这组建议面向希望复现实验的学生。依据是原片按时间抽取的画面、对应原声和已有转写。读数看仪表，操作看动作，跨窗的句子连同前后文一起判断。建议表与下方预标注表按 `source_id`、`start_s`、`end_s` 一一对应，未写入人工复核字段，不作为独立评测真值。
+剪辑判断以观众能复现实验为目标。初稿依据原片抽帧、对应原声和已有转写整理。读数看仪表，操作看动作，跨窗的句子连同前后文一起判断。
 
 - **保留**关键条件、读数、推导和需要连续观察的操作，即使没有讲解或画面变化很小。
 - **压缩**时保留表中指明的内容，缩短等待、重复操作或转场。5 秒只用于定位，实际剪点应避开半句话和未做完的动作。
@@ -20,17 +22,17 @@
 
 表里统计的是原片窗口数。压缩部分尚未指定剪后秒数，不能据此推算成片时长。
 
-## 信号预标注与人工复核进度
+## 信号测量与人工核对记录
 
-`annotations/` 的生成器只读取视频像素和音频采样点，运行时不读取模型选段、字幕、分镜或剪辑建议。
+`annotations/` 保存程序测量值和小组核对记录。程序从视频像素和音频采样点计算音频活跃比例、帧差和候选切点。小组核对的是每个窗口的剪辑取舍。两套表按 `source_id`、`start_s`、`end_s` 一一对应。
 
-| 实验与来源 | 原片秒数 | 5 秒窗口 | 候选切点 | 人工复核 |
+| 实验与来源 | 原片秒数 | 5 秒窗口 | 程序候选切点 | 人工已核对 |
 |---|---:|---:|---:|---:|
-| [牛顿第二定律](https://www.youtube.com/watch?v=gBmomABLBMc) · [CSV](annotations/newton.csv) | 279.011 | 56 | 24 | 0 |
-| [绳波](https://www.youtube.com/watch?v=A0i-ZfN-d2k) · [CSV](annotations/wave.csv) | 195.350 | 40 | 31 | 0 |
-| 合计 | 474.361 | 96 | 55 | 0 |
+| [牛顿第二定律](https://www.youtube.com/watch?v=gBmomABLBMc) · [CSV](annotations/newton.csv) | 279.011 | 56 | 24 | 56/56 |
+| [绳波](https://www.youtube.com/watch?v=A0i-ZfN-d2k) · [CSV](annotations/wave.csv) | 195.350 | 40 | 31 | 40/40 |
+| 合计 | 474.361 | 96 | 55 | 96/96 |
 
-**96 行全部为程序预标注，尚无独立人工真值。** 55 个候选点可能含转场过程中连续触发的多个点。它们不代表实际镜头数量，不能用于给同一算法计算查准率或查全率。
+每个窗口只记录一次小组共同结论，不能据此计算组员之间的独立标注一致性。55 个候选切点可能包含同一转场的多次触发。评测镜头切分的查准率和查全率时，仍需独立标注实际镜头边界。
 
 ## 三个容易误判的窗口
 
@@ -45,11 +47,13 @@
 从仓库根目录执行，需先安装项目。仅检查表格时不需要 FFmpeg、原视频、模型或 GPU。
 
 ```bash
-python scripts/review_segments.py check
+python scripts/review_segments.py check --require-reviewed
 python scripts/review_segments.py prepare /path/to/lecture.mp4 --output runs/review/lecture.csv
 ```
 
-`prepare` 使用 FFmpeg 解码，不覆盖已有文件。每 5 秒一行，保留尾部不足 5 秒的区间。临时 RGB 和 PCM 文件随处理结束清除。原始测量环境使用 FFmpeg 4.4.2。解码器、缩放和容器时长取值不同可能导致末位差异。可用 `shasum -a 256` 或 `sha256sum` 与清单中的完整原片指纹比对。
+`check --require-reviewed` 校验窗口来源、时间覆盖和核对记录完整性。仓库中两张表的 `reviewed` 计数应分别为 56 和 40。
+
+`prepare` 使用 FFmpeg 解码，生成的**新表默认待核对**，不覆盖已有文件。每 5 秒一行，保留尾部不足 5 秒的区间。临时 RGB 和 PCM 文件随处理结束清除。原始测量环境使用 FFmpeg 4.4.2。解码器、缩放和容器时长取值不同可能导致末位差异。可用 `shasum -a 256` 或 `sha256sum` 与清单中的完整原片指纹比对。
 
 | 字段 | 解释 |
 |---|---|
@@ -61,11 +65,11 @@ python scripts/review_segments.py prepare /path/to/lecture.mp4 --output runs/rev
 | `review_status` | 默认 `pending`，人工检查后才可设为 `reviewed`。 |
 | `decision, reviewer, note` | 保留 `keep`、压缩 `shorten` 或删除 `remove`，并记录复核人代号及依据。 |
 
-## 如何给评测组使用
+## 如何另做独立评测
 
-1. 将 `manifest.json` 和 `annotations/` 下的两张表复制到 `runs/review/`，保留相对目录。只修改副本的复核字段，保存为 UTF-8 CSV。需要独立评测时，先让评测者在不看剪辑建议的情况下记录判断。
-2. 回看窗口和前后文，优先保留新知识、关键读数和无讲解的有效操作。证据不足时保留待复核状态。在表中填写判断、复核人和理由后再变更状态。
-3. 用 `python scripts/review_segments.py check runs/review/manifest.json --require-reviewed` 检查来源标识、覆盖范围、窗口连续性和复核字段。对未复核的仓库样例，严格检查应当失败。它只校验记录的完整性，无法证明复核人确实观看过视频。
-4. 如需评价镜头边界，另请评测者在不看候选点的情况下完整观看测试片段并独立记时。窗口保留决定和镜头边界是不同的评测目标。
+1. 将 `manifest.json` 复制到新的 `runs/review/` 目录，按清单路径用 `prepare` 从两部原片生成空白复核表。不要将已填写的小组结论提供给独立评测者。
+2. 评测者回看窗口和前后文，填写决定、复核人代号和理由，再将状态改为 `reviewed`。证据不足时保留 `pending`。
+3. 用 `python scripts/review_segments.py check runs/review/manifest.json --require-reviewed` 检查记录。只要仍有窗口待核对，严格检查就会失败。
+4. 如需评价镜头边界，请评测者在不看候选点的情况下完整观看测试片段并独立记时。
 
 算法见[实现索引 D1、D2](../docs/implementation.md)，测试见[预标注测试](../tests/test_annotation.py)。

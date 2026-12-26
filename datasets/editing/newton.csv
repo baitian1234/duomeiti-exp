@@ -1,4 +1,4 @@
-start_s,end_s,剪辑建议,原片画面与声音,理由与剪法,source_id,原片定位
+start_s,end_s,人工核对结果,原片画面与声音,理由与剪法,source_id,原片定位
 0.0,5.0,压缩,黑底白字显示一维运动学实验名称，旁白报出牛顿第二运动实验。,保留实验名，缩短黑场和标题停留，让观众尽快看到实验对象。,source_bcaf3b3e4476,https://www.youtube.com/watch?v=gBmomABLBMc&t=0s
 5.0,10.0,压缩,片名转到仪器介绍，镜头展示长 1.6 米的铝制轨道。,用轨道全景配长度标注，合并单独的仪器标题。,source_bcaf3b3e4476,https://www.youtube.com/watch?v=gBmomABLBMc&t=5s
 10.0,15.0,压缩,从轨道切到蓝白滑车，旁白报出滑车名称后停顿。,滑车在校正时还会出现，留一段能辨认车体的特写即可。,source_bcaf3b3e4476,https://www.youtube.com/watch?v=gBmomABLBMc&t=10s

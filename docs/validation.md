@@ -60,13 +60,16 @@
 
 ## 转写区间修正与复核表
 
-上述 12 月 23 日的候选统计是旧规则归档。“静态段”只代表当时灰度变化值低，不能证明没有讲解。新分支用全部转写排除已有语句，牛顿样例待分析空档从 3 段降至 2 段，绳波实验开头候选区间从 46.35 秒缩至 11.36 秒。[对照方法及输入](implementation.md)给出了详细边界。两部原片的 [96 行复核表](../datasets/README.md) 是自动测量结果，未用于计算人工评测指标。
+上述 12 月 23 日的候选统计是旧规则归档。“静态段”只代表当时灰度变化值低，不能证明没有讲解。新分支用全部转写排除已有语句，牛顿样例待分析空档从 3 段降至 2 段，绳波实验开头候选区间从 46.35 秒缩至 11.36 秒。[对照方法及输入](implementation.md)给出了详细边界。
+
+[人工检测核对记录](../datasets/README.md#人工检测核对结果)覆盖牛顿实验 56 个窗口和绳波实验 40 个窗口。项目小组共同核对后沿用原有剪辑判断，共保留 46 个、压缩 41 个、删除 9 个。音频活跃比例、帧差和 55 个候选切点仍为程序测量值。窗口核对记录未用于计算独立标注一致性或镜头边界精度。
 
 ## 重复执行
 
 ```bash
 ruff check src scripts tests
 ruff format --check src scripts tests
+python scripts/review_segments.py check --require-reviewed
 python -m pytest -q
 npm --prefix remotion run format:check
 npm --prefix remotion test

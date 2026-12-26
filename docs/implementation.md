@@ -41,7 +41,7 @@ V1 默认在每段的四个等分区间中点取样，缩至 160 × 90 灰度图
 
 ### 离线复核用 D1、D2
 
-D1 和 D2 仅生成[复核表](../datasets/README.md)，不参与线上选段。两种分析互相独立，可用于发现值得回看的片段。
+D1 和 D2 负责[复核表](../datasets/README.md)中的信号测量和候选切点，不参与线上选段。项目小组共同核对每个窗口的剪辑取舍，核对结论与测量值分列保存。
 
 - **短时能量**。将单声道 16 kHz 的 PCM 分成 20 ms 块。对含 $N$ 个采样点的块，若 $\frac{1}{N}\sum_i (x_i/32768)^2 \ge 10^{-4}$，记为活跃块，相当于 −40 dBFS。每个窗口按实际样本数加权。无音轨留空，静音轨记为零。
 - **帧差与直方图**。按每秒 4 帧解码至 96 × 54。将 RGB 每通道量化为 4 档，统计 64 个联合颜色桶。相邻帧逐通道平均绝对差达到 24，且归一化直方图距离 $\frac12\sum_k |p_k-q_k|$ 达到 0.45，才标记该采样时刻。两个条件必须出现在同一帧对上。窗口切换时延续上一帧。
@@ -67,7 +67,7 @@ A2 为每幕分别计算音频时长含 0.12 秒尾部余量和字幕阅读时�
 ```bash
 python -m pytest -q tests/test_quality_guards.py tests/test_pipeline.py tests/test_annotation.py
 python -m pytest -q tests/test_timeline.py tests/test_narration.py tests/test_production.py
-python scripts/review_segments.py check
+python scripts/review_segments.py check --require-reviewed
 ```
 
 完整入口与复现范围见[运行说明](usage.md)。识别、语义判断、视觉模型推理及音色合成使用[第三方组件](../THIRD_PARTY_NOTICES.md)。单元测试中的替代模型只验证接口与处理逻辑。
